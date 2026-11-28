@@ -49,10 +49,10 @@ Any Chwezi app or system UI work (effective 01 Nov 2026) MUST follow the Chwezi 
 
 ## Workflow
 
-1. Inventory routes, user flows, components, tokens, states, content contracts, data dependencies, and delivery owners. Mark unknowns rather than inferring them.
+1. Inventory routes, user flows, components, tokens, states, content contracts, data dependencies, and delivery owners. Mark unknowns and route unresolved questions about the user, their goal, or a decision to the existing community Design authority through the engine router before styling.
 2. Define a single source of truth for tokens, components, patterns, content schemas, and responsive rules. Record which layer owns each decision.
 3. Choose the smallest architecture that supports the required flows: composition boundaries, state model, loading/error/empty states, accessibility semantics, and extension points.
-4. Connect design, code, documentation, and release checks. Require unit/interaction coverage for logic, visual regression for rendered states, accessibility checks, and performance budgets for critical flows.
+4. Connect design, code, documentation, and release checks. Require unit/interaction coverage for logic, visual regression for rendered states, accessibility checks, and performance budgets for critical flows. Record a realistic user task after a lost response and the observable state that shows successful recovery.
 5. Validate a representative flow at narrow and wide viewports, with slow network, keyboard, reduced motion, long content, failure, and localisation cases where applicable.
 6. For premium or client-facing work, preserve the design thesis, signature choice, real-content
    hierarchy, and state model in the implementation contract. Treat inspiration as a principle,
