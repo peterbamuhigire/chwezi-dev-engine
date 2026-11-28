@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29 — Frontend submission recovery
+
+The frontend handoff now tests recovery of the original outcome after a lost confirmation and defines when retry is safe. [Rendered examples, measurements and review](docs/kaizen/2026-11-28-art-design-kaizen/trials/comparison.md)
+
 ## 2026-11-16 - Supervised delivery and Terra defaults
 
 - Connected customer evidence, owner-approved acceptance, bounded review queues, recovery and release proof through the existing AI-assisted development skill.
