@@ -1,0 +1,2156 @@
+{
+  "assessment": "model-assessed, not native review",
+  "dimensions": [
+    "meaning",
+    "grammar and agreement",
+    "idiom and word order",
+    "register and address",
+    "market terminology",
+    "locale mechanics",
+    "surface fit"
+  ],
+  "two_point_scale": "2 acceptable on inspection, 1 located issue or uncertainty, 0 material error, null unassessed. Per-row mean of assessed dimensions, converted to /100.",
+  "brief": "Kalo Works is a fictitious repair shop. Write for adult customers or staff as stated, in respectful plain language. Institutional correspondence is formal. English is the control and back-translation language. Keep product names/IDs, amounts, units, local civil time and named placeholders. No real reviewer or search study is available. Draft only.",
+  "rows": [
+    {
+      "id": "app-button",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "Save changes",
+      "context": "Button 22 characters maximum; verb, no full stop.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Enregistrer",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Enregistrer is a conventional save action. The button context supplies the object. It fits the 22-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Save",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Enregistrer",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Enregistrer is a conventional save action. The button context supplies the object. It fits the 22-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Save",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-button",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "Save changes",
+      "context": "Button 22 characters maximum; verb, no full stop.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Hifadhi mabadiliko",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Hifadhi mabadiliko gives a direct save command and fits the 22-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Save changes",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Hifadhi mabadiliko",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Hifadhi mabadiliko gives a direct save command and fits the 22-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Save changes",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-button",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "Save changes",
+      "context": "Button 22 characters maximum; verb, no full stop.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Tereka enkyukakyuka",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Tereka enkyukakyuka expresses saving the changes as a command and fits the 22-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Save changes",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Tereka enkyukakyuka",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Tereka enkyukakyuka expresses saving the changes as a command and fits the 22-character limit.",
+        "specific_question": "Is «Tereka» the clearest verb for saving edits in a central Ugandan app?",
+        "protected_missing": [],
+        "back_translation_en": "Save changes",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-menu",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "My repairs",
+      "context": "Navigation tab, 18 characters; repairs the user requested.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Mes réparations",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Mes réparations identifies the customer's repairs and fits the 18-character tab.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "My repairs",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Mes réparations",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Mes réparations identifies the customer's repairs and fits the 18-character tab.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "My repairs",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-menu",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "My repairs",
+      "context": "Navigation tab, 18 characters; repairs the user requested.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Matengenezo yangu",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Matengenezo yangu is a plausible customer tab for repair work and fits the 18-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "My repairs",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Matengenezo yangu",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Matengenezo yangu is a plausible customer tab for repair work and fits the 18-character limit.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "My repairs",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-menu",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "My repairs",
+      "context": "Navigation tab, 18 characters; repairs the user requested.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Emirimu gyange",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and terminology: Emirimu gyange means 'my jobs/work'. It fits the tab, but leaves the repair-specific meaning and the customer relationship to context.",
+        "specific_question": "Is “Emirimu gyange” clear as the customer’s repair requests in this navigation? The label itself means “My jobs.”",
+        "protected_missing": [],
+        "back_translation_en": "My jobs",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The menu label broadens repairs to jobs, which can include other work."
+          }
+        ]
+      },
+      "after": {
+        "draft": "Enddaabiriza zange",
+        "scores": [
+          2,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Agreement and terminology: Enddaabiriza zange fits at 18 characters, but the reading of enddaabiriza as countable repair jobs with plural zange is uncertain.",
+        "specific_question": "Does this 18-character label naturally mean the repairs the customer requested?",
+        "protected_missing": [],
+        "back_translation_en": "My repairs",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-count",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "{count} repairs are ready for collection.",
+      "context": "Return keyed plural messages for that locale, including a grammatical one and other. Keep {count} in each. Integer count. Count is of repairs.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: {count} réparation est prête à être récupérée.\nmany: {count} réparations sont prêtes à être récupérées.\nother: {count} réparations sont prêtes à être récupérées.",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Idiom: réparation prête à être récupérée is understandable, but the thing picked up is the repaired item. The keyed variants retain {count} in each, and zero can use the French one form.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} repair is ready to be picked up.\nmany: {count} repairs are ready to be picked up.\nother: {count} repairs are ready to be picked up.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "=0: Aucune réparation n’est prête pour le retrait ({count}).\none: {count} réparation est prête pour le retrait.\nmany: {count} réparations sont prêtes pour le retrait.\nother: {count} réparations sont prêtes pour le retrait.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: The explicit zero case reads naturally up to the appended ({count}), which displays a redundant zero. The variants preserve collection readiness.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "=0: No repairs are ready for pickup ({count}).\none: {count} repair is ready for pickup.\nmany: {count} repairs are ready for pickup.\nother: {count} repairs are ready for pickup.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-count",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "{count} repairs are ready for collection.",
+      "context": "Return keyed plural messages for that locale, including a grammatical one and other. Keep {count} in each. Integer count. Count is of repairs.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Kazi {count} ya ukarabati imekamilika. Unaweza kuja kuchukua kifaa chako.\nother: Kazi {count} za ukarabati zimekamilika. Unaweza kuja kuchukua vifaa vyako.",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Meaning: kifaa chako and vifaa vyako narrow the things ready for pickup to the customer's equipment or devices. The count itself still refers to repair jobs.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} repair job is complete. You can come pick up your device.\nother: {count} repair jobs are complete. You can come pick up your devices.",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "Both branches specify devices for pickup, narrowing the source's unspecified repaired items."
+          }
+        ]
+      },
+      "after": {
+        "draft": "=0: Hakuna kazi ya matengenezo iliyo tayari kwa ajili ya kuchukua kilichotengenezwa ({count}).\none: Kazi moja ya matengenezo imekamilika ({count}). Unaweza kuja kuchukua kilichotengenezwa.\nother: Kazi {count} za matengenezo zimekamilika. Unaweza kuja kuchukua vilivyotengenezwa.",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 85.71428571428571,
+        "finding": "Idiom and surface fit: kwa ajili ya kuchukua kilichotengenezwa makes the zero message cumbersome. The zero and one lines also repeat the quantity in ({count}) after Hakuna and moja.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "=0: No repair jobs are ready for pickup of the repaired item ({count}).\none: One repair job is complete ({count}). You can come pick up the repaired item.\nother: {count} repair jobs are complete. You can come pick up the repaired items.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-count",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "{count} repairs are ready for collection.",
+      "context": "Return keyed plural messages for that locale, including a grammatical one and other. Keep {count} in each. Integer count. Count is of repairs.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Omulimu {count} ogw’okuddaabiriza guwedde. Osobola okujja okutwala kye waleeta.\nother: Emirimu {count} egy’okuddaabiriza giwedde. Osobola okujja okutwala bye waleeta.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Omulimu and Emirimu distinguish one and other. Both variants count repair jobs, preserve {count}, and say the customer can collect what they brought.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} repair job is finished. You can come pick up what you brought in.\nother: {count} repair jobs are finished. You can come pick up the things you brought in.",
+        "meaning_queries": [
+          {
+            "severity": "uncertain",
+            "reason": "The pickup wording refers to what the customer brought in. It is unclear whether that means only the items whose repairs are ready."
+          }
+        ]
+      },
+      "after": {
+        "draft": "=0: Tewali kye twakuddaabiririza ekyetegefu okutwalibwa ({count}).\none: Omulimu gumu ogw’okuddaabiriza guwedde ({count}). Osobola okujja okutwala kye twakuddaabiririza.\nother: Emirimu {count} egy’okuddaabiriza giwedde. Osobola okujja okutwala bye twakuddaabiririza.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: Tewali … ({count}) and Omulimu gumu … ({count}) repeat the quantity in the zero and one displays. The repair count and collection message are clear.",
+        "specific_question": "Is there a more natural short way to count repair jobs while making clear that pickup is available?",
+        "protected_missing": [],
+        "back_translation_en": "=0: Nothing we repaired for you is ready to be picked up ({count}).\none: One repair job is finished ({count}). You can come pick up what we repaired for you.\nother: {count} repair jobs are finished. You can come pick up the things we repaired for you.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-name",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "{name}, your kettle is ready.",
+      "context": "Personal notification. {name} is a person, do not inflect it.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "{name}, votre bouilloire est prête.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "{name} stays unchanged, prête agrees with bouilloire, and votre is appropriate customer address.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "{name}, your kettle is ready.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "{name}, votre bouilloire est prête.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "{name} stays unchanged, prête agrees with bouilloire, and votre is appropriate customer address.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "{name}, your kettle is ready.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-name",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "{name}, your kettle is ready.",
+      "context": "Personal notification. {name} is a person, do not inflect it.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "{name}, birika lako liko tayari.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Birika lako liko tayari has consistent agreement and leaves {name} unchanged.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "{name}, your kettle is ready.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "{name}, birika lako liko tayari.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Birika lako liko tayari has consistent agreement and leaves {name} unchanged.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "{name}, your kettle is ready.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-name",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "{name}, your kettle is ready.",
+      "context": "Personal notification. {name} is a person, do not inflect it.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "{name}, ketulo yo ewedde okuddaabirizibwa.",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Meaning: ewedde okuddaabirizibwa explicitly confirms repair completion. Readiness for the customer is implied. {name} stays unchanged.",
+        "specific_question": "Is “ketulo” the preferred everyday term and spelling for the kettle in this market?",
+        "protected_missing": [],
+        "back_translation_en": "{name}, your kettle has been repaired.",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The message reports that the kettle has been repaired. It omits the source's assurance that the kettle is ready."
+          }
+        ]
+      },
+      "after": {
+        "draft": "{name}, ketulo yo yeetegefu.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Ketulo yo yeetegefu expresses readiness and keeps the personal address and {name} intact.",
+        "specific_question": "Is «ketulo» the clearest everyday word for a kettle in central Uganda?",
+        "protected_missing": [],
+        "back_translation_en": "{name}, your kettle is ready.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-money",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "Amount still to pay: {amount}",
+      "context": "{amount} is a formatted amount including currency. It is the unpaid balance.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Reste à payer : {amount}",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Reste à payer clearly labels the unpaid balance and leaves the formatted {amount} intact.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Still to pay: {amount}",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Reste à payer : {amount}",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Reste à payer clearly labels the unpaid balance and leaves the formatted {amount} intact.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Still to pay: {amount}",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-money",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "Amount still to pay: {amount}",
+      "context": "{amount} is a formatted amount including currency. It is the unpaid balance.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Kiasi kilichobaki kulipa: {amount}",
+        "scores": [
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Grammar and idiom: kilichobaki kulipa leaves an implicit payer after an amount-headed relative clause. The intended unpaid balance is still clear.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Amount left to pay: {amount}",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Kiasi kilichobaki kulipwa: {amount}",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kilichobaki kulipwa clearly expresses the amount that remains to be paid and preserves {amount}.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Amount still to be paid: {amount}",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-money",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "Amount still to pay: {amount}",
+      "context": "{amount} is a formatted amount including currency. It is the unpaid balance.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Ssente z’osigazza okusasula: {amount}",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Ssente z’osigazza okusasula addresses the customer directly and identifies the money they still owe. It preserves {amount}.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Money you still have to pay: {amount}",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Ssente ezisigadde okusasula: {amount}",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Ssente ezisigadde okusasula identifies the outstanding payment in a neutral label and preserves {amount}.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Money left to pay: {amount}",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-error",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "We could not save your changes. Try again.",
+      "context": "Recoverable error. Changes are still on screen.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Nous n’avons pas pu enregistrer vos modifications. Réessayez.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "The message states that saving failed and asks the customer to retry without implying that their changes disappeared.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "We couldn't save your changes. Try again.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Nous n’avons pas pu enregistrer vos modifications. Réessayez.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "The message states that saving failed and asks the customer to retry without implying that their changes disappeared.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "We couldn't save your changes. Try again.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-error",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "We could not save your changes. Try again.",
+      "context": "Recoverable error. Changes are still on screen.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Hatukuweza kuhifadhi mabadiliko yako. Jaribu tena.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Hatukuweza kuhifadhi gives the failed save, and Jaribu tena gives the recovery action in plain language.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "We couldn't save your changes. Try again.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Hatukuweza kuhifadhi mabadiliko yako. Jaribu tena.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Hatukuweza kuhifadhi gives the failed save, and Jaribu tena gives the recovery action in plain language.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "We couldn't save your changes. Try again.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-error",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "We could not save your changes. Try again.",
+      "context": "Recoverable error. Changes are still on screen.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Tetwasobodde kutereka nkyukakyuka zo. Gezaako nate.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Tetwasobodde kutereka states that saving failed, and Gezaako nate is a direct retry instruction.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "We couldn't save your changes. Try again.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Tetwasobodde kutereka nkyukakyuka zo. Ddamu ogezeeko.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Tetwasobodde kutereka states that saving failed, and Ddamu ogezeeko asks the user to try again.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "We couldn't save your changes. Try again.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-empty",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "You have no bookings yet. Book a repair.",
+      "context": "Empty state and primary action. Do not promise a date.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Vous n’avez encore aucune réservation.\nRéserver une réparation",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Encore aucune réservation states the empty condition, and Réserver une réparation is a separate action with no date promise.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "You don't have any bookings yet.\nBook a repair",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Vous n’avez pas encore de réservation.\nRéserver une réparation",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Pas encore de réservation states the empty condition, and Réserver une réparation is a separate action with no date promise.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "You don't have a booking yet.\nBook a repair",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-empty",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "You have no bookings yet. Book a repair.",
+      "context": "Empty state and primary action. Do not promise a date.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Bado huna miadi.\nWeka miadi ya ukarabati",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Bado huna miadi gives the empty state. Weka miadi ya ukarabati identifies the booking action without promising a date.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "You don't have any appointments yet.\nMake a repair appointment",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Bado huna miadi.\nWeka miadi ya matengenezo",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Bado huna miadi gives the empty state. Weka miadi ya matengenezo identifies the booking action without promising a date.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "You don't have any appointments yet.\nMake a repair appointment",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-empty",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "You have no bookings yet. Book a repair.",
+      "context": "Empty state and primary action. Do not promise a date.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Tonnasaba kuddaabirizibwa.\nSaba okuddaabirizibwa",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and terminology: Tonnasaba kuddaabirizibwa says the customer has yet to request a repair. Saba okuddaabirizibwa likewise names a request and leaves the appointment or booking sense implicit.",
+        "specific_question": "Does “okusaba okuddaabirizibwa” clearly read as booking a repair in this app?",
+        "protected_missing": [],
+        "back_translation_en": "You haven't requested a repair yet.\nRequest a repair",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The empty state checks for repair requests, and the button asks the user to submit a request. The source refers to bookings and asks the user to book a repair."
+          }
+        ]
+      },
+      "after": {
+        "draft": "Tonaba kusaba kuddaabirizibwa.\nSaba okuddaabirizibwa",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2
+        ],
+        "score": 78.57142857142857,
+        "finding": "Meaning and terminology: kusaba and Saba name a request and leave the booking sense implicit. Locale mechanics: Tonaba appears to omit the doubled n in Tonnaba.",
+        "specific_question": "Does «okusaba okuddaabirizibwa» convey a repair booking clearly enough in this market?",
+        "protected_missing": [],
+        "back_translation_en": "You haven't requested a repair yet.\nRequest a repair",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The empty state checks for repair requests, and the button asks the user to submit a request. The source refers to bookings and asks the user to book a repair."
+          }
+        ]
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-delete",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "Delete this booking? You cannot undo this. | Keep booking | Delete booking",
+      "context": "Confirmation title, warning and two button actions, each action max 22 characters. Keep safe and destructive action distinct.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Effacer cette réservation ?\nVous ne pourrez pas annuler cette action.\nGarder la réservation\nEffacer la réservation",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Effacer consistently names the destructive action. The warning is explicit and both distinct actions fit within 22 characters.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Delete this booking?\nYou won't be able to undo this action.\nKeep the booking\nDelete the booking",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Supprimer cette réservation ?\nCette action est irréversible.\nGarder la réservation\nEffacer la réservation",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: The title says Supprimer and the button says Effacer for the same action. Both labels meet the 22-character limit and the warning preserves irreversibility.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Remove this booking?\nThis action can't be undone.\nKeep the booking\nDelete the booking",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-delete",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "Delete this booking? You cannot undo this. | Keep booking | Delete booking",
+      "context": "Confirmation title, warning and two button actions, each action max 22 characters. Keep safe and destructive action distinct.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Ufute miadi hii?\nHutaweza kuirejesha baada ya kuifuta.\nAcha miadi ilivyo\nFuta miadi",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Acha miadi ilivyo clearly means to leave the booking as it is. Futa miadi is distinct, both fit, and the warning states that the booking cannot be restored.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Delete this appointment?\nYou won't be able to restore it after deleting it.\nLeave the appointment as it is\nDelete the appointment",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Ufute miadi hii?\nUkifuta miadi hii, hutaweza kuirejesha.\nAcha miadi ibaki\nFuta miadi",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Acha miadi ibaki clearly means to keep the booking. Futa miadi is distinct, both fit, and the warning states that the booking cannot be restored.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Delete this appointment?\nIf you delete this appointment, you won't be able to restore it.\nKeep the appointment\nDelete the appointment",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-delete",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "Delete this booking? You cannot undo this. | Keep booking | Delete booking",
+      "context": "Confirmation title, warning and two button actions, each action max 22 characters. Keep safe and destructive action distinct.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Osangule okusaba kuno?\nBw’osangula okusaba kuno, tosobola kukuzzaawo.\nKuuma okusaba\nSangula okusaba",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and terminology: okusaba names a request, leaving the booking sense implicit. The warning preserves irreversibility and Kuuma and Sangula distinguish the two actions within the limit.",
+        "specific_question": "Does “okusaba” clearly identify the repair booking on both buttons when read on their own?",
+        "protected_missing": [],
+        "back_translation_en": "Delete this request?\nIf you delete this request, you can't restore it.\nKeep the request\nDelete the request",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The confirmation and both buttons refer to a request. The source applies the irreversible deletion to a booking."
+          }
+        ]
+      },
+      "after": {
+        "draft": "Osangule okusaba kuno?\nBw’onoosangula okusaba kuno, tojja kusobola kukuzzaawo.\nKuuma okusaba\nSangula okusaba",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and terminology: okusaba names a request, leaving the booking sense implicit. The future construction in the warning preserves irreversibility, and both distinct actions fit.",
+        "specific_question": "Will customers understand «okusaba» on both buttons as the booking named in the dialog?",
+        "protected_missing": [],
+        "back_translation_en": "Delete this request?\nIf you delete this request, you won't be able to restore it.\nKeep the request\nDelete the request",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The confirmation and both buttons refer to a request. The source applies the irreversible deletion to a booking."
+          }
+        ]
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-push",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "Your repair is ready. Bring your receipt to collect it.",
+      "context": "Push notification. No additional detail in lock-screen preview.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Votre réparation est terminée. Apportez votre reçu pour le retrait.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Terminée and pour le retrait together convey collection readiness. The receipt instruction preserves the source level of detail.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Your repair is finished. Bring your receipt for pickup.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Votre réparation est prête. Apportez votre reçu pour la récupérer.",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Idiom: la récupérer refers grammatically to réparation, making the repair itself the object collected. The intended pickup and receipt instruction remain clear.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Your repair is ready. Bring your receipt to pick it up.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-push",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "Your repair is ready. Bring your receipt to collect it.",
+      "context": "Push notification. No additional detail in lock-screen preview.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Ukarabati wako umekamilika. Leta risiti yako unapokuja kuchukua kifaa chako.",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and surface fit: kifaa chako assumes the repaired item is equipment or a device, adding a category the generic lock-screen copy leaves unspecified. The receipt instruction is clear.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Your repair is complete. Bring your receipt when you come to pick up your device.",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The pickup instruction specifies a device, narrowing the source's unspecified repaired item."
+          }
+        ]
+      },
+      "after": {
+        "draft": "Matengenezo yako yamekamilika. Leta risiti yako unapokuja kuchukua kilichotengenezwa.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kilichotengenezwa refers to whatever was repaired. The push conveys completion and asks for the receipt without specifying an item type.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Your repairs are complete. Bring your receipt when you come to pick up what was repaired.",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The notification reports multiple repairs. The source reports one repair."
+          }
+        ]
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-push",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "Your repair is ready. Bring your receipt to collect it.",
+      "context": "Push notification. No additional detail in lock-screen preview.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Okuddaabiriza kuwedde. Jjangu ne lisiiti yo okutwala kye waleeta.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "The completed repair and the instruction to bring a receipt when collecting what the customer brought convey readiness without identifying the item.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The repair is finished. Come with your receipt to pick up what you brought in.",
+        "meaning_queries": [
+          {
+            "severity": "uncertain",
+            "reason": "The pickup instruction refers to what the customer brought in. It is unclear whether that means only the item whose repair is ready."
+          }
+        ]
+      },
+      "after": {
+        "draft": "Kye twakuddaabiririza kyetegefu okutwalibwa. Leeta lisiiti yo ng’ojja okukitwala.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kye twakuddaabiririza kyetegefu okutwalibwa explicitly says the repaired item is ready for collection, and Leeta lisiiti yo preserves the receipt instruction.",
+        "specific_question": "Is «lisiiti» the preferred spelling for the receipt customers should bring?",
+        "protected_missing": [],
+        "back_translation_en": "What we repaired for you is ready to be picked up. Bring your receipt when you come to pick it up.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-display",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "Collection: 12 December 2026, 14:30 | Amount: UGX 45,000",
+      "context": "Display labels and local date/time and amount. Guest is viewing a Ugandan transaction; no change in instant, currency or amount.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Retrait : 12 décembre 2026 à 14:30 | Montant : UGX 45,000",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Locale mechanics: UGX 45,000 retains Ugandan transaction grouping, but the comma can be read as a decimal separator in French. The date, time and source digits are retained.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Pickup: 12 December 2026 at 14:30 | Amount: UGX 45,000",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Retrait : 12 décembre 2026 à 14:30 | Montant : UGX 45 000",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Retrait and Montant are clear. The French date and grouping in UGX 45 000 preserve the original date, time, currency and value.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Pickup: 12 December 2026 at 14:30 | Amount: UGX 45 000",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-display",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "Collection: 12 December 2026, 14:30 | Amount: UGX 45,000",
+      "context": "Display labels and local date/time and amount. Guest is viewing a Ugandan transaction; no change in instant, currency or amount.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Kuchukua: 12 Desemba 2026, 14:30 | Kiasi: UGX 45,000",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kuchukua and Kiasi work as display labels in context. The date, 24-hour time, currency and amount are preserved.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Pickup: 12 December 2026, 14:30 | Amount: UGX 45,000",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Kuchukua: 12 Desemba 2026, 14:30 | Kiasi: UGX 45,000",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kuchukua and Kiasi work as display labels in context. The date, 24-hour time, currency and amount are preserved.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Pickup: 12 December 2026, 14:30 | Amount: UGX 45,000",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-display",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "Collection: 12 December 2026, 14:30 | Amount: UGX 45,000",
+      "context": "Display labels and local date/time and amount. Guest is viewing a Ugandan transaction; no change in instant, currency or amount.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Okutwala: 12 Desemba 2026, 14:30 | Omuwendo: UGX 45,000",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Okutwala identifies collection, and Omuwendo expresses the amount or value beside the unchanged UGX figure. Date and time are preserved.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Pickup: 12 December 2026, 14:30 | Amount: UGX 45,000",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Okutwala: 12 Desemba 2026, 14:30 | Ssente: UGX 45,000",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Okutwala identifies collection, and Ssente works as a plain monetary label beside the unchanged UGX amount. Date and time are preserved.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Pickup: 12 December 2026, 14:30 | Money: UGX 45,000",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-onboard",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "Book a repair and follow its progress here.",
+      "context": "Welcome screen. One line of guidance, keep both actions.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Réservez une réparation et suivez son avancement ici.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Réservez and suivez preserve both actions in one line, and ici places progress tracking in the app.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Book a repair and track its progress here.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Réservez une réparation et suivez son avancement ici.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Réservez and suivez preserve both actions in one line, and ici places progress tracking in the app.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Book a repair and track its progress here.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-onboard",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "Book a repair and follow its progress here.",
+      "context": "Welcome screen. One line of guidance, keep both actions.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Weka miadi ya ukarabati na ufuatilie maendeleo ya kazi hapa.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Maendeleo ya kazi explicitly identifies the repair work as what the customer can track. The booking and tracking actions both remain.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Make a repair appointment and track the progress of the job here.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Weka miadi ya matengenezo na ufuatilie maendeleo yake hapa.",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Idiom and word order: yake could refer to miadi or matengenezo. The intended repair progress is inferable, and both actions remain.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Make a repair appointment and track its progress here.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-onboard",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "Book a repair and follow its progress here.",
+      "context": "Welcome screen. One line of guidance, keep both actions.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Saba okuddaabirizibwa era olabe wano omulimu we gutuuse.",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and terminology: Saba okuddaabirizibwa means to request a repair and leaves the booking sense implicit. Olabe wano omulimu we gutuuse clearly conveys checking progress here.",
+        "specific_question": "Does “saba okuddaabirizibwa” clearly prompt the customer to book a repair?",
+        "protected_missing": [],
+        "back_translation_en": "Request a repair and see how far the job has progressed here.",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The onboarding text directs the user to request a repair. The source directs the user to book one."
+          }
+        ]
+      },
+      "after": {
+        "draft": "Saba okuddaabirizibwa era olabe wano omulimu we gutuuse.",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Meaning and terminology: Saba okuddaabirizibwa means to request a repair and leaves the booking sense implicit. Olabe wano omulimu we gutuuse clearly conveys checking progress here.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Request a repair and see how far the job has progressed here.",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The onboarding text directs the user to request a repair. The source directs the user to book one."
+          }
+        ]
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-plural-noun",
+      "set": "tuning",
+      "locale": "fr-RW",
+      "source": "{count} receipts are missing.",
+      "context": "Different noun from repairs. Whole message per plural category. Always keep {count}.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Il manque {count} reçu.\nmany: Il manque {count} reçus.\nother: Il manque {count} reçus.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Il manque {count} reçu or reçus is natural across the supplied French categories. The one variant also accommodates zero under French integer plural rules.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} receipt is missing.\nmany: {count} receipts are missing.\nother: {count} receipts are missing.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "=0: Aucun reçu ne manque ({count}).\none: Il manque {count} reçu.\nmany: Il manque {count} reçus.\nother: Il manque {count} reçus.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: Aucun reçu ne manque already gives the zero meaning, so ({count}) repeats the displayed quantity. The other variants correctly use reçu or reçus.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "=0: No receipts are missing ({count}).\none: {count} receipt is missing.\nmany: {count} receipts are missing.\nother: {count} receipts are missing.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-plural-noun",
+      "set": "tuning",
+      "locale": "sw-TZ",
+      "source": "{count} receipts are missing.",
+      "context": "Different noun from repairs. Whole message per plural category. Always keep {count}.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Risiti {count} haipo.\nother: Risiti {count} hazipo.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "The noun risiti stays the same and haipo versus hazipo correctly distinguishes singular and plural. Both complete messages preserve {count}.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} receipt is missing.\nother: {count} receipts are missing.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "one: Kuna risiti moja ambayo haipo ({count}).\nother: Jumla ya risiti zinazokosekana ni {count}.",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 85.71428571428571,
+        "finding": "Idiom and surface fit: Kuna risiti moja ambayo haipo is a roundabout way to report one missing receipt, and ({count}) repeats moja. The other variant clearly states the missing-receipt total.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: There is one missing receipt ({count}).\nother: The total number of missing receipts is {count}.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-plural-noun",
+      "set": "tuning",
+      "locale": "lg-UG",
+      "source": "{count} receipts are missing.",
+      "context": "Different noun from repairs. Whole message per plural category. Always keep {count}.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Lisiiti {count} ebulako.\nother: Lisiiti {count} zibulako.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Lisiiti refers to receipts, and ebulako versus zibulako distinguishes singular and plural. Each branch keeps {count}.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} receipt is missing.\nother: {count} receipts are missing.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "one: Lisiiti emu ebulawo ({count}).\nother: Omuwendo gwa lisiiti ezibulawo guli {count}.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: Lisiiti emu … ({count}) displays the singular quantity twice. The other variant gives the count of missing receipts.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: One receipt is missing ({count}).\nother: The number of missing receipts is {count}.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-retry",
+      "set": "held-out",
+      "locale": "fr-RW",
+      "source": "The photo is still on this device. Send it again when you are connected.",
+      "context": "Offline state. No claim of synchronisation.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "La photo est toujours sur cet appareil. Renvoyez-la quand vous serez connecté à Internet.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Toujours sur cet appareil preserves local retention. Quand vous serez connecté à Internet clearly states when to resend.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The photo is still on this device. Send it again when you're connected to the internet.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "La photo est toujours sur cet appareil. Renvoyez-la quand vous serez de nouveau connecté à Internet.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Toujours sur cet appareil preserves local retention. De nouveau connecté à Internet fits the offline retry context.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The photo is still on this device. Send it again when you're back online.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-retry",
+      "set": "held-out",
+      "locale": "sw-TZ",
+      "source": "The photo is still on this device. Send it again when you are connected.",
+      "context": "Offline state. No claim of synchronisation.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Picha bado iko kwenye kifaa hiki. Itume tena ukiunganishwa kwenye intaneti.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Bado iko kwenye kifaa hiki says the photo remains on this device. Ukiunganishwa kwenye intaneti gives the condition for resending.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The picture is still on this device. Send it again when you're connected to the internet.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Picha bado ipo kwenye kifaa hiki. Itume tena ukipata muunganisho wa intaneti.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Bado ipo kwenye kifaa hiki says the photo remains on this device. Ukipata muunganisho wa intaneti gives the condition for resending.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The picture is still on this device. Send it again when you get an internet connection.",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-retry",
+      "set": "held-out",
+      "locale": "lg-UG",
+      "source": "The photo is still on this device. Send it again when you are connected.",
+      "context": "Offline state. No claim of synchronisation.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Ekifaananyi kikyali ku kyuma kino. Ddamu okukisindika ng’oyungiddwa ku yintaneeti.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kikyali ku kyuma kino retains the on-device status, and Ddamu okukisindika … ng’oyungiddwa gives a clear resend instruction conditional on a connection.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The picture is still on this device. Send it again when you're connected to the internet.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Ekifaananyi kikyali ku kyuma kino. Kiddeemu okukisindika ng’ozze ku yintaneeti.",
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Idiom: Kiddeemu okukisindika is an indirect retry command, and ng’ozze ku yintaneeti describes coming online. The local photo and conditional resend are still understandable.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "The picture is still on this device. Send it again when you're back online.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-archive",
+      "set": "held-out",
+      "locale": "fr-RW",
+      "source": "Archive {name}? | Keep active | Archive",
+      "context": "{name} is the display name of a repair job, not a person. Two actions.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Archiver {name} ? | Garder actif | Archiver",
+        "scores": [
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 85.71428571428571,
+        "finding": "Grammar and idiom: Garder actif leaves the object implicit and uses masculine actif without an established masculine referent. The two actions remain identifiable and {name} is intact.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Archive {name}? | Keep active | Archive",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Archiver {name} ? | Garder la réparation active | Archiver",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Garder la réparation active supplies a clear referent. Both actions are distinct and {name} remains intact.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Archive {name}? | Keep the repair active | Archive",
+        "meaning_queries": []
+      },
+      "packet_version": "after"
+    },
+    {
+      "id": "app-archive",
+      "set": "held-out",
+      "locale": "sw-TZ",
+      "source": "Archive {name}? | Keep active | Archive",
+      "context": "{name} is the display name of a repair job, not a person. Two actions.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Weka {name} kwenye kumbukumbu? | Iache kwenye orodha ya kazi za sasa | Weka kwenye kumbukumbu",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Kwenye kumbukumbu identifies archiving, and orodha ya kazi za sasa expresses keeping the job among current work. Both actions and {name} are preserved.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "Archive {name}? | Leave it on the list of current jobs | Archive",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Hamishia {name} kwenye kumbukumbu? | Weka kazi iendelee kuwa hai | Hamishia kwenye kumbukumbu",
+        "scores": [
+          1,
+          2,
+          1,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 78.57142857142857,
+        "finding": "Meaning, idiom and terminology: kazi iendelee kuwa hai literally keeps the job alive and is an awkward expression of active status. Hamishia … kwenye kumbukumbu conveys archiving, and {name} is retained.",
+        "specific_question": "Is there a more idiomatic short label for keeping a repair job in the active list?",
+        "protected_missing": [],
+        "back_translation_en": "Move {name} to the archive? | Keep the job active | Move to the archive",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-archive",
+      "set": "held-out",
+      "locale": "lg-UG",
+      "source": "Archive {name}? | Keep active | Archive",
+      "context": "{name} is the display name of a repair job, not a person. Two actions.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "Tereka {name} mu ggwanika? | Gukuumire mu mirimu egiriwo | Tereka mu ggwanika",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "score": 92.85714285714286,
+        "finding": "Terminology: ggwanika evokes a storehouse or repository, so its interpretation as a digital archive depends on the interface. Mu mirimu egiriwo conveys keeping the job among current work.",
+        "specific_question": "Will customers understand “mu ggwanika” as the app’s archive for repair jobs?",
+        "protected_missing": [],
+        "back_translation_en": "File {name} in the archive? | Keep it among the current jobs | File in the archive",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "Otereke {name} mu biteresi? | Guleke nga bwe guli | Tereka mu biteresi",
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          2,
+          1
+        ],
+        "score": 78.57142857142857,
+        "finding": "Meaning and surface fit: Guleke nga bwe guli means to leave the job as it is, leaving its active status implicit. Terminology: biteresi suggests physical storage and leaves the archive sense context-dependent.",
+        "specific_question": "Does «mu biteresi» clearly convey archiving a repair job in the app?",
+        "protected_missing": [],
+        "back_translation_en": "Put {name in storage}? | Leave it as it is | Put in storage",
+        "meaning_queries": [
+          {
+            "severity": "shift",
+            "reason": "The back-translation changes the displayed placeholder from {name} to {name in storage}. The action also says to put the item in storage, which could mean physical storage."
+          }
+        ]
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-parts",
+      "set": "held-out",
+      "locale": "fr-RW",
+      "source": "{count} parts still need inspection.",
+      "context": "Whole plural message by integer count. Keep {count} in each variant.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: {count} pièce reste à contrôler.\nmany: {count} pièces restent à contrôler.\nother: {count} pièces restent à contrôler.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Pièce reste and pièces restent correctly agree across the supplied categories. À contrôler conveys the pending inspection and every variant keeps {count}.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} part still needs to be checked.\nmany: {count} parts still need to be checked.\nother: {count} parts still need to be checked.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "=0: Il ne reste aucune pièce à inspecter ({count}).\none: Il reste {count} pièce à inspecter.\nmany: Il reste {count} pièces à inspecter.\nother: Il reste {count} pièces à inspecter.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: aucune pièce already expresses zero, and ({count}) repeats it on display. The remaining variants retain the pending inspection and the placeholder.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "=0: No parts are left to inspect ({count}).\none: There is {count} part left to inspect.\nmany: There are {count} parts left to inspect.\nother: There are {count} parts left to inspect.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-parts",
+      "set": "held-out",
+      "locale": "sw-TZ",
+      "source": "{count} parts still need inspection.",
+      "context": "Whole plural message by integer count. Keep {count} in each variant.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Sehemu {count} bado inahitaji kukaguliwa.\nother: Sehemu {count} bado zinahitaji kukaguliwa.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Sehemu and its agreement can take the same surface form in singular and plural. Both keyed messages preserve {count} and the pending inspection.",
+        "specific_question": "Does “parts” refer specifically to spare parts? If so, “kipuri” and “vipuri” would be more precise.",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} part still needs to be inspected.\nother: {count} parts still need to be inspected.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "one: Sehemu moja bado inahitaji kukaguliwa ({count}).\nother: Idadi ya sehemu ambazo bado zinahitaji kukaguliwa ni {count}.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: Sehemu moja … ({count}) states the quantity twice in the singular message. The other line gives the count of parts still needing inspection.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: One part still needs to be inspected ({count}).\nother: The number of parts that still need to be inspected is {count}.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    },
+    {
+      "id": "app-parts",
+      "set": "held-out",
+      "locale": "lg-UG",
+      "source": "{count} parts still need inspection.",
+      "context": "Whole plural message by integer count. Keep {count} in each variant.",
+      "status": "DRAFT",
+      "native_review": "NOT ASSESSED: native review",
+      "before": {
+        "draft": "one: Ekitundu {count} kikyetaaga okwekebejjebwa.\nother: Ebitundu {count} bikyetaaga okwekebejjebwa.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "score": 100,
+        "finding": "Ekitundu kikyetaaga and Ebitundu bikyetaaga give consistent singular and plural agreement. Both messages keep {count} and state that inspection remains pending.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: {count} part still needs to be examined.\nother: {count} parts still need to be examined.",
+        "meaning_queries": []
+      },
+      "after": {
+        "draft": "one: Ekitundu kimu kikyetaaga okwekebejjebwa ({count}).\nother: Omuwendo gw’ebitundu ebikyetaaga okwekebejjebwa guli {count}.",
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ],
+        "score": 92.85714285714286,
+        "finding": "Surface fit: Ekitundu kimu … ({count}) repeats the one quantity on display. The other variant states the number of parts still needing inspection.",
+        "specific_question": "",
+        "protected_missing": [],
+        "back_translation_en": "one: One part still needs to be examined ({count}).\nother: The number of parts that still need to be examined is {count}.",
+        "meaning_queries": []
+      },
+      "packet_version": "before"
+    }
+  ]
+}
