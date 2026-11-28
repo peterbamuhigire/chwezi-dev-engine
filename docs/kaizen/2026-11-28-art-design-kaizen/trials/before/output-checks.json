@@ -1,0 +1,19 @@
+[
+  {
+    "check": "Design delivery manifest",
+    "exit": 0,
+    "verdict": "CONDITIONAL"
+  },
+  {
+    "check": "Static slop scan",
+    "case": "U4",
+    "exit": 0,
+    "findings": []
+  },
+  {
+    "check": "Static slop scan",
+    "case": "U6",
+    "exit": 0,
+    "findings": []
+  }
+]

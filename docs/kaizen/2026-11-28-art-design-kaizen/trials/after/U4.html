@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; form-action 'none'; base-uri 'none'"><style>body{margin:0;font-family:"Public Sans",sans-serif}h1,h2{font-family:Spectral,serif}button,input,select{font:inherit}@page{size:A4;margin:0}</style><style>
+.vuma{--paper:#fbf7ee;--ink:#24291f;--muted:#4d5549;--line:#c6bfad;--action:#243d2d;--amber:#f3e1b5;--green:#e1ebdf;--focus:#8e3a12;box-sizing:border-box;max-inline-size:30rem;min-block-size:100svh;margin:0 auto;padding:24px clamp(16px,6vw,28px) 32px;background:var(--paper);color:var(--ink);font:1rem/1.5 'Public Sans',system-ui,sans-serif;overflow-wrap:anywhere}
+.vuma *{box-sizing:border-box}.vuma p,.vuma dl,.vuma dd{margin:0}.vuma header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding-block-end:16px;border-block-end:1px solid var(--line)}.vuma .brand{font-weight:750}.vuma .demo{font-size:.8125rem;color:var(--muted)}
+.vuma .state{padding-block-start:26px}.vuma .outcome{display:none}.vuma .outcome:target{display:block}.vuma .outcome:target~.review{display:none}.vuma h1{margin:0 0 10px;font:600 clamp(1.95rem,9vw,2.65rem)/1.08 Spectral,Georgia,serif;letter-spacing:-.025em}.vuma .status{padding:16px;border-inline-start:4px solid #8a5b13;background:var(--amber)}.vuma .success{border-color:var(--action);background:var(--green)}
+.vuma .ticket{margin-block:20px;padding:16px;background:#fffdf8;border:1px solid var(--line);border-radius:3px}.vuma .session{margin:0 0 4px;font:600 1.48rem/1.2 Spectral,Georgia,serif}.vuma .when{color:var(--muted);font:500 1rem/1.45 Spectral,Georgia,serif}.vuma .ticket dl{margin-block-start:14px;padding-block-start:10px;border-block-start:1px dashed var(--line)}.vuma .ticket dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding-block:3px}.vuma dt{color:var(--muted)}.vuma dd{font-weight:650}.vuma .action{display:flex;align-items:center;justify-content:center;min-block-size:48px;padding:10px 14px;border-radius:3px;background:var(--action);color:#fff;font-weight:700;text-align:center;text-underline-offset:3px}.vuma :focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+</style>
+<main class='vuma'>
+<header><p class='brand'>Vuma Workshop</p><p class='demo'>Prototype · No live booking</p></header>
+<section class='state outcome' id='vuma-connection-lost' tabindex='-1' aria-labelledby='vuma-lost-heading'>
+<div class='status'><h1 id='vuma-lost-heading'>Connection lost</h1><p>Your request may have gone through. Check your reservation before trying again.</p></div>
+<div class='ticket'><h2 class='session'>Printmaking Basics</h2><p class='when'><time datetime='2026-12-05T10:00:00+03:00'>Saturday, 5 December · 10:00 am EAT</time></p><dl><div><dt>Places requested</dt><dd>1</dd></div></dl></div>
+<a class='action' href='#vuma-confirmed'>Check reservation</a>
+</section>
+<section class='state outcome' id='vuma-confirmed' tabindex='-1' aria-labelledby='vuma-confirmed-heading'>
+<div class='status success'><h1 id='vuma-confirmed-heading'>Reservation confirmed</h1><p>You have one place in this workshop.</p></div>
+<div class='ticket'><h2 class='session'>Printmaking Basics</h2><p class='when'><time datetime='2026-12-05T10:00:00+03:00'>Saturday, 5 December · 10:00 am EAT</time></p><dl><div><dt>Reserved places</dt><dd>1</dd></div><div><dt>Booking reference</dt><dd>VW-1042</dd></div></dl></div>
+</section>
+<section class='state review' aria-labelledby='vuma-review-heading'>
+<h1 id='vuma-review-heading'>Reserve a place</h1><p>Review your workshop before reserving.</p>
+<div class='ticket'><h2 class='session'>Printmaking Basics</h2><p class='when'><time datetime='2026-12-05T10:00:00+03:00'>Saturday, 5 December · 10:00 am EAT</time></p><dl><div><dt>Places</dt><dd>1</dd></div></dl></div>
+<a class='action' href='#vuma-connection-lost'>Reserve one place</a>
+</section>
+</main></html>

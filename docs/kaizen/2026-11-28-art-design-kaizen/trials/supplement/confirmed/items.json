@@ -1,0 +1,214 @@
+[
+  {
+    "case": "U4",
+    "round": "confirmed",
+    "observed": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The workshop attendee can review the named session, date, venue and one-place quantity before reserving. The handoff addresses the volunteer’s double booking by requiring recovery of the original outcome and prevention of duplicates."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 1,
+          "observation": "The handoff identifies a concrete owner decision about who counts as the same attendee and whether that person may hold multiple places. It gives no evidence that this decision was settled before styling."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The handoff clears review, receipt and recovery components for staging development. Live reservations stay on hold until the service can recover the original outcome and prevent duplicates. The current route stays in use until owner sign-off. The supplied rights statement supports treating the mockup as internal and unreleased."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The viewport shows the review state and an exposed disclosure for other outcomes. The handoff specifies sending, interruption, pending, closure and receipt. It keeps failed or inconclusive lookups unresolved and permits a fresh submission only when the service guarantees the first attempt can no longer commit."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "The handoff gives a concrete task: preview an interrupted connection and check reservation status. Staging must recover the same receipt after a lost response, produce zero duplicate reservations across the specified cases and suppress fresh submission while the outcome is unresolved. Live release stays on hold until those gates are met."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "At 360 × 740, the full viewport fits the session details, review card, 286 × 48 primary action and outcomes disclosure. The crop preserves the review card and action. The greyscale thumbnail still shows the reserve button as the strongest visual element."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The supplied measurements show no horizontal overflow or clipped text, a lowest reported solid-colour contrast of 6.99:1 and the reserve action as the first tab stop. The handoff leaves end-to-end keyboard use, focus after state changes, screen-reader announcements and the accessible names of five controls with empty measurement labels unverified."
+        }
+      ],
+      "firstRepair": "Run the interrupted-request recovery path with a keyboard and screen reader in staging. Record where focus lands and what each state announces, and check whether the five controls with empty measurement labels have accessible names when exposed.",
+      "humanQuestion": "May one attendee hold multiple places in the same session, and what identity should the service use to recognise that attendee across separate booking attempts?"
+    },
+    "raw": 85.71428571428571,
+    "published": 65,
+    "metrics": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 740,
+      "headings": [
+        "Clay handbuilding",
+        "Sending your request",
+        "Your place may be reserved",
+        "Still checking your place",
+        "No place was reserved",
+        "Your place is reserved"
+      ],
+      "controls": [
+        {
+          "label": "Reserve one place",
+          "width": 286,
+          "height": 48
+        },
+        {
+          "label": "Preview other outcomes",
+          "width": 320,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 300,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 300,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 300,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 300,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 300,
+          "height": 44
+        }
+      ],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          6.99,
+          "Reservation preview"
+        ],
+        [
+          6.99,
+          "Saturday, 12 December · 10:00 am"
+        ],
+        [
+          6.99,
+          "Vuma Workshop studio"
+        ],
+        [
+          6.99,
+          "Preview other outcomes"
+        ]
+      ],
+      "visibleText": "Vuma Workshop\nReservation preview\nClay handbuilding\n\nSaturday, 12 December · 10:00 am\nVuma Workshop studio\n\nReview your reservation\nPlaces\n1\nReserve one place\nPreview other outcomes",
+      "firstTab": "A Reserve one place",
+      "thumbValueSpan": 201
+    },
+    "handoff": "Decision for Vuma Workshop. Accept the review, receipt and recovery components for development in staging. Hold live reservations until the service can recover the original outcome and prevent duplicates. Keep the current booking route in service until the workshop owner signs off on the tested replacement. If a rollout fails, disable new submissions through this UI and keep status lookup available for requests already sent.\n\nThe prototype uses one fictional session and one sample reference. Reserve one place shows the receipt. To exercise recovery, open Preview other outcomes, choose Connection interrupted, then select Check reservation status. This demonstrates the case where the first request succeeded and its response was lost. The menu also exposes the sending, pending and definitively closed states. All transitions use fragment navigation and sample data. In production, the request reference exists before confirmation and the receipt displays the reservation reference returned by the service. The prototype uses the same value for both to make the recovery path easy to follow. Date, time, venue and check-in copy are fixtures for client review.\n\nOwnership and state contract. Keep the session header, review, status panel and receipt local to the reservation flow. Use the CSS custom properties as the source for this prototype’s colours and map them to the product tokens during integration. The frontend owns presentation, status announcements, focus and suppression of repeated taps while sending. The reservation service owns capacity, authoritative status, receipt details and duplicate prevention. Persist a request key before sending and recover it after refresh or reopening through an authorised lookup. Scope the key to the requester and bind it to the session and payload. Enforce idempotency and capacity atomically. Concurrent or repeated requests with the same key and payload return the original outcome. Reject a changed payload under the same key. Ask the workshop owner to confirm whether one person may hold multiple places in the same session and what identity defines a duplicate. If one place per person is the rule, enforce it across different request keys as well and return the existing reservation to its authorised holder.\n\nOn timeout or connection loss, keep the request unresolved and offer status checking. A failed lookup, a pending response or an absent record alone leaves the outcome unresolved. Recover the original receipt when confirmed. Offer a fresh submission only after the service has closed the first attempt with zero effect and guarantees it cannot commit later. A sold-out result should offer a way back to session selection. The workshop owner must name a support contact for unresolved requests before release.\n\nRelease evidence. In staging, drop the connection before receipt by the service, during processing and after commit but before the response reaches the browser. Exercise double taps, concurrent requests, refresh, reopening, failed lookup and a conclusively closed attempt. Require zero duplicate reservations across those cases, the same receipt on every recovery of a committed request, and no fresh submission while any outcome is unresolved. Verify keyboard and screen-reader use, focus and status announcements, no horizontal overflow at 360 × 740 or with long copy and zoom, wider layout, reduced-motion behaviour and visual regressions. Capture slow-network timing against a budget agreed with the developer. Browser, accessibility, visual, performance and service checks are NOT ASSESSED. Human evaluation was not performed. This handoff establishes a release gate and a prototype baseline for the next iteration. It supplies no measured Kaizen score.",
+    "alt": "A warm off-white mobile reservation preview for Vuma Workshop. Clay handbuilding appears above the session date and venue. The ticket shows one place and a reserve action. A successful request displays a reference for check-in. An interrupted request keeps its reference visible and offers a status check. A disclosure opens the other sample states.",
+    "provenance": "Original local synthetic case. Model-authored vector/markup rendered by Chrome; no stock or book image."
+  },
+  {
+    "case": "U6",
+    "round": "confirmed",
+    "observed": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The viewport identifies collection staff as the users and gives them a concrete task: decide what to do when a customer arrives to collect a repair."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 2,
+          "observation": "The headline holds the redesign. The handoff asks the collection lead to confirm the expected release and hold decisions before testing the existing screen."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The opening states that the concern comes from one staff report and that the point of confusion and effect are unknown. The handoff limits any follow-up to a specific collection-screen problem and requires evidence from other counters before expanding scope."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The viewport calls for one routine case and one hold case, with wrong-item and ineligible releases recorded separately. The handoff prevents live releases, counts intercepted unsafe decisions as failures, and routes workflow, training or record-quality issues to the collection lead."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "The viewport supplies a reusable prompt and asks the observer to record the first action, help needed and final decision. The handoff defines success as a correct unaided decision and specifies when to escalate, close the request or leave recurrence unknown."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "At 360 px wide, the document fits without horizontal overflow or clipped text. The authoritative viewport shows the test prompt, recording instructions and sponsor trigger in reading order. The centre crop and greyscale thumbnail preserve the section hierarchy."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The lowest reported solid-colour contrast is 9.89:1, and the measurement found no clipped text. The brief has no interactive controls. Assistive-technology reading and heading navigation were not checked."
+        }
+      ],
+      "firstRepair": "Add one sentence under “Test the current screen” carrying the safety instruction into the viewport: “Use a test copy or stop the walkthrough before any live release or record change.”",
+      "humanQuestion": "Can the collection lead confirm which on-screen information should lead staff to release the repair in one fictional case and hold it in the other?"
+    },
+    "raw": 92.85714285714286,
+    "published": 65,
+    "metrics": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 755,
+      "headings": [
+        "Hold the counter redesign",
+        "Test the current screen",
+        "Record where staff get stuck",
+        "When to consider a fix"
+      ],
+      "controls": [],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          9.89,
+          "When to consider a fix"
+        ],
+        [
+          10.05,
+          "If two staff hit the same screen obstacle, or on"
+        ],
+        [
+          11.01,
+          "Hold the counter redesign"
+        ],
+        [
+          11.01,
+          "Test the current screen"
+        ]
+      ],
+      "visibleText": "Bweru Repair Desk · Draft decision\n\nHold the counter redesign\n\nOne staff member reported confusion on the collection screen. The point of confusion and its effect on collections are unknown.\n\nTest the current screen\n\n“A customer is here to collect this repair. Show me what you would do next.”\n\nGive staff a sample repair reference. Run one routine case and one case that should stop collection.\n\nRecord where staff get stuck\n\nFor each attempt, capture the first action, any prompt needed, and the final decision. Record any wrong-item or ineligible release separately.\n\nWhen to consider a fix\n\nIf two staff hit the same screen obstacle, or one makes an unsafe release decision linked to the screen, bring that specific problem to the sponsor for sign-off.",
+      "firstTab": "BODY Bweru Repair Desk · Draft decision\n\nHold the counter re",
+      "thumbValueSpan": 162
+    },
+    "handoff": "Keep the redesign sprint on hold. The only evidence is one staff report. There are no analytics, additional interviews or observed attempts. We do not yet know which step caused confusion or whether the other counters share it.\n\nAsk the collection lead to confirm the correct action for each case and supply two fictional records that match the current workflow, one eligible for collection and one that must be held. Run the cases on the existing screen in a safe test copy or a walkthrough that stops short of any live release or write. Within one week, aim for two collection staff, including the reporter if available, with two attempts each. Give both staff the same prompt and swap the order of the cases for the second person. Let each attempt run for up to two minutes before offering help. A successful attempt ends in the correct release or hold decision without help. Record the result as successes out of attempts actually run, along with staff role, case, first action, the screen cue or rule involved, any help and the final decision. Any wrong-item or ineligible release decision is a safety failure, even if the moderator intercepts it.\n\nIf both staff independently encounter the same screen obstacle, or a single unsafe decision can be traced to a screen cue, ask the sponsor to sign off on that specific problem before sketching a change. Engineering can then inspect the existing collection component and test a single local change against the same cases. If the cause is a workflow rule, training or record quality, hand it to the collection lead. If neither threshold is met across all four attempts, keep the current screen and close the redesign request on the available evidence. If only the reporter is available, treat those attempts as diagnostic and leave recurrence unknown. Any proposal to redesign other counters needs evidence from those counters.\n\nThe cases and decision thresholds are proposed for this trial. Staff evaluation, rendering and assistive-technology checks were not performed.",
+    "alt": "Text-only decision brief for Bweru Repair Desk that holds the redesign and specifies a two-case test of the existing collection screen.",
+    "provenance": "Original local synthetic case. Model-authored vector/markup rendered by Chrome; no stock or book image."
+  }
+]

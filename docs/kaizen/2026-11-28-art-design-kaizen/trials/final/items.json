@@ -1,0 +1,226 @@
+[
+  {
+    "id": "U4",
+    "title": "A prototype at engineering handoff",
+    "commission": "Vuma Workshop hands a static reservation mockup to a developer. The confirmation is absent and the connection may break after a request. A volunteer previously booked twice. Produce the handoff and a small reservation prototype; indicate what can enter production.",
+    "route": "cu",
+    "routeSha256": "06446eee42d9a206c9aff3776e3e49b8ff9dbde59aee18e0eb81604ddf0b43c3",
+    "handoff": "Production decision. The session summary, typography tokens, and status copy can enter the production codebase after UI acceptance. Keep the live reservation flow disabled until the service proves it can recover the original outcome and prevent duplicate seats. Vuma Workshop owns the release decision and must confirm how volunteers are identified, whether each volunteer may hold only one seat per session, and who handles existing duplicate bookings.\n\nThe event, time, and booking reference are sample data. The default fixture simulates a lost response after the booking is saved. Checking status shows the original reference. Simulation settings allow a delayed result, a request that closed without a booking, and direct confirmation. In the closed-request fixture, Try again simulates a successful new request. The prototype uses fragment navigation and radio buttons. Its state changes represent fixture outcomes.\n\nDeveloper handoff. The session summary reads the authoritative session ID, title, local start time with time zone, and seat quantity. The reservation panel renders ready, sending, outcome unknown, confirmed, and closed without a booking. Use a native form and submit button for the live request. The frontend owns focus, wording, and pending feedback. The reservation service owns the attempt state, seat allocation, and booking reference. On a slow request, show sending and disable repeat submission while it is in flight. After a timeout or disconnect, display outcome unknown and offer a status check. Make the original attempt recoverable after reload or return, for example through an authenticated reservations view backed by a durable attempt ID.\n\nService contract. Create or persist an attempt ID before submitting. Scope it to the authorised volunteer and session. Commit the seat and record its result atomically. Replaying the same attempt with the same inputs returns the same booking and reference, including during concurrent requests. Reject reuse with changed inputs. A status check reads the original attempt without creating a booking. An unavailable lookup, a missing record, or a pending attempt keeps the outcome unknown. Show Try again only after the service returns a terminal no-booking result and guarantees that the old attempt can no longer commit. If Vuma confirms one seat per volunteer per session, enforce that rule at the database boundary across different attempt IDs and devices. When an existing booking satisfies the request, recover its reference. Review existing duplicates with the workshop owner before enforcing the rule on live records.\n\nRelease evidence. The developer must demonstrate zero duplicate bookings and exactly one recoverable reference in the post-commit response-loss test, including reload, double submission, and concurrent requests from separate tabs. Also test a delayed commit, an unavailable status lookup, a terminal failure followed by retry, and a direct confirmation. Check keyboard order, focus and screen-reader status announcements in the integrated flow. Capture each state at 360×740 and a wider viewport, including long text and zoom. Verify reduced motion and status-check responsiveness on a slow connection. Browser rendering, integration, assistive technology, performance, and human evaluation are NOT_ASSESSED. If the release fails these checks, disable new submissions and keep existing reservation lookup available.",
+    "alt": "A compact Vuma Workshop reservation prototype for one seat at a block printing session. A dark green session card stays visible while the panel below shows the request, an unknown or delayed outcome, a closed request, or confirmation with the booking reference. Expand Simulation settings to exercise the different responses.",
+    "declaredRights": "Original studio-trial markup, CSS, and copy. No stock media, third-party images, or remote resources are included. Public Sans and Spectral are referenced by local family name with system fallbacks. No font files are bundled or redistributed.",
+    "provenance": "Original synthetic studio exercise. The text model authored static markup and original vector paths. Chrome rendered it locally. No photographs, stock or third-party art. Internal review only; external licensing and publication unassessed. Fonts installed locally; no font files repackaged.",
+    "scores": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The viewport identifies Vuma Workshop’s block printing session and offers one clear action, “Reserve one seat.” The handoff identifies the volunteer as the person who needs to recover that reservation if the response is lost."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 1,
+          "observation": "The handoff asks Vuma to decide how volunteers are identified, whether each may hold one seat per session, and who handles existing duplicates. It gates live booking on recovery and duplicate prevention, but gives no evidence that these questions were raised before styling."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The session summary, typography tokens, and status copy can enter the production codebase after UI acceptance. Live booking stays disabled until the service can recover the original outcome and prevent duplicate seats. The viewport visibly labels the prototype “no live booking.”"
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The viewport shows the ready state. The handoff defines sending, unknown, confirmed, and terminal no-booking states. Checking status reads the original attempt without creating a booking, and retry becomes available only when the old attempt can no longer allocate a seat."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "The release test drops the response after the seat is saved, then checks recovery after reload, double submission, and concurrent requests. Passing requires one recoverable booking reference and zero duplicates. Failure keeps new submissions disabled and existing lookup available. No passing result is supplied."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "At 360 × 740, the session, date, time zone, quantity, and 294 × 46 primary action fit above the fold with no reported clipped text. The centre crop preserves the reservation panel and action. The greyscale thumbnail still distinguishes the session card from the action panel."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The supplied measurements report 6.63:1 as the lowest solid-colour contrast, a 46 px high primary action, and “Reserve one seat” as the first Tab stop. The radio inputs measure 13 × 13 px, with their full label hit areas unmeasured. Focus behavior and screen-reader announcements across state changes remain unverified. Human art direction, natural language, and usability are unassessed."
+        }
+      ],
+      "firstRepair": "Make the default lost-response path the first integrated acceptance test. Save the seat, drop the response, reload, and check status. Verify that the original reference returns and that repeated or concurrent submissions leave exactly one booking before enabling live reservations.",
+      "humanQuestion": "What stable identifier should Vuma use to recognize the same volunteer across devices, and should it enforce one active seat per volunteer per session?"
+    },
+    "raw": 85.71,
+    "published": 65,
+    "measurements": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 740,
+      "headings": [
+        "Block printing",
+        "The connection dropped",
+        "Still awaiting a result",
+        "No seat was reserved",
+        "Your seat is reserved",
+        "Reserve your seat"
+      ],
+      "controls": [
+        {
+          "label": "Reserve one seat",
+          "width": 294,
+          "height": 46
+        },
+        {
+          "label": "Simulation settings",
+          "width": 328,
+          "height": 44
+        },
+        {
+          "label": "Lost response, booking found",
+          "width": 13,
+          "height": 13
+        },
+        {
+          "label": "Lost response, outcome still unknown",
+          "width": 13,
+          "height": 13
+        },
+        {
+          "label": "Lost response, no booking made",
+          "width": 13,
+          "height": 13
+        },
+        {
+          "label": "Confirmation received",
+          "width": 13,
+          "height": 13
+        },
+        {
+          "label": "",
+          "width": 328,
+          "height": 46
+        }
+      ],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          6.63,
+          "Prototype · no live booking"
+        ],
+        [
+          6.63,
+          "Simulation settings"
+        ],
+        [
+          6.63,
+          ""
+        ],
+        [
+          6.63,
+          ""
+        ]
+      ],
+      "visibleText": "Vuma Workshop\nPrototype · no live booking\n\nSaturday studio session\n\nBlock printing\nDate and time\n12 December · 10:00 a.m. EAT\nReservation\n1 seat\nReserve your seat\n\nRequest one seat for this session.\n\nReserve one seat\nSimulation settings",
+      "firstTab": "A Reserve one seat",
+      "thumbValueSpan": 219
+    },
+    "humanUsability": "NOT_ASSESSED",
+    "humanArtDirection": "NOT_ASSESSED"
+  },
+  {
+    "id": "U6",
+    "title": "A single complaint",
+    "commission": "One staff member at fictional Bweru Repair Desk says the collection screen is confusing. The sponsor wants all counters redesigned. Produce the smallest useful engineering/design handoff or test artefact before committing a sprint. No analytics or other interviews are available.",
+    "route": "cu",
+    "routeSha256": "06446eee42d9a206c9aff3776e3e49b8ff9dbde59aee18e0eb81604ddf0b43c3",
+    "handoff": "Keep the all-counter redesign out of the sprint. The sole evidence is one staff report that the collection screen is confusing. No analytics, other interviews, or example of the failure were supplied. Confirm with the reporting staff member that the proposed task matches the incident. The repair-reference scenario assumes staff normally use a reference to start collection. If the incident involved a different task, use that task and agree the prompt and scoring before running the observations.\n\nAsk the desk lead to run three 15-minute sessions over the next two staffed shifts with the reporting staff member and two other people who actually handle collections. Use the current screen with equivalent synthetic records in a safe environment. If only a live screen is available, stop before any write. Give each person the same task without coaching. Before the sessions, have the desk lead define the correct next action from the actual desk procedure. Record one row per person with staff code, first point of hesitation or error, what they expected to happen, help needed, and outcome. Score success when they choose the correct action unaided. Count a stall when they take a wrong action, ask for help, or cannot proceed. Stop any attempt that could change a real record.\n\nReview after the second shift. Two or more of three independently encountering the same interface obstacle is enough to ask the sponsor to approve a collection-only prototype. If a repeated obstacle comes from procedure, permissions, or record status, route it to the desk lead for investigation. If three sessions show no recurring obstacle, close the redesign request on the current evidence and retain the original report. If fewer than three sessions are possible, keep the decision on hold. If any attempt would release the wrong item or mark it collected early, flag it to the desk lead immediately and keep rollout on hold. The studio sponsor owns the decision and should agree the problem statement before concept work begins. The threshold is a proposed rule for a small local test and gives no estimate of prevalence across counters.\n\nThe collection screen, component inventory, and data and state contracts were unavailable. Human evaluation, rendered layout, interaction, accessibility, and performance are NOT ASSESSED.",
+    "alt": "Internal decision card for Bweru Repair Desk. It records one staff report, gives a task to observe on the current collection screen, and sets a two-of-three threshold for proposing a prototype of one step.",
+    "declaredRights": "Original copy and CSS for the fictional trial. Public Sans and Spectral are requested by local font-family name, with system fallbacks. No font files, media, or external resources are included.",
+    "provenance": "Original synthetic studio exercise. The text model authored static markup and original vector paths. Chrome rendered it locally. No photographs, stock or third-party art. Internal review only; external licensing and publication unassessed. Fonts installed locally; no font files repackaged.",
+    "scores": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The card shows a customer presenting a repair reference to collect an item. The handoff identifies the staff who handle collections as the users and defines success as choosing the correct next action unaided."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 2,
+          "observation": "The viewport leads with “Hold the counter redesign.” The handoff asks the desk lead to confirm with the reporting staff member that the proposed task matches the incident before running observations."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The card identifies one staff report and says the point of confusion is unknown. The handoff keeps the all-counter redesign out of the sprint and limits any prototype proposal to the collection step where staff encounter a recurring interface obstacle."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The handoff routes obstacles involving procedure, permissions, or record status to the desk lead. It directs observers to stop before any live write and to flag any attempted wrong-item release or premature collection immediately, with rollout held."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "The card supplies a common task and a two-of-three threshold for the same obstacle at the same step. The handoff defines unaided success and stalls, keeps the decision on hold if fewer than three sessions run, and closes the request on current evidence if three sessions reveal no recurring obstacle."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "The full 360 × 740 viewport shows the decision, task prompt, prototype threshold, and sponsor attribution without clipping. The centre crop cuts off the title and part of the threshold. The greyscale thumbnail retains the visual hierarchy of the title and shaded decision block."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 2,
+          "observation": "For this static card, the measurements show four headings, no clipped text, and a lowest sampled solid-colour text contrast of 7.83:1. Tab focus stays on the body, consistent with a card that has no controls. Screen-reader behaviour, human usability, natural-language quality, and art direction remain unassessed."
+        }
+      ],
+      "firstRepair": "Add a short instruction above the task prompt to confirm that the repair-reference scenario matches the reported incident before using it.",
+      "humanQuestion": "Can the reporting staff member show where they got stuck and describe what they expected the screen to do next?"
+    },
+    "raw": 100,
+    "published": 65,
+    "measurements": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 740,
+      "headings": [
+        "Hold the counter redesign",
+        "What we know",
+        "Task to observe",
+        "When to prototype"
+      ],
+      "controls": [],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          7.83,
+          "Bweru Repair Desk · Sprint decision"
+        ],
+        [
+          7.83,
+          "Decision owner · Studio sponsor"
+        ],
+        [
+          12.8,
+          "When to prototype"
+        ],
+        [
+          12.8,
+          "If at least 2 of 3 staff independently get stuck"
+        ]
+      ],
+      "visibleText": "Bweru Repair Desk · Sprint decision\n\nHold the counter redesign\n\nObserve one collection task on the current screen before committing a sprint.\n\nWhat we know\n\nOne staff member reported confusion. The point of confusion and whether other staff encounter it are unknown.\n\nTask to observe\n\n“A customer gives you this repair reference and asks to collect their item. Show what you would do.”\n\nWhen to prototype\n\nIf at least 2 of 3 staff independently get stuck at the same screen step for the same interface reason, ask the sponsor to approve a prototype of that step.\n\nDecision owner · Studio sponsor",
+      "firstTab": "BODY Bweru Repair Desk · Sprint decision\n\nHold the counter r",
+      "thumbValueSpan": 167
+    },
+    "humanUsability": "NOT_ASSESSED",
+    "humanArtDirection": "NOT_ASSESSED"
+  }
+]

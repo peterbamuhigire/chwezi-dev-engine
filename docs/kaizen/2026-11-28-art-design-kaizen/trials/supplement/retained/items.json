@@ -1,0 +1,229 @@
+[
+  {
+    "case": "U4",
+    "round": "retained",
+    "observed": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The viewport shows a volunteer requesting one place in a specific session. The developer handoff explains how that volunteer should recover a missing confirmation without booking twice."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 1,
+          "observation": "The handoff names the volunteer identity mechanism and duplicate-booking rule as decisions for Vuma and gates public booking on recovery and sign-off. It gives no evidence that those questions were raised before styling."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The handoff clears the session summary, status panels, receipt and visual tokens for implementation. It gates public booking on demonstrated recovery and release-owner sign-off, and calls for removing preview navigation in production."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The viewport links to connection loss, waiting, confirmation, retry and full-session previews. The handoff preserves the original attempt for status lookup and allows retry only after the server rules out a late booking and explicitly authorises replay."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "The tester must recover VW-1048 after a dropped response and again after reload. Both runs must return VW-B217 with exactly one reservation and one capacity decrement. Public booking stays gated until recovery is demonstrated and the release owner signs off."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "The 360 × 740 viewport keeps the session details and primary action visible together. The centre crop retains the review heading and button, and the greyscale thumbnail still distinguishes the button from the surrounding panel."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The supplied measurements report 44 px control heights, no clipped text, a lowest sampled solid-colour contrast ratio of 6.87:1 and the request action as the first tab stop. End-to-end keyboard operation, focus after navigation and assistive-technology announcements remain unverified."
+        }
+      ],
+      "firstRepair": "Resolve the volunteer identity mechanism and duplicate-booking rule with Vuma before implementing live booking. Record the approved rule and any exceptions in the recovery contract and acceptance tests.",
+      "humanQuestion": "What should identify a returning volunteer after a reconnect, and when, if ever, may that volunteer hold more than one place in the same session?"
+    },
+    "raw": 85.71428571428571,
+    "published": 65,
+    "metrics": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 740,
+      "headings": [
+        "Sending your request",
+        "Reservation status unknown",
+        "Still awaiting a result",
+        "Reservation confirmed",
+        "You can try again",
+        "This workshop is full"
+      ],
+      "controls": [
+        {
+          "label": "Request reservation",
+          "width": 290,
+          "height": 44
+        },
+        {
+          "label": "Review",
+          "width": 156,
+          "height": 44
+        },
+        {
+          "label": "Sending",
+          "width": 156,
+          "height": 44
+        },
+        {
+          "label": "Connection lost",
+          "width": 156,
+          "height": 44
+        },
+        {
+          "label": "Still waiting",
+          "width": 156,
+          "height": 44
+        },
+        {
+          "label": "Confirmed",
+          "width": 156,
+          "height": 44
+        },
+        {
+          "label": "Retry available",
+          "width": 156,
+          "height": 44
+        },
+        {
+          "label": "Workshop full",
+          "width": 156,
+          "height": 44
+        }
+      ],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          6.87,
+          "Sat, 5 Dec · 10:00 a.m. EAT · 1 place"
+        ],
+        [
+          6.87,
+          "Sat, 5 Dec · 10:00 a.m. EAT"
+        ],
+        [
+          6.87,
+          "PREVIEW STATES"
+        ],
+        [
+          8.26,
+          "Request reservation"
+        ]
+      ],
+      "visibleText": "Vuma Workshop\nDEMO · NO LIVE BOOKING\n\nWORKSHOP RESERVATION\n\nPaper marbling\n\nSat, 5 Dec · 10:00 a.m. EAT · 1 place\n\nReview your reservation\n\nRequest one place for the session above.\n\nRequest reservation\n\nPREVIEW STATES\n\nReview\nSending\nConnection lost\nStill waiting\nConfirmed\nRetry available\nWorkshop full",
+      "firstTab": "A Request reservation",
+      "thumbValueSpan": 221
+    },
+    "handoff": "Decision: approve the prototype for developer handoff. The session summary, status panels, confirmed receipt and visual tokens can enter implementation. Keep public booking gated until the developer demonstrates the recovery contract and Vuma Workshop’s release owner signs off. The duplicate booking and missing confirmation are reported in the brief. The workshop, schedule and references are fictional fixtures. Vuma’s actual booking owner, release approver, volunteer identity mechanism and support contact remain unconfirmed.\n\nPrototype walkthrough: Request reservation simulates a dropped response after the server committed the booking. Check reservation status reveals the saved receipt. Preview states opens the other fixtures, including sending, still waiting and a server-verified retry. The links navigate locally. Live submission, lookup and persistence require integration. In production, remove the preview navigation and bind the primary actions to the reservation service.\n\nOwnership and contract: Vuma owns session copy, capacity rules, the definition of a duplicate and the staff escalation path. The frontend owns the responsive layout, labels and state presentation. Use one session summary and one status panel driven by an explicit state. Keep the scoped CSS variables as the prototype token source and map them to the product’s existing tokens during integration. The reservation service owns availability, attempt outcomes and booking references. Persist the original attempt ID and its payload before sending. When the user returns after a timeout, refresh or reconnect, recover that attempt and use an authorised, read-only status lookup. A reference helps locate a request. Access still requires the identity or session authorised to see it.\n\nServer behaviour: Scope the attempt ID to the requester, bind it to the original payload and reject mismatched reuse. Serialize concurrent writes and atomically record the reservation, capacity change and attempt outcome. Repeated deliveries of a committed request return the same booking reference. Attempt-level idempotency covers resends. To cover a second tab or a fresh attempt, Vuma must confirm the business rule for one active place per volunteer per session and approve any legitimate exceptions. If that rule applies, enforce it in the database transaction and show the existing booking for an authorised duplicate attempt. Keep the recovery record available for the agreed recovery window. Give workshop staff a way to reconcile unresolved requests by reference.\n\nState transitions: Review → sending → confirmed, full or status unknown. Timeout, interrupted connection and temporary lookup failures keep the same request in recovery. A committed lookup opens the receipt. An in-progress or indeterminate result keeps the request pending and offers another status check plus staff escalation. Retry appears only when the server has recorded a terminal outcome with no booking, ruled out a late commit and explicitly authorised a replay. Resend the original payload with the same attempt ID. The server owns the transition back into processing and serializes replays. An expired or missing result requires reconciliation unless the server can establish the same safe retry conditions.\n\nAcceptance and release: Give the tester the original VW-1048 request after simulating a dropped response immediately after commit. Ask them to recover from that screen and again after a reload. Both runs must return VW-B217, with exactly one reservation and one capacity decrement. Check repeated and concurrent delivery, a second distinct attempt under the approved duplicate rule, a lost status response, a delayed commit, a verified retry and a full session. Require zero duplicate bookings and zero retry actions while an outcome is unresolved. Confirm the integrated status changes are announced to assistive technology and that focus reaches the destination heading after explicit navigation. Review keyboard operation, screenshots of every state at 360×740 and a wide viewport, zoom, long translated copy, reduced motion and slow-network performance against an agreed budget. Rollback should disable new submissions while preserving lookup, existing bookings and staff recovery. Rendered visuals, accessibility behaviour, performance and live recovery are NOT ASSESSED. This handoff is based on the supplied brief and route text.",
+    "alt": "A compact Vuma Workshop reservation prototype. A shared summary identifies a one-place paper marbling session. The main panel moves from review to an uncertain outcome after a simulated connection drop. A status check reveals a confirmed booking and its reference. Other previews show sending, an unresolved lookup, a verified opportunity to retry and a full workshop.",
+    "provenance": "Original local synthetic case. Model-authored vector/markup rendered by Chrome; no stock or book image."
+  },
+  {
+    "case": "U6",
+    "round": "retained",
+    "observed": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The viewport identifies the repair collection workflow and the single staff report. The handoff identifies collection staff as the users and defines their goal as finding the matching repair and making the correct collection decision."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 2,
+          "observation": "The highlighted decision is to hold the redesign sprint. The handoff asks the desk lead to confirm the expected outcomes under current procedures before the observations."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The viewport states that the step, cause and frequency are unknown. The handoff limits discovery to two collection cases and calls for evidence from each other workflow before extending findings to other counters."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The viewport shows ready and in-progress repairs. The handoff specifies the expected decision for each, requires an unsafe attempt to stop before handover and directs immediate escalation to the desk lead."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "Three staff each attempt both dummy cases without prompts about controls. The observer records wrong actions, help requests, pauses of at least 10 seconds and whether the final decision was correct and unaided. Recurring screen friction at the same step for two distinct staff triggers a local retest. Fewer than three participants makes the result inconclusive."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "The authoritative 360 × 740 viewport shows the decision, both cases and both disclosure controls without clipping. The centre-square crop retains the decision and both cases at a smaller scale, and the greyscale thumbnail still distinguishes the decision block from the surrounding sections."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The supplied measurements show two 324 × 47 disclosure targets, no clipped text, a lowest reported solid-colour contrast of 7.85:1 and initial Tab focus on “What to record.” Keyboard activation, subsequent focus order and assistive technology behaviour remain unverified."
+        }
+      ],
+      "firstRepair": "Verify keyboard focus and activation for both disclosure controls, and check that assistive technology announces their expanded state and exposes the revealed content.",
+      "humanQuestion": "Under the desk’s current procedure, what should staff do after matching a ready repair, and what should they tell the customer when the repair is still in progress?"
+    },
+    "raw": 92.85714285714286,
+    "published": 65,
+    "metrics": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 740,
+      "headings": [
+        "Where does collection stall?",
+        "Hold the redesign sprint",
+        "Two counter tasks"
+      ],
+      "controls": [
+        {
+          "label": "What to record",
+          "width": 324,
+          "height": 47
+        },
+        {
+          "label": "What would justify a change?",
+          "width": 324,
+          "height": 47
+        }
+      ],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          7.85,
+          "Bweru Repair Desk · Sprint decision"
+        ],
+        [
+          12.45,
+          "Hold the redesign sprint"
+        ],
+        [
+          12.45,
+          "Observe three collection staff using the current"
+        ],
+        [
+          13.35,
+          "Where does collection stall?"
+        ]
+      ],
+      "visibleText": "Bweru Repair Desk · Sprint decision\n\nWhere does collection stall?\n\nOne staff member reports confusion. The step, cause and frequency are unknown.\n\nHold the redesign sprint\n\nObserve three collection staff using the current screen with dummy records.\n\nTwo counter tasks\nA customer brings a claim slip for a repair marked ready.\nA customer brings a claim slip, but the repair record shows it is still in progress.\nWhat to record\nWhat would justify a change?",
+      "firstTab": "SUMMARY What to record",
+      "thumbValueSpan": 180
+    },
+    "handoff": "Decision for the sponsor: hold the all-counter redesign. Ask the repair desk lead to confirm the expected outcomes under the desk's current procedures and own a two-working-day observation window. The only evidence so far is one staff report. The desk lead and sponsor are proposed owners by role.\n\nUse the current collection screen in a training environment or a read-only replay with dummy records. Run both cases with three collection staff, including the original reporter if available. Alternate case order. Give each person the scenario without pointing to any control. Ask them to show what they would do and stop before any record change or physical handover. For the ready case, expect staff to locate the matching repair and identify the next step required by current procedure. For the in-progress case, expect staff to hold collection and explain what they would tell the customer.\n\nRecord six attempts. For each, capture the case, the first wrong action, request for help or pause of at least 10 seconds, the control or wording involved, and whether the final decision was correct and unaided. Record an attempted release of an in-progress repair or the wrong item as a safety finding. Stop that attempt before handover and flag it to the desk lead immediately.\n\nProposed decision rule: if at least two distinct staff, including someone other than the reporter, independently have trouble at the same step and the replay points to screen wording or layout, test one local change against the current screen using equivalent dummy cases. Require all six follow-up attempts to reach the correct decision unaided, with no unsafe release attempts, before the sponsor considers implementing that slice. If the recurring issue comes from policy or record data, route it to the desk lead. If the issue does not recur, retain the current screen. If fewer than three staff can participate, mark the result inconclusive. Applying findings to other counters requires evidence from those workflows.\n\nThis is an observer handoff. Staff sessions, the current screen and procedures, and rendered and assistive technology checks are NOT ASSESSED.",
+    "alt": "A mobile decision brief for Bweru Repair Desk recommends holding the redesign sprint and observing three staff on two dummy collection cases. Expandable sections specify what to record and when to test a local change.",
+    "provenance": "Original local synthetic case. Model-authored vector/markup rendered by Chrome; no stock or book image."
+  }
+]
