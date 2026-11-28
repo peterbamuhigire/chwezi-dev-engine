@@ -201,7 +201,6 @@ concurrency, tenant, reconciliation, recovery and owner-sign-off evidence.
 | Frontend CSS | `tailwind-css` | `responsive-design`, `every-layout`, `grid-systems` |
 | UX foundations | `ux-psychology` (external design router) | `ux-principles-101`, `ux-psychology`, `laws-of-ux`, `web-usability-krug`, `cognitive-ux-framework` |
 | UX content | `ux-content-strategy` | `ux-writing` |
-| Localised interface strings | [UX writing translation readiness](../skills/frontend-ux/ux-content-strategy/references/ux-writing/localised-strings.md) | Draft brief, messages, platform formatting, layout and native review |
 | Frontend architecture | `frontend-architecture` | Component boundaries, tokens, state/content contracts, design-system implementation, frontend quality and migration decisions |
 | Product excellence engineering gates (Chwezi app UI) | `frontend-architecture` -> `references/product-excellence-engineering-gates.md` | Screen state model, component contract tests, test tags, screenshot matrix, Baseline Profiles and Macrobenchmark, Android vitals, Core Web Vitals, targetSdk 36, AGP 9 `androidApp`, offline idempotency, mobile-money states, ISO 4217 minor units, token export, backend authorisation; the standard itself lives in `chwezi-design-engine` |
 | ERP POS sales operations | `pos-sales-operations-engineering` | Tenant default customer, three POS surfaces, product-to-finished-stock identity, manufacturing timing, canonical posting, permissions, idempotency, and reconciliation |

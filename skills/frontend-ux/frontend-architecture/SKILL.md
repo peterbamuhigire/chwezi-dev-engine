@@ -57,7 +57,6 @@ Any Chwezi app or system UI work (effective 01 Nov 2026) MUST follow the Chwezi 
 6. For premium or client-facing work, preserve the design thesis, signature choice, real-content
    hierarchy, and state model in the implementation contract. Treat inspiration as a principle,
    never as a copied visual surface.
-   For multilingual UI strings, apply the [localised strings workflow](../ux-content-strategy/references/ux-writing/localised-strings.md).
 7. Document the decision record, migration slice, ownership, rollback path, and next measurable improvement. Standardise only after evidence passes.
 
 ## Outputs

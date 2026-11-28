@@ -321,10 +321,6 @@ Your product's personality — stays the same everywhere. Define once:
 
 ## 11. Translation Readiness
 
-For French, Kiswahili and Luganda, use the [localised strings workflow](localised-strings.md)
-before drafting or wiring string resources. Measure the actual longest reviewed text on
-each layout before release.
-
 ### Plan for Text Expansion
 
 | Language | Expansion vs English |
@@ -342,7 +338,10 @@ each layout before release.
 - Keep numbers, dates, and currencies as separate tokens (not embedded in strings)
 - Avoid idioms, puns, and cultural references that don't translate
 - Use ICU MessageFormat for plurals (not `item(s)`)
-- Test with pseudo-localisation (replace characters with extended versions)
+- Test with pseudo-localisation (replace characters with extended versions). The [message fixture](message-fixture.json) and [inspector](inspect-locales.mjs) exercise named slots and runtime plural coverage.
+- Release French, Kiswahili and Luganda only with a named qualified market reviewer
+  for the exact source and target versions. Keep unsigned strings marked
+  `NOT ASSESSED: native review`. The example rejects them in `--release` mode.
 
 ---
 
