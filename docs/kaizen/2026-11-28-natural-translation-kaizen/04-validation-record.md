@@ -10,7 +10,7 @@
 | PHP and Python tenant fixture, file budget, source ingestion, work graph | 0 each | 0 each |
 | Stored Codex policy, strict byte and class-block token lint | 0 each | 0 each |
 | `-B -X utf8 -m pytest tests -q -p no:cacheprovider` | 0, 291 passed, 3 skipped, 10 subtests | 0, 294 passed, 3 skipped, 10 subtests on retained route |
-| `-B -m unittest discover -s auto-agents/tests` | NOT_ASSESSED; timeout after 1,800 s | NOT_ASSESSED at evidence checkpoint |
+| `-B -m unittest discover -s auto-agents/tests` | NOT_ASSESSED; timeout after 1,800 s | NOT_ASSESSED; timeout after 1,800 s |
 | Jidoka skill finder, focused unittest | Not run separately | 0, 4 passed |
 | Message inspector, focused pytest | Not present | 0, 3 passed |
 
