@@ -1,6 +1,6 @@
-# Blinded draft comparison
+# Rejected drafting guidance
 
-Model-assessed, not native review. Independent translators saw the same English job and the route for one revision only. A separate reviewer saw anonymous pairs with order randomised for every item. Another session received only target strings and returned English back-translations. Native review is outstanding for French in Rwanda, Kiswahili in Tanzania and Luganda in central Uganda.
+The expanded drafting candidate at `8e5ca19` was rolled back in `937ff80`. The scores describe that experiment. Model-assessed, not native review. Independent translators saw the same English job and the route for one revision only. A separate reviewer saw anonymous pairs with order randomised for every item. Another session received only target strings and returned English back-translations. Native review is outstanding for French in Rwanda, Kiswahili in Tanzania and Luganda in central Uganda.
 
 | Route and market | Set | Pairs | Blind baseline /100 | Candidate /100 | Missing judgements before / after |
 |---|---|---:|---:|---:|---:|
@@ -17,6 +17,6 @@ Model-assessed, not native review. Independent translators saw the same English 
 
 The frozen model score in the baseline scorecard preceded the edits. The baseline column here comes from the later blinded reviewer. A small positive difference on three held-out items per language does not establish a population effect. A fall or tie on held-out cases supplies no evidence of better draft quality on that sample. The output and both judgements remain available even if a particular phrase was rejected.
 
-- [catalogue-app side-by-side drafts, located findings and English back-translations](../../../tests/fixtures/translation-trials/2026-11-28-natural-translation-kaizen/app/comparison.json). The packet selection kept 15 earlier drafts from 45 pairs, prioritising protected tokens, meaning and surface fit.
+- [catalogue-app side-by-side drafts, located findings and English back-translations](../../../tests/fixtures/translation-trials/2026-11-28-natural-translation-kaizen/app/comparison-rejected.json). The packet selection kept 15 earlier drafts from 45 pairs, prioritising protected tokens, meaning and surface fit.
 
 English source-control comparison: the same immutable English text and context were supplied before and after for every pair. Back-translation is a meaning check only. No human verdict or certification was inferred.
