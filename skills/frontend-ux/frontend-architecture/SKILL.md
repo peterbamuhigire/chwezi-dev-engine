@@ -49,10 +49,10 @@ Any Chwezi app or system UI work (effective 01 Nov 2026) MUST follow the Chwezi 
 
 ## Workflow
 
-1. Inventory routes, user flows, components, tokens, states, content contracts, data dependencies, and delivery owners. Mark unknowns rather than inferring them. Ask the accountable owner to confirm the user and decision. On a community assignment, use the Design Engine handoff above for unresolved UX design before styling.
+1. Inventory routes, user flows, components, tokens, states, content contracts, data dependencies, and delivery owners. Mark unknowns rather than inferring them. If the brief leaves the user or decision unclear, ask its owner to resolve the gap. Use the community Design Engine handoff above for design work on that flow.
 2. Define a single source of truth for tokens, components, patterns, content schemas, and responsive rules. Record which layer owns each decision.
 3. Choose the smallest architecture that supports the required flows: composition boundaries, state model, loading/error/empty states, accessibility semantics, and extension points.
-4. Connect design, code, documentation, and release checks. Require unit/interaction coverage for logic, visual regression for rendered states, accessibility checks, and performance budgets for critical flows. When a submission might already have succeeded, give the tester the original request and a recovery task. Show the pending state and specify the result that permits a retry.
+4. Connect design, code, documentation, and release checks. Require unit/interaction coverage for logic, visual regression for rendered states, accessibility checks, and performance budgets for critical flows. If a response can be lost after submission, test whether the user finds the original outcome. Show uncertainty while it is unknown. Permit retry only after confirming no effect or when the service guarantees a repeat cannot duplicate the action.
 5. Validate a representative flow at narrow and wide viewports, with slow network, keyboard, reduced motion, long content, failure, and localisation cases where applicable.
 6. For premium or client-facing work, preserve the design thesis, signature choice, real-content
    hierarchy, and state model in the implementation contract. Treat inspiration as a principle,
