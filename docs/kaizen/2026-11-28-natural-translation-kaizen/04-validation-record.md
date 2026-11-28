@@ -70,3 +70,12 @@ The source-ingestion check and changed-file scan located no ebook paths,
 shadow-library markers or extraction content in this slice. The draft
 audit kept flagged literal meanings and unsettled sector terms visible.
 The blinded findings preserve any counterexamples and unassessed dimensions.
+
+## Full Jidoka replay
+
+The 30-minute attempts above ended before the suite could finish. The previous cycle recorded runs exceeding that limit. The suite was repeated without that cutoff in separate local checkouts of the original and retained revisions. It uses disposable project fixtures and fake providers.
+
+| Revision | Command | Exit | Observed result |
+|---|---|---:|---|
+| before, `694ef01` | `python -B -X utf8 -m unittest discover -s auto-agents/tests -v` | 0 | 167 cases in 1529.199 seconds, OK (skipped=1) |
+| after, `d7493e4` | `python -B -X utf8 -m unittest discover -s auto-agents/tests -v` | 0 | 167 cases in 1517.415 seconds, OK (skipped=1) |
