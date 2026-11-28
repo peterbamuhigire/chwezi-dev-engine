@@ -321,6 +321,10 @@ Your product's personality — stays the same everywhere. Define once:
 
 ## 11. Translation Readiness
 
+For French, Kiswahili and Luganda, use the [localised strings workflow](localised-strings.md)
+before drafting or wiring string resources. Measure the actual longest reviewed text on
+each layout before release.
+
 ### Plan for Text Expansion
 
 | Language | Expansion vs English |

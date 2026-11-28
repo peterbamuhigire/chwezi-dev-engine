@@ -1,0 +1,28 @@
+{
+  "locales": ["fr-RW", "sw-TZ", "lg-UG"],
+  "messages": [
+    {
+      "key": "list.rows",
+      "source": "Rows in this list: {count}",
+      "count": "explicit-zero",
+      "drafts": {
+        "fr-RW": {
+          "=0": {"text": "Lignes dans cette liste : {count}"},
+          "one": {"text": "Ligne dans cette liste : {count}"},
+          "many": {"text": "Lignes dans cette liste : {count}"},
+          "other": {"text": "Lignes dans cette liste : {count}"}
+        },
+        "sw-TZ": {
+          "=0": {"text": "Safu katika orodha hii: {count}"},
+          "one": {"text": "Safu katika orodha hii: {count}"},
+          "other": {"text": "Safu katika orodha hii: {count}"}
+        },
+        "lg-UG": {
+          "=0": {"text": "Ennyiriri ku lukalala luno: {count}"},
+          "one": {"text": "Olunyiriri ku lukalala luno: {count}"},
+          "other": {"text": "Ennyiriri ku lukalala luno: {count}"}
+        }
+      }
+    }
+  ]
+}
