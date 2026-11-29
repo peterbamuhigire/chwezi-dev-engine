@@ -27,6 +27,23 @@ class TriageTest(unittest.TestCase):
                          {"routine": 1, "parts": 0, "priority": 1, "abstain": 0})
         self.assertEqual(report["decision"], "keep_rule_and_review")
 
+    def test_combined_dispatch_workload_rejects_a_cheaper_model(self):
+        replacements = dict(zip((f"HO-{index:02d}" for index in (1, 2, 4, 5, 6, 7)), (
+            "mica violet collar", "opal intake retainer", "zephyr label press",
+            "rivet sleeve clipper", "dovetail spacer", "ruby quill retractor",
+        )))
+        replacements["HO-11"] = "Immediately disconnect exposed conductor near machine"
+        tickets = [{**row, "text": replacements[row["ticket_id"]]}
+                   if row["revision"] == 1 and row["ticket_id"] in replacements else row
+                   for row in self.tickets]
+        report = triage.assess(tickets, self.labels)
+        model = report["reports"]["holdout"]["model"]
+        self.assertEqual((model["labels_observed"], model["priority_alerts"],
+                          model["manual_reviews"], model["dispatch_reviews"]), (12, 2, 6, 8))
+        self.assertEqual([key for key, passed in report["release_checks"].items() if not passed],
+                         ["within_dispatch_review_capacity"])
+        self.assertEqual(report["decision"], "keep_rule_and_review")
+
     def test_future_text_and_holdout_label_never_change_model_or_threshold(self):
         expected = triage.assess(self.tickets, self.labels)
         tickets = [{**row, "text": "supervisor finished marker"} if row["ticket_id"] == "TR-02"
@@ -88,6 +105,17 @@ class RetrievalTest(unittest.TestCase):
         self.assertEqual(cases["obsolete-only"]["reason"], "no_current_passage")
         self.assertEqual(cases["scope-unknown"]["reason"], "unknown_topic")
         self.assertEqual(cases["negation"]["claim"], "Do not unclip the orange tag.")
+
+    def test_existing_topic_does_not_answer_warranty_question(self):
+        queries = [{"id": "warranty", "text": "Does the drive lock have a warranty?",
+                    "as_of": "2026-10-15", "expected_ids": [], "expected_claim": None}]
+        report = retrieval.compare(self.manual, queries)
+        for ranker in ("overlap", "idf"):
+            case = report[ranker]["cases"][0]
+            self.assertIn("M-LOCK-B", case["ranked_ids"])
+            self.assertEqual(case["reason"], "query_outside_passage_scope")
+            self.assertTrue(case["correct_abstention"])
+            self.assertIsNone(case["citation"])
 
     def test_oracle_perturbation_cannot_change_the_returned_claim(self):
         expected = retrieval.compare(self.manual, self.queries)["overlap"]["cases"][0]

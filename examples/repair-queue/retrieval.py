@@ -12,6 +12,9 @@ PASSAGE_FIELDS = {"id", "topic", "authority", "valid_from", "valid_until", "text
 REQUEST_FIELDS = {"id", "text", "as_of"}
 STOP_WORDS = {"a", "an", "and", "are", "does", "for", "how", "i", "is", "it",
               "the", "to", "we", "what", "which", "with"}
+QUESTION_WORDS = STOP_WORDS | {"apply", "approved", "can", "current", "do", "has", "have",
+                               "instructions", "long", "now", "procedure", "say", "should",
+                               "today", "when", "where", "will", "would", "you"}
 RANK_DEPTH = 3
 
 
@@ -81,6 +84,13 @@ def answer(manual, request, weighted=False):
     first = next((matches[passage_id] for passage_id in ranked if passage_id in matches), None)
     if first is None:
         return {**base, "reason": "no_authoritative_passage_in_top_three"}
+    # Exact-topic lookup requests need no further description. For a more
+    # specific question, test its content against the selected passage.
+    focus = query_tokens - set(words(topic)) - QUESTION_WORDS
+    support = focus & set(words(first["text"]))
+    uncovered = focus - support
+    if uncovered and (len(uncovered) > 1 or len(support) < 2):
+        return {**base, "reason": "query_outside_passage_scope"}
     start = first["text"].index(first["claim"])
     return {**base, "status": "ANSWER", "claim": first["claim"],
             "citation": {"id": first["id"], "start": start, "end": start + len(first["claim"]),

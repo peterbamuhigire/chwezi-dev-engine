@@ -248,6 +248,7 @@ def measure(predictions, labels):
             "coverage": ratio(len(predictions) - abstentions, len(predictions)),
             "priority_alerts": priority_alerts, "false_priority_alerts": false_alerts,
             "missed_priority": misses, "manual_reviews": abstentions,
+            "dispatch_reviews": priority_alerts + abstentions,
             "assumed_staff_minutes": 8 * false_alerts + 25 * misses + 4 * wrong_route + 3 * abstentions}
 
 
@@ -293,20 +294,24 @@ def assess(tickets, labels):
     reports = {split: compare(splits[split], labels_as_of(histories, CUTOFFS[split]), model, threshold)
                for split in ("development", "holdout")}
     rule, candidate = (reports["holdout"][name] for name in ("rule", "model"))
-    accepted = (candidate["labels_pending"] == 0 and candidate["labels_observed"] > 0
-                and all(row["support"] > 0 for row in candidate["per_class"].values())
-                and candidate["macro_f1"] > rule["macro_f1"]
-                and candidate["assumed_staff_minutes"] < rule["assumed_staff_minutes"]
-                and candidate["priority_alerts"] * 4 <= candidate["eligible"]
-                and candidate["missed_priority"] == 0)
+    complete = (candidate["labels_pending"] == 0
+                and all(row["support"] > 0 for row in candidate["per_class"].values()))
+    release_checks = {
+        "matured_labels_for_each_class": complete,
+        "better_macro_f1": complete and candidate["macro_f1"] > rule["macro_f1"],
+        "lower_assumed_cost": complete and candidate["assumed_staff_minutes"] < rule["assumed_staff_minutes"],
+        "within_dispatch_review_capacity": candidate["dispatch_reviews"] * 4 <= candidate["eligible"],
+        "no_missed_priority": complete and candidate["missed_priority"] == 0,
+    }
+    train_labels = labels_as_of(histories, START_DEV)
     return {"groups": {split: len(rows) for split, rows in splits.items()},
             "input_versions": len(tickets), "training_id": training_id, "feature_id": fingerprint(FEATURE_SPEC),
-            "training_class_counts": Counter(labels_as_of(histories, START_DEV)[row.ticket_id]
-                                             for row in splits["train"]
-                                             if row.ticket_id in labels_as_of(histories, START_DEV)),
+            "training_class_counts": Counter(train_labels[row.ticket_id] for row in splits["train"]
+                                             if row.ticket_id in train_labels),
             "model_id": fingerprint(model), "training_vocabulary_size": len(model["idf"]),
             "development_thresholds": candidates, "threshold": threshold,
-            "reports": reports, "decision": "consider_staffed_shadow" if accepted else "keep_rule_and_review"}
+            "reports": reports, "release_checks": release_checks,
+            "decision": "consider_staffed_shadow" if all(release_checks.values()) else "keep_rule_and_review"}
 
 
 def main():
