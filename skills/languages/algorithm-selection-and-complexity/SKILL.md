@@ -75,7 +75,7 @@ architecture review.
 | All-pairs shortest paths on a manageable graph | Floyd-Warshall | Reject negative cycles and bound the cubic work before choosing it |
 | Maximum flow through a capacity network | Push-relabel | Validate capacities, residual edges, and conservation invariants |
 | Maximal cliques in a graph | Bron-Kerbosch | Expect output-sensitive growth; constrain graph size and result volume |
-| Lowest-cost path with a useful heuristic | A* | The heuristic must be admissible for optimality; handle no-path and stale-node cases |
+| Lowest-cost path with a useful heuristic | A* | For finite graphs with nonnegative costs and zero goal estimate, an admissible heuristic permits reopening improved states. Permanent closure requires consistency on every edge. |
 | Cache with recency and frequency shifts | Adaptive replacement cache | Measure workload, memory overhead, and eviction stability against a simpler policy |
 
 ## Workflow
@@ -100,7 +100,7 @@ architecture review.
 - Reporting average-case speed without naming the input distribution. Fix: include worst-case analysis and a distribution-specific benchmark.
 - Replacing a correct baseline before writing differential tests. Fix: keep the baseline as an oracle for bounded fixtures.
 - Using a probabilistic hash match as proof of equality. Fix: perform exact verification after a candidate hash hit.
-- Applying A* with an overestimating heuristic while claiming optimality. Fix: prove admissibility or label the result heuristic.
+- Applying A* with an overestimating heuristic while claiming optimality. Fix: establish admissibility and check how the implementation handles improved paths. With a permanent closed set, verify h(u) ≤ cost(u,v) + h(v) on each edge. Otherwise reopen on improvement. Accept a current goal when popped.
 - Introducing a cache policy without measuring hit rate, memory, and eviction churn. Fix: compare it with a documented baseline.
 
 ## Read next
