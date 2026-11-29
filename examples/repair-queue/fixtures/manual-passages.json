@@ -1,0 +1,83 @@
+[
+  {
+    "id": "M-LOCK-A",
+    "topic": "drive lock",
+    "authority": 4,
+    "valid_from": "2026-06-01",
+    "valid_until": "2026-09-01",
+    "text": "Drive lock procedure. Wait 30 seconds after the amber lamp turns off.",
+    "claim": "Wait 30 seconds after the amber lamp turns off."
+  },
+  {
+    "id": "M-LOCK-B",
+    "topic": "drive lock",
+    "authority": 4,
+    "valid_from": "2026-09-01",
+    "valid_until": null,
+    "text": "Drive lock. Wait 90 seconds after the amber lamp turns off.",
+    "claim": "Wait 90 seconds after the amber lamp turns off."
+  },
+  {
+    "id": "M-LOCK-NOTE",
+    "topic": "drive lock",
+    "authority": 1,
+    "valid_from": "2026-09-10",
+    "valid_until": null,
+    "text": "Drive lock shift card. Wait 20 seconds to release the enclosure after the amber lamp turns off.",
+    "claim": "Wait 20 seconds to release the enclosure after the amber lamp turns off."
+  },
+  {
+    "id": "M-RING-L",
+    "topic": "seal ring",
+    "authority": 4,
+    "valid_from": "2026-08-12",
+    "valid_until": null,
+    "text": "Seal ring service. Use a green pack with the large seal.",
+    "claim": "Use a green pack with the large seal."
+  },
+  {
+    "id": "M-RING-R",
+    "topic": "seal ring",
+    "authority": 4,
+    "valid_from": "2026-09-01",
+    "valid_until": null,
+    "text": "Seal ring service. Use a purple pack with the large seal.",
+    "claim": "Use a purple pack with the large seal."
+  },
+  {
+    "id": "M-GAUGE-A",
+    "topic": "probe gauge",
+    "authority": 4,
+    "valid_from": "2026-05-01",
+    "valid_until": "2026-08-12",
+    "text": "Probe gauge. Record the panel reading twice.",
+    "claim": "Record the panel reading twice."
+  },
+  {
+    "id": "M-000-PANEL",
+    "topic": "fuse panel",
+    "authority": 4,
+    "valid_from": "2026-08-12",
+    "valid_until": null,
+    "text": "Fuse panel enclosure service. Open the outer door with the grey key.",
+    "claim": "Open the outer door with the grey key."
+  },
+  {
+    "id": "M-Z-FUSE",
+    "topic": "fuse clip",
+    "authority": 4,
+    "valid_from": "2026-08-12",
+    "valid_until": null,
+    "text": "Fuse clip service. Set the clip with an insulated tool.",
+    "claim": "Set the clip with an insulated tool."
+  },
+  {
+    "id": "M-TAG-A",
+    "topic": "tray tag",
+    "authority": 4,
+    "valid_from": "2026-08-12",
+    "valid_until": null,
+    "text": "Tray tag enclosure service. Do not unclip the orange tag.",
+    "claim": "Do not unclip the orange tag."
+  }
+]

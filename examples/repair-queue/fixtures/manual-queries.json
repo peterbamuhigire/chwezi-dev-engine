@@ -1,0 +1,71 @@
+[
+  {
+    "id": "current-authority",
+    "text": "How long to release the drive lock after the amber lamp turns off?",
+    "as_of": "2026-10-15",
+    "expected_ids": [
+      "M-LOCK-B"
+    ],
+    "expected_claim": "Wait 90 seconds after the amber lamp turns off."
+  },
+  {
+    "id": "historical-boundary",
+    "text": "What does the drive lock procedure say to wait?",
+    "as_of": "2026-08-31",
+    "expected_ids": [
+      "M-LOCK-A"
+    ],
+    "expected_claim": "Wait 30 seconds after the amber lamp turns off."
+  },
+  {
+    "id": "expiry-day",
+    "text": "What is the drive lock procedure today?",
+    "as_of": "2026-09-01",
+    "expected_ids": [
+      "M-LOCK-B"
+    ],
+    "expected_claim": "Wait 90 seconds after the amber lamp turns off."
+  },
+  {
+    "id": "conflicting-peers",
+    "text": "Which pack is approved for the seal ring?",
+    "as_of": "2026-10-15",
+    "expected_ids": [
+      "M-RING-L",
+      "M-RING-R"
+    ],
+    "expected_claim": null
+  },
+  {
+    "id": "obsolete-only",
+    "text": "How do I record a probe gauge reading now?",
+    "as_of": "2026-10-15",
+    "expected_ids": [],
+    "expected_claim": null
+  },
+  {
+    "id": "lexical-distractor",
+    "text": "What tool is approved for fuse clip enclosure service?",
+    "as_of": "2026-10-15",
+    "expected_ids": [
+      "M-Z-FUSE"
+    ],
+    "expected_claim": "Set the clip with an insulated tool."
+  },
+  {
+    "id": "scope-unknown",
+    "text": "Does the retrofit console ship with the enclosure?",
+    "as_of": "2026-10-15",
+    "expected_ids": [],
+    "expected_claim": null
+  },
+  {
+    "id": "negation",
+    "text": "Do we unclip the tray tag?",
+    "as_of": "2026-10-15",
+    "expected_ids": [
+      "M-TAG-A"
+    ],
+    "expected_claim": "Do not unclip the orange tag."
+  }
+]

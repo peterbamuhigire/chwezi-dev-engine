@@ -1,0 +1,11 @@
+# Repair queue ML pre-registration
+
+Commission date 29 November 2026. Baseline bfe2f172. The dispatcher reads a new ticket during the same shift. The tool may suggest routine queue, parts sourcing, or immediate safety review. Abstentions stay in the staffed queue. The prediction timestamp is first arrival of the opening record. Later notes, site, final status and disposition labels stay outside inference.
+
+- Train Atlas and Birch through August, tune in September, and assess Cedar October openings last. Target 30/12/12 groups with routine/parts/priority counts 18/7/5, 7/3/2 and 7/3/2. Score one earliest opening per group. Keep all versions and duplicates together. A fixed UTC label cutoff precedes the next evaluation window.
+- Fit vocabulary and term weights on labelled train openings. Development labels select the smallest-cost cosine margin threshold from 0, .05, .10, .15, .20, .30. Ties favour fewer priority notifications and then the smaller threshold. Show confusion, precision, recall, macro-F1, coverage and priority notifications.
+- Assume staff-minute costs of 8 for a false priority notification, 25 for a missed priority, 4 for routine/parts misrouting, and 3 for abstaining. Abstention on a priority case adds the assumed 25-minute normal-queue delay. The candidate must improve macro-F1 and cost, send at most three priority notifications per 12 eligible tickets and miss no matured priority cases. A pass permits a separate staffed shadow-mode feasibility decision.
+- Manual questions cover current and historic procedure, expired-only support, conflicting peers, conflicting lower authority, a lexical distractor, and an unknown procedure. Compare token overlap with inverse document frequency at rank three. Report rank and grounded claims separately. Keep overlap unless weighting improves recall or reciprocal rank without adding incorrect answers.
+- Local warm p95 budget 10 ms, traced Python allocation peak 2 MiB, rollback 250 ms. Measure process CPU, traced allocation peak, artefact bytes and wall time. Rehearse corrupt input, an unavailable model, rollback and delayed label backfill without re-inference. Billing and production capacity remain unmeasured.
+
+No random state is used. An independent reviewer owns unseen wave-two and sealed final cases.
