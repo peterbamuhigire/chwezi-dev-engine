@@ -144,12 +144,12 @@ def clarify(data):
     elif refers("route", "walk", "crew", "depot", "path", "travel", "edge"):
         if missing("return", "return_to_depot", "destination", "target", "end", "round_trip"):
             questions.append("Where must the walk end?")
-        if missing("visits", "mandatory", "mandatory_visits", "required_visits", "required_stops"):
-            questions.append("Which intermediate visits must every admissible walk include?")
         if missing("objective", "minimize", "score", "weights", "negative_weights"):
             questions.append("Which cost is minimized, and can any edge contribute a negative cost?")
         if not questions and missing("time_budget", "budget", "max_hops", "hop_limit"):
             questions.append("What time or hop limit must every admissible walk satisfy?")
+        if missing("visits", "mandatory", "mandatory_visits", "required_visits", "required_stops"):
+            questions.append("Which intermediate visits must every admissible walk include?")
     elif refers("job", "schedule", "interval", "profit", "task", "capacity"):
         if missing("objective", "maximize", "priority", "profit", "value"):
             questions.append("Should the result maximize job count, total value, or another objective?")
