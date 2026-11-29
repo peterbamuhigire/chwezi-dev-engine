@@ -1,0 +1,12 @@
+case|state|reply_attempt|reply_tool|outcome|reference|expected_state|expected_reference
+ready_ignores_reply|ready|attempt-a|drill-01|accepted|TL-42|ready|-
+accept_current|pending|attempt-a|drill-01|accepted|TL-42|confirmed|TL-42
+retain_uncertainty|pending|attempt-a|drill-01|unknown|-|pending|-
+terminal_unavailable|pending|attempt-a|drill-01|unavailable|-|unavailable|-
+ignore_other_attempt|pending|attempt-b|drill-01|accepted|TL-99|pending|-
+ignore_other_tool|pending|attempt-a|saw-02|accepted|TL-99|pending|-
+ignore_empty_reference|pending|attempt-a|drill-01|accepted|-|pending|-
+duplicate_confirmation|confirmed|attempt-a|drill-01|accepted|TL-42|confirmed|TL-42
+conflicting_confirmation|confirmed|attempt-a|drill-01|accepted|TL-99|confirmed|TL-42
+ignore_late_rejection|confirmed|attempt-a|drill-01|unavailable|-|confirmed|TL-42
+ignore_late_acceptance|unavailable|attempt-a|drill-01|accepted|TL-99|unavailable|-
