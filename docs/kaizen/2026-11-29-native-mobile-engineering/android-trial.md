@@ -18,6 +18,10 @@ ADB disconnected during the first rerun, and the original emulator exited. The m
 
 The first post-boot wave-one sample returned `am start -W TotalTime` values 13,984, 16,993 and 17,186 ms, median 16,993 ms. All missed the 2,500 ms budget. The foreground accessibility tree was a Pixel Launcher ANR dialog. No borrower action or frame measurement from this run counts as a pass.
 
+Wave two assembled and installed successfully on Windows. The [original-size render](android-windows-launcher-anr.png) shows the app catalogue beneath a launcher ANR. A system UI ANR later appeared over the resumed app. The guest eventually exposed the catalogue, which allowed a separate warmed interaction run.
+
+The first [hosted API 36 attempt](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228079437) created its fresh image and AVD, then the emulator failed to load `libpulse.so.0` with exit 127. The next revision installs the small OS library explicitly. [Ubuntu libpulse0](https://packages.ubuntu.com/noble/libpulse0)
+
 ## Portable policy trial
 
 `./gradlew :shared:jvmTest` passed 11 golden cases. Each of ten samples ran 1,000 repetitions of the table with assertions. Windows elapsed milliseconds were `[266.6606, 56.8707, 37.5435, 36.9977, 27.9572, 26.6955, 1.4754, 13.697, 24.5104, 31.1446]` (median 29.55, range 1.48–266.66). JIT warmup, assertions and host load affect these times. Keep the golden vectors across the native UIs. Kotlin/Native framework packaging, Swift bridge integration and bridge diagnosis time remain `NOT_ASSESSED` on the Windows host.

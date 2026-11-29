@@ -32,6 +32,8 @@ jobs:
           test "$(uname -m)" = x86_64
           test -e /dev/kvm
           sudo chown "$(id -u):$(id -g)" /dev/kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libpulse0
           cmdline="$ANDROID_HOME/cmdline-tools/latest/bin"
           image='system-images;android-36;google_apis;x86_64'
           set +o pipefail

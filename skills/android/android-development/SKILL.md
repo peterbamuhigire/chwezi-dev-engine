@@ -32,8 +32,11 @@ Keep saved screen arguments separate from the durable journal. Cancel superseded
 search work and reject callbacks whose generation is no longer current.
 Recreate the UI, then kill the process after the service commits and before
 acknowledgement. Require one service record, a matching receipt after recovery,
-and no change when late or duplicate replies arrive. The
-[Tool Library Android trial](../../../examples/native-mobile-lending/android/README.md)
+and no change when late or duplicate replies arrive. Also submit a distinct
+attempt for the now-occupied item. Require a refusal while the original
+attempt still recovers its receipt. Let the borrower dismiss a definitive
+refusal and start a new intent without clearing a pending or confirmed attempt.
+The [Tool Library Android trial](../../../examples/native-mobile-lending/android/README.md)
 includes the debug service double and emulator probes.
 
 ## Evidence Produced
