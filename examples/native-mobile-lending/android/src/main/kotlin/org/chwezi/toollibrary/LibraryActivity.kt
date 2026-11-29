@@ -39,6 +39,7 @@ class LibraryActivity : Activity() {
     private lateinit var results: LinearLayout
     private var generation = 0L
     private var searchTask: Runnable? = null
+    private var heldDrillReply: Runnable? = null
     private var unregisterBack: (() -> Unit)? = null
     private var query = ""
     private var selected: Tool? = null
@@ -82,6 +83,7 @@ class LibraryActivity : Activity() {
 
     override fun onDestroy() {
         unregisterBack?.invoke()
+        heldDrillReply = null
         main.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
@@ -201,19 +203,31 @@ class LibraryActivity : Activity() {
         }
         results.removeAllViews()
         results.addView(body("Searching tools…"))
-        val deliver = Runnable {
-            if (request == generation && selected == null) {
-                showResults(findTools(next))
-                if (BuildConfig.DEBUG) Log.i("ToolLibraryTrial", "search_applied query=$next")
-            } else if (BuildConfig.DEBUG) {
-                Log.i("ToolLibraryTrial", "search_stale_ignored query=$next")
-            }
-        }
         searchTask = Runnable {
             searchTask = null
-            deliver.run()
+            val matches = findTools(next)
+            val deliver = Runnable {
+                if (request == generation && selected == null) {
+                    showResults(matches)
+                    if (BuildConfig.DEBUG) Log.i("ToolLibraryTrial", "search_applied query=$next")
+                    if (race && next == "saw") {
+                        heldDrillReply?.let { reply ->
+                            heldDrillReply = null
+                            main.post(reply)
+                        }
+                    }
+                } else if (BuildConfig.DEBUG) {
+                    Log.i("ToolLibraryTrial", "search_stale_ignored query=$next")
+                }
+            }
+            if (race && next == "drill") {
+                // The fixture models a response that survives cancellation of older work.
+                heldDrillReply = deliver
+                Log.i("ToolLibraryTrial", "search_held query=drill")
+            } else {
+                deliver.run()
+            }
         }.also { main.postDelayed(it, if (race) 300L else 120L) }
-        if (race && next == "drill") main.postDelayed(deliver, 2_500L)
     }
 
     private fun showResults(matching: List<Tool>) {

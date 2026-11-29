@@ -177,6 +177,17 @@ def enter_drill_query(device, report):
     assert observed == query, f"Search field still has {observed!r}, expected {query!r}"
 
 
+def await_search_events(device, offset, report, *expected):
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        events = [line.rsplit(": ", 1)[-1] for line in device.logs().splitlines()[offset:]]
+        report["stale_search_events"] = events
+        if all(event in events for event in expected):
+            return events
+        time.sleep(0.25)
+    raise AssertionError(f"Waiting for {expected!r}, observed {report.get('stale_search_events')!r}")
+
+
 def summary(label, observations, budget):
     assert len(observations) > 0
     print(f"{label} raw (ms) {observations}; median {statistics.median(observations):.2f}; "
@@ -306,20 +317,30 @@ def run_trials(device, wave_one, skip_performance, report):
     device.clear_fixture()
     device.start(late_search=True)
     focus_search(device)
-    baseline_logs = device.logs().splitlines()
-    device.keyboard(*letter_keys("drill"), *("KEYCODE_DEL",) * len("drill"), *letter_keys("saw"))
+    log_offset = len(device.logs().splitlines())
+    device.keyboard(*letter_keys("drill"))
+    initial = device.tree("race-drill-input")
+    report["stale_search_first_input"] = search_text(search_field(initial))
+    assert report["stale_search_first_input"] == "drill"
+    find(initial, "Searching tools")
+    assert all("Cordless drill" not in node.attrib["text"] for node in initial)
+    held = "search_held query=drill"
+    initial_events = await_search_events(device, log_offset, report, held)
+    stale = "search_stale_ignored query=drill"
+    assert "search_applied query=drill" not in initial_events and stale not in initial_events, initial_events
+
+    device.keyboard("KEYCODE_MOVE_END", *("KEYCODE_DEL",) * len("drill"), *letter_keys("saw"))
+    applied = "search_applied query=saw"
+    events = await_search_events(device, log_offset, report, applied, stale)
     device.key("KEYCODE_BACK")
-    time.sleep(2.7)
     newest = device.tree("latest-search")
     report["stale_search_input"] = search_text(search_field(newest))
     assert report["stale_search_input"] == "saw"
     find(newest, "Hand saw")
     assert all("Cordless drill" not in node.attrib["text"] for node in newest)
-    events = [line.rsplit(": ", 1)[-1] for line in device.logs().splitlines()[len(baseline_logs):]]
-    assert events.count("search_stale_ignored query=drill") == 1, events
+    assert events.count(held) == 1 and events.count(stale) == 1, events
     assert "search_cancelled" in events, events
-    assert "search_applied query=saw" in events, events
-    assert events.index("search_applied query=saw") < events.index("search_stale_ignored query=drill"), events
+    assert events.index(held) < events.index(applied) < events.index(stale), events
     report["observations"].append("cancelled_search_late_reply_latest_only")
     print("A delayed drill callback arrived after saw. Saw was the only displayed result.")
     device.tap("Hand saw", newest)

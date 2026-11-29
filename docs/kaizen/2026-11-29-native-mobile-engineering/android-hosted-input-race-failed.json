@@ -1,0 +1,47 @@
+{
+  "serial": "emulator-5554",
+  "observations": [
+    "native_search_detail_back",
+    "original_receipt_after_home_and_process_replacement",
+    "one_service_record_after_wrong_and_duplicate_replies",
+    "distinct_attempt_refused_original_receipt_retained"
+  ],
+  "measurements_ms": {
+    "cold_catalog_first_display": [
+      3196,
+      3258,
+      4177
+    ],
+    "local_receipt_frame": [
+      1285.69,
+      1667.96,
+      799.16,
+      933.56,
+      739.33,
+      1177.59,
+      1482.01,
+      682.06,
+      476.2,
+      589.83
+    ]
+  },
+  "api": 36,
+  "display": {
+    "width_px": 1080,
+    "height_px": 2340,
+    "density_dpi": 440
+  },
+  "performance_run": true,
+  "drill_input": {
+    "expected": "drill",
+    "first": "drill"
+  },
+  "attempt": {
+    "id": "2f9c2ef0-493c-418a-b056-5bf16795646b",
+    "tool": "drill-01",
+    "reference": "TL-2F9C2EF0"
+  },
+  "stale_search_input": "saw",
+  "status": "failed",
+  "error": "AssertionError: ['search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_cancelled', 'search_applied query=saw']"
+}
