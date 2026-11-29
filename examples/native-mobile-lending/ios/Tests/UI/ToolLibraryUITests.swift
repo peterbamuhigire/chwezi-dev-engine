@@ -27,6 +27,7 @@ final class ToolLibraryUITests: XCTestCase {
         capture("03-receipt", app)
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.buttons["saved-reservation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["drill-01"].label.contains("Reserved for you"))
     }
 
     func testLostAcknowledgementAndRelaunch() {
@@ -40,6 +41,8 @@ final class ToolLibraryUITests: XCTestCase {
 
         app.terminate()
         app.launch()
+        XCTAssertTrue(app.buttons["saved-reservation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["drill-01"].label.contains("Confirmation pending"))
         app.buttons["saved-reservation"].tap()
         tapVisible(app.buttons["check-reservation"], in: app)
         let receipt = app.staticTexts["receipt-reference"]
@@ -123,7 +126,7 @@ final class ToolLibraryUITests: XCTestCase {
         // Use the same synthetic store across the deterministic cold reopen.
         app.launchEnvironment["LENDING_TRIAL_DEEP_LINK"] = "toollibrary://tool/saw-02"
         app.launch()
-        XCTAssertTrue(app.staticTexts["Hand saw"].waitForExistence(timeout: 5))
+        assertSawDetail(in: app)
         XCTAssertFalse(receipt.exists)
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["saved-reservation"].tap()
@@ -135,15 +138,31 @@ final class ToolLibraryUITests: XCTestCase {
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "LENDING_TRIAL_DEEP_LINK")
         app.open(try XCTUnwrap(URL(string: "toollibrary://tool/saw-02")))
-        XCTAssertTrue(app.staticTexts["Hand saw"].waitForExistence(timeout: 5))
+        assertSawDetail(in: app)
         app.terminate()
         app.open(try XCTUnwrap(URL(string: "toollibrary://tool/missing")))
         let unavailable = app.staticTexts["tool-link-unavailable"]
         XCTAssertTrue(unavailable.waitForExistence(timeout: 5))
         XCTAssertTrue(app.searchFields.firstMatch.exists)
-        XCTAssertFalse(app.staticTexts["Hand saw"].exists)
+        XCTAssertFalse(app.navigationBars["Tool details"].exists)
         app.buttons["Dismiss"].tap()
         XCTAssertFalse(unavailable.exists)
+    }
+
+    func testUnknownLinkInvokedWhileToolIsForegrounded() throws {
+        let app = launch()
+        app.buttons["saw-02"].tap()
+        assertSawDetail(in: app)
+        XCTAssertEqual(app.state, .runningForeground)
+
+        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/missing")))
+        XCTAssertTrue(app.staticTexts["tool-link-unavailable"].waitForExistence(timeout: 5))
+    }
+
+    private func assertSawDetail(in app: XCUIApplication) {
+        XCTAssertTrue(app.navigationBars["Tool details"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Hand saw"].exists)
+        XCTAssertTrue(app.staticTexts["Fine-tooth saw for straight cuts in wood."].exists)
     }
 
     func testResponsiveLaunchMetric() {

@@ -65,12 +65,21 @@ struct LibraryView: View {
             NavigationLink(value: tool.id) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tool.name).font(.headline)
-                    Text(tool.available ? "Available to collect" : "On loan")
+                    Text(availability(for: tool))
                         .font(.subheadline)
                 }
                 .frame(minHeight: 52, alignment: .leading)
             }
             .accessibilityIdentifier(tool.id)
+        }
+    }
+
+    private func availability(for tool: Tool) -> String {
+        switch model.reservation {
+        case .confirmed(let receipt) where receipt.attempt.toolID == tool.id: return "Reserved for you"
+        case .pending(let attempt) where attempt.toolID == tool.id: return "Confirmation pending"
+        case .unavailable(let attempt) where attempt.toolID == tool.id: return "On loan"
+        default: return tool.available ? "Available to collect" : "On loan"
         }
     }
 
