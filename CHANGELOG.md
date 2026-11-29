@@ -1,5 +1,10 @@
 # Changelog
 
+## 29 November 2026 — native mobile engineering
+
+Added native SwiftUI and Kotlin reservation trials and a small rule comparison for mobile engineers. [Cycle record](docs/kaizen/2026-11-29-native-mobile-engineering/00-scope.md).
+
+
 ## 2026-11-16 - Supervised delivery and Terra defaults
 
 - Connected customer evidence, owner-approved acceptance, bounded review queues, recovery and release proof through the existing AI-assisted development skill.
