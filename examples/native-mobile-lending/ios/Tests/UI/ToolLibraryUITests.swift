@@ -111,6 +111,22 @@ final class ToolLibraryUITests: XCTestCase {
         add(attachment)
     }
 
+    func testResponsiveLaunchMetric() {
+        let app = launch()
+        app.buttons["drill-01"].tap()
+        tapVisible(app.buttons["reserve"], in: app)
+        XCTAssertTrue(app.staticTexts["receipt-reference"].waitForExistence(timeout: 5))
+        app.terminate()
+
+        let options = XCTMeasureOptions()
+        options.iterationCount = 3
+        measure(metrics: [XCTApplicationLaunchMetric(waitUntilResponsive: true)], options: options) {
+            app.launch()
+            XCTAssertTrue(app.buttons["saved-reservation"].waitForExistence(timeout: 5))
+            app.terminate()
+        }
+    }
+
     private func launch(drop: Bool = false, largeText: Bool = false, secondAvailable: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["LENDING_TRIAL_ID"] = UUID().uuidString

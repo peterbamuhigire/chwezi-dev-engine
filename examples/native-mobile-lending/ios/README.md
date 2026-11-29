@@ -2,7 +2,7 @@
 
 Open `ToolLibrary.xcodeproj`, choose the ToolLibrary scheme and run on an iPhone simulator with iOS 18.5. The app needs no account, server, signing key or package download. The tool catalogue contains an available drill and an unavailable saw. Search for the drill, open it and tap **Reserve for collection**. The completed reservation stays on the library screen after relaunch.
 
-Run the domain checks on macOS with `swift test`. Boot an iPhone SE (3rd generation) or iPhone 16 Plus with iOS 18.5, then run the app's UI trials with:
+Run `swift test` on macOS with Swift 5.9 or later. The Swift package declares macOS 13 as its deployment floor for the host-side checks. Boot an iPhone SE (3rd generation) or iPhone 16 Plus with iOS 18.5, then run the app's UI trials with:
 
 ```sh
 xcodebuild -project ToolLibrary.xcodeproj -scheme ToolLibrary \
