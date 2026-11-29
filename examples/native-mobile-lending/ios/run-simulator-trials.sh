@@ -3,21 +3,6 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 mkdir -p artifacts
 status=0
-verify_system_links() {
-    local tag="$1" udid="$2" bundle=org.chwezi.toollibrary before after
-    xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
-    xcrun simctl openurl "$udid" 'toollibrary://tool/saw-02' || return 1
-    sleep 2
-    xcrun simctl io "$udid" screenshot "artifacts/$tag-link-detail.png" || return 1
-    before="$(xcrun simctl launch "$udid" "$bundle")" || return 1
-
-    xcrun simctl openurl "$udid" 'toollibrary://tool/missing' || return 1
-    sleep 2
-    xcrun simctl io "$udid" screenshot "artifacts/$tag-link-unavailable.png" || return 1
-    after="$(xcrun simctl launch "$udid" "$bundle")" || return 1
-    printf 'Process before unknown link: %s\nProcess after unknown link: %s\n' "$before" "$after"
-    [[ "$before" == "$after" ]]
-}
 trial() {
     local tag="$1" model="$2" udid
     udid="$(xcrun simctl list devices available -j | python3 -c '
@@ -40,7 +25,6 @@ print(next(device["udid"] for device in devices if device["name"] == sys.argv[1]
         xcrun xcresulttool export attachments --path "artifacts/$tag.xcresult" \
             --output-path "artifacts/$tag-attachments" || result=1
     fi
-    verify_system_links "$tag" "$udid" 2>&1 | tee "artifacts/$tag-link-dispatch.log" || result=1
     xcrun simctl shutdown "$udid"
     return "$result"
 }

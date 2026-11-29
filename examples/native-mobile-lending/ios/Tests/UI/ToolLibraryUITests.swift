@@ -137,14 +137,16 @@ final class ToolLibraryUITests: XCTestCase {
         // to pass the trial store environment when the OS owns process launch.
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "LENDING_TRIAL_DEEP_LINK")
-        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/saw-02")))
+        try openSystemLink("saw-02", in: app)
         assertSawDetail(in: app)
+        capture("08-system-opened-detail", app)
         app.terminate()
-        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/missing")))
+        try openSystemLink("missing", in: app)
         let unavailable = app.staticTexts["tool-link-unavailable"]
         XCTAssertTrue(unavailable.waitForExistence(timeout: 5))
         XCTAssertTrue(app.searchFields.firstMatch.exists)
         XCTAssertFalse(app.navigationBars["Tool details"].exists)
+        capture("09-system-unknown-link", app)
         app.buttons["Dismiss"].tap()
         XCTAssertFalse(unavailable.exists)
     }
@@ -155,8 +157,22 @@ final class ToolLibraryUITests: XCTestCase {
         assertSawDetail(in: app)
         XCTAssertEqual(app.state, .runningForeground)
 
-        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/missing")))
+        try openSystemLink("missing", in: app)
         XCTAssertTrue(app.staticTexts["tool-link-unavailable"].waitForExistence(timeout: 5))
+    }
+
+    private func openSystemLink(_ toolID: String, in app: XCUIApplication) throws {
+        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/\(toolID)")))
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let confirmation = springboard.alerts.firstMatch
+        if confirmation.waitForExistence(timeout: 3) {
+            let title = confirmation.staticTexts.firstMatch.label
+            XCTAssertTrue(title.hasPrefix("Open in") && title.contains("Tool library"), title)
+            capture("07-system-consent-\(toolID)", springboard)
+            let open = confirmation.buttons["Open"]
+            XCTAssertTrue(open.exists)
+            open.tap()
+        }
     }
 
     private func assertSawDetail(in app: XCUIApplication) {
