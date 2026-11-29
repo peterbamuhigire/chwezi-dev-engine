@@ -33,3 +33,25 @@ Hosted job `46226695003` ran `b3d8b23175b02eeebb917d976d6502b191b0bdbb` in 12m 0
 On the compact maximum-text screen, a scroll exposed all characters of the long reference. The larger screen showed the expanded title, collection instructions and the beginning of the reference. XCTest found the complete accessibility label and checked action target heights before tapping the controls. Spoken order, announcements and focus handoff with VoiceOver still need an operator.
 
 The visual change removes the empty icon gutter and badge. The wave-one image records the defect. [Before image](ios-screens/wave-one-compact-detail.png). The timing file preserves raw wall samples from both waves. [Timing CSV](ios-timings.csv).
+
+## Post-repair visual and transfer trial
+
+GitHub Actions checked out `8f353034aa1ea2e2250f84394c0e110abc0aa6b8`. The native Swift package built in 20.76 s and passed 9/9 domain tests. The result includes one service record after concurrent acknowledgement replay, stale search suppression, refusing a separate attempt for an already reserved drill, the 11 shared rules and rejecting unknown or write-like tool URLs. [Hosted visual and transfer run with domain artifact](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228659671).
+
+The 11 shared Swift assertions took 17.948 ms median across 10 samples of 1,000 fixture passes, including assertion overhead. The full range was 17.248 to 29.928 ms. The raw elapsed milliseconds were 17.247708, 17.490750, 19.607292, 29.927708, 19.320750, 21.140875, 17.753292, 18.142417, 17.339333 and 17.747625. These measurements describe the Mac runner, Swift fixture and assertion loop only.
+
+The job took 16m 27s. Xcode took 371.49 s on compact and 352.22 s on larger. Both simulators passed 6/7 UI tests. The transfer test proved a cold reopen and stable receipt through the deterministic debug entry. The separate OS-dispatch assertion for the known link looked only for Hand saw, which remained visible in the catalogue with the detail screen unopened. The unknown-link alert also failed to appear. The compact log showed a second automation launch when XCTest was asked to open the invalid URL while the previous process was foregrounded. The failure was retained. The next trial checks detail-only information after a valid OS link, rejects unknown IDs in separate cold and foreground-invocation checks, and records direct simulator delivery with before and after process IDs.
+
+The screenshots show the cleaned-up title and stronger description text, an available action without the empty symbol, and the long reference after scrolling at the largest text size. [Compact detail before](ios-screens/wave-one-compact-detail.png) and [compact detail after](ios-screens/compact-detail.png).
+
+- Compact journey. [Search](ios-screens/compact-search.png), [reserve](ios-screens/compact-detail.png), [receipt](ios-screens/compact-receipt.png).
+- Larger journey. [Search](ios-screens/large-search.png), [reserve](ios-screens/large-detail.png), [receipt](ios-screens/large-receipt.png).
+- Recovery. [Pending](ios-screens/compact-pending.png), [recovered](ios-screens/compact-recovered.png).
+- Largest text size. [Compact](ios-screens/compact-maximum-text.png), [larger](ios-screens/large-maximum-text.png).
+
+| Target | XCTest launch to saved reservation, n=3 | XCTest tap to receipt, n=10 | Apple responsive first frame, n=3 |
+| --- | --- | --- | --- |
+| Compact | 4,315.90 ms median (4,266.69 to 4,351.86) | 1,856.86 ms median (1,804.15 to 2,351.50) | 2,668.64 ms median (1,968.37 to 2,930.82) |
+| Larger | 4,424.58 ms median (4,173.45 to 4,698.58) | 1,833.89 ms median (1,759.69 to 1,946.83) | 1,825.74 ms median (1,572.99 to 2,733.10) |
+
+XCTest wall times include UI synchronization. Apple's first-frame responsive metric isolates platform launch timing and still found two compact samples and one larger sample above the cold-launch budget. App-only receipt render and physical-device interactions remain unmeasured. [Raw timing CSV](ios-timings.csv).

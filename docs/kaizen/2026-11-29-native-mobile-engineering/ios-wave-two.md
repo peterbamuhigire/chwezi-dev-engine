@@ -8,4 +8,10 @@ The same 11-row shared fixture exercises the native Swift reducer and Kotlin rul
 
 The iOS skill names VoiceOver focus and Dynamic Type as native iPhone responsibilities more clearly. On a reopened detail or after an uncertain check, the detail requests accessibility focus on its state heading. XCTest examines the semantic labels, while actual spoken order and focus remain a separate operator trial.
 
-Sources checked 29 November 2026: [Apple accessibility HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility) for scalable labels and reachable controls; [XCUIApplication](https://developer.apple.com/documentation/xcuiautomation/xcuiapplication) for simulator launch and termination; [GitHub runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md) for published Xcode and iOS runtime versions. These are rolling primary sources. Recheck the hosted inventory before changing runner versions and the Apple guidance before changing accessibility behaviour or SDK selection. Runner availability is measured separately from its published inventory.
+Primary sources checked 29 November 2026. Recheck on a change to the runner inventory, accessibility behaviour or selected SDK. Published runner inventory describes the expected environment. The hosted run records the actual environment.
+
+- Scalable labels and reachable controls. [Apple accessibility HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility).
+- Simulator launch, termination and URL dispatch. [XCUIApplication](https://developer.apple.com/documentation/xcuiautomation/xcuiapplication).
+- Custom scheme role and SwiftUI URL delivery. [Apple custom URL scheme guidance](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app).
+- Responsive cold-launch measurements. [XCTApplicationLaunchMetric](https://developer.apple.com/documentation/xctest/xctapplicationlaunchmetric).
+- Runner Xcode and iOS runtime versions. [GitHub runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md).
