@@ -68,6 +68,7 @@ jobs:
           path: |
             examples/native-mobile-lending/ios/artifacts/transfer.log
             examples/native-mobile-lending/ios/artifacts/transfer-link-dispatch.log
+            examples/native-mobile-lending/ios/artifacts/transfer-link-lifecycle.log
             examples/native-mobile-lending/ios/artifacts/transfer-attachments/
           if-no-files-found: error
           retention-days: 30

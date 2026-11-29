@@ -139,16 +139,22 @@ final class ToolLibraryUITests: XCTestCase {
         let app = launch()
         app.terminate()
         try openSystemLink("saw-02")
-        assertSawDetail(in: app)
-        capture("08-system-opened-detail", app)
-        app.terminate()
+        let opened = XCUIApplication(bundleIdentifier: "org.chwezi.toollibrary")
+        XCTAssertTrue(opened.wait(for: .runningForeground, timeout: 8),
+                      "iOS did not bring the app to the foreground after accepting the URL.")
+        capture("08-system-foreground", opened)
+        assertSawDetail(in: opened)
+        capture("08-system-opened-detail", opened)
+        opened.terminate()
         try openSystemLink("missing")
-        let unavailable = app.staticTexts["tool-link-unavailable"]
+        let reopened = XCUIApplication(bundleIdentifier: "org.chwezi.toollibrary")
+        XCTAssertTrue(reopened.wait(for: .runningForeground, timeout: 8))
+        let unavailable = reopened.staticTexts["tool-link-unavailable"]
         XCTAssertTrue(unavailable.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.searchFields.firstMatch.exists)
-        XCTAssertFalse(app.navigationBars["Tool details"].exists)
-        capture("09-system-unknown-link", app)
-        app.buttons["Dismiss"].tap()
+        XCTAssertTrue(reopened.searchFields.firstMatch.exists)
+        XCTAssertFalse(reopened.navigationBars["Tool details"].exists)
+        capture("09-system-unknown-link", reopened)
+        reopened.buttons["Dismiss"].tap()
         XCTAssertFalse(unavailable.exists)
     }
 

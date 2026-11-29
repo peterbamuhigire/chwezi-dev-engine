@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor
 struct LibraryView: View {
     @Bindable var model: LendingModel
+    @ObservedObject var lifecycle: ToolLibraryLifecycle
     let trialLink: URL?
     @State private var path: [String] = []
     @State private var unavailableLink = false
@@ -32,7 +33,11 @@ struct LibraryView: View {
                         prompt: "Find a tool")
             .task(id: model.query) { [query = model.query] in await model.search(query) }
         }
-        .onOpenURL(perform: openLink)
+        .onOpenURL { url in
+            toolLinkLog.notice("SwiftUI delivered a URL")
+            openLink(url)
+        }
+        .onChange(of: lifecycle.initialLink) { _, _ in openInitialLink() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if unavailableLink {
                 VStack(alignment: .leading, spacing: 6) {
@@ -57,6 +62,7 @@ struct LibraryView: View {
         .task {
             await model.restore()
             if let trialLink { openLink(trialLink) }
+            openInitialLink()
         }
     }
 
@@ -117,13 +123,20 @@ struct LibraryView: View {
         return "Confirmation pending"
     }
 
+    private func openInitialLink() {
+        guard !model.restoring, let url = lifecycle.takeInitialLink() else { return }
+        openLink(url)
+    }
+
     private func openLink(_ url: URL) {
         guard let tool = ToolLink.tool(for: url, in: model.tools) else {
+            toolLinkLog.notice("Router rejected a tool URL")
             unavailableLink = true
             return
         }
         unavailableLink = false
         path = [tool.id]
+        toolLinkLog.notice("Router selected tool detail")
     }
 }
 
