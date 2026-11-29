@@ -1,0 +1,32 @@
+{
+  "roots": [
+    {
+      "id": "lift-station",
+      "fields": {"site": "Birch", "model": "LS-12"},
+      "children": [
+        {
+          "id": "carriage",
+          "fields": {"load_kg": 350, "inspection_steps": ["stop", "isolate", "inspect"]},
+          "children": [{"ref": "relay-K4"}]
+        },
+        {
+          "id": "controller",
+          "fields": {"firmware": "2.1", "voltage": {"value": 24, "unit": "V"}},
+          "children": [
+            {
+              "id": "relay-K4",
+              "fields": {"rated_amps": 8, "stocked": true},
+              "children": [{"ref": "controller"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-pump",
+      "fields": {"site": "Atlas", "rated_pressure_kpa": 420},
+      "children": [{"ref": "relay-K4"}]
+    }
+  ],
+  "links": [{"parent": "retired-lift", "child": "carriage"}]
+}

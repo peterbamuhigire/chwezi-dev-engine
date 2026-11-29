@@ -163,3 +163,7 @@ When an index updates asynchronously, pause its consumer after a source correcti
 ## Consolidated Child References
 
 - Load [references/routing.md](references/routing.md) to map retired AI child skill slugs to their reference modules.
+
+## Check dated manual answers
+
+Use the [repair manual trial](../../../examples/repair-queue/ml-results.md#manual) when manuals have effective dates or overlapping instructions. Score passage retrieval separately from answer support. Exercise an expired-only instruction, an active lower-authority passage that ranks first, and two current authoritative passages that disagree. Give an operator the applicable extract and revision, or abstain when the conflict remains.

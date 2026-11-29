@@ -4,6 +4,10 @@
 
 The algorithm-selection skill now links to an offline workshop planner with independent correctness checks and workload measurements. Its A* guidance distinguishes permanent closure from reopening an improved path. The bounded scheduling example can certify some two-resource optima with fewer expansions. [Cycle results](docs/kaizen/2026-11-29-practical-algorithm-engineering/05-final-report.md)
 
+## 29 November 2026 — data science and production ML
+
+Added a reproducible repair-queue study with a time-aware import, subgroup report, recursive catalogue, text classifier, dated manual and rollback trial.
+
 
 ## 29 November 2026 — native mobile engineering
 

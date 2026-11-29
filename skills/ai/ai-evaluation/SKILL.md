@@ -428,3 +428,7 @@ Cross-references:
 ## Consolidated Child References
 
 - Load [references/routing.md](references/routing.md) to map retired AI child skill slugs to their reference modules.
+
+## Evaluate a site-and-time transfer
+
+Use the [repair queue trial](../../../examples/repair-queue/ml-results.md#triage) when disposition labels arrive after dispatch. Freeze opening messages, keep duplicate groups and revisions in one split, and select the threshold on development labels available by the cutoff. Count false priority notices and missed priorities separately. The worked rule and learned model both miss an October Cedar priority case even though the model improves macro-F1.

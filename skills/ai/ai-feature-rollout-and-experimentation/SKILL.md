@@ -286,3 +286,7 @@ Rollback plan: flag flip; LD link
 - `ai-observability-and-debugging` — investigation in flight.
 - `deployment-release-engineering` — broader release discipline.
 - `saas-entitlements-and-plan-gating` — overlap with entitlements.
+
+## Rehearse rollback and delayed scoring
+
+Use the [repair queue replay](../../../examples/repair-queue/ml-results.md#production-replay) to trace the data, feature, model, code and configuration used for an isolated shadow result. Rehearse corrupted input, an unavailable model and rollback to a known-good bundle. Score the saved predictions before and after delayed labels arrive. A quiet alert count with pending labels gives the release owner incomplete evidence.

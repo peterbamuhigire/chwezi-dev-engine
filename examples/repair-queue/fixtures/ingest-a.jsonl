@@ -1,0 +1,6 @@
+{"schema_version":1,"site":"Atlas","ticket_id":"R-101","revision":1,"opened_at":"2026-01-04T08:00:00Z","effective_at":"2026-01-04T08:00:00Z","observed_at":"2026-01-04T09:00:00Z","text":"Test pump surges after pressure rises.","status":"open"}
+{"schema_version":1,"site":"Birch","ticket_id":"R-101","revision":1,"opened_at":"2026-01-04T09:00:00Z","effective_at":"2026-01-04T09:00:00Z","observed_at":"2026-01-04T09:05:00Z","text":"Lift carriage sticks near top stop.","status":"open"}
+{"schema_version":1,"site":"Birch","ticket_id":"R-102","revision":1,"opened_at":"2026-01-05T10:00:00Z","effective_at":"2026-01-05T10:00:00Z","observed_at":"2026-01-05T10:15:00Z","text":"Charge port cover missing.","status":"open"}
+{"schema_version":1,"site":"Atlas","ticket_id":"R-101","revision":1,"opened_at":"2026-01-04T08:00:00Z","effective_at":"2026-01-04T08:00:00Z","observed_at":"2026-01-04T09:00:00Z","text":"Test pump surges after pressure rises.","status":"open"}
+{"schema_version":1,"site":"Atlas","ticket_id":"R-104","revision":1,"opened_at":"2026-01-04T09:00:00Z","effective_at":"2026-01-04T09:00:00Z","observed_at":"2026-01-04T09:00:00Z","text":"Motor stalls after warmup.","status":"done"}
+{"schema_version":1,"site":"Birch"
