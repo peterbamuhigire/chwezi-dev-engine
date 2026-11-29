@@ -26,9 +26,9 @@ def lookup(index, shelf):
 
 def check():
     old = (("J1", "east"), ("J4", "west"), ("J2", "east"))
-    new = (("J2", "west"), ("J3", "east"))
+    new = (("J2", "west"), ("J3", "east"), ("J0", "east"))
     first, current = make_index(old), make_index(new)
-    expected = {"east": ("J3",), "west": ("J2",), "missing": ()}
+    expected = {"east": ("J3", "J0"), "west": ("J2",), "missing": ()}
     for shelf, records in expected.items():
         assert scan(new, shelf) == lookup(current, shelf) == records
     assert lookup(first, "east") != expected["east"]
@@ -59,21 +59,24 @@ def benchmark():
         tracemalloc.stop()
         for key in range(33):
             assert lookup(index, key) == scan(rows, key)
-        for queries in (1, 16, 256):
-            keys = [32 if i % 2 else random.randrange(4) for i in range(queries)]
-            samples = {"scan": [], "index": []}
-            for repetition in range(8):
-                for indexed in ((True, False) if repetition % 2 else (False, True)):
-                    row = measure(rows, keys, indexed)
-                    if repetition:
-                        samples["index" if indexed else "scan"].append(row)
-            assert {r["ids"] for group in samples.values() for r in group} == {sum(len(scan(rows,k)) for k in keys)}
-            print(json.dumps({"python": platform.python_version(), "rows": size, "queries": queries,
-                "index_live_bytes": live, "index_peak_bytes": peak, "samples": samples,
-                "median_total_ns": {mode: median(r["total_ns"] for r in runs) for mode,runs in samples.items()}}))
+        for workload, key in (("hot hit", 0), ("miss", 32)):
+            for queries in (1, 16, 256):
+                keys = [key] * queries
+                samples = {"scan": [], "index": []}
+                for repetition in range(8):
+                    for indexed in ((True, False) if repetition % 2 else (False, True)):
+                        row = measure(rows, keys, indexed)
+                        if repetition:
+                            samples["index" if indexed else "scan"].append(row)
+                assert {r["ids"] for group in samples.values() for r in group} == {sum(len(scan(rows,k)) for k in keys)}
+                print(json.dumps({"python": platform.python_version(), "rows": size, "queries": queries, "workload": workload,
+                    "index_live_bytes": live, "index_peak_bytes": peak, "samples": samples,
+                    "median_total_ns": {mode: median(r["total_ns"] for r in runs) for mode,runs in samples.items()}}))
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("Run without -O to enable correctness checks")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--benchmark", action="store_true")
     args = parser.parse_args()
