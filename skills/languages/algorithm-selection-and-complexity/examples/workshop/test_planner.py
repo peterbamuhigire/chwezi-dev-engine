@@ -296,7 +296,7 @@ class PlannerTest(unittest.TestCase):
         ]
         lines = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in payload)
         output = subprocess.run(
-            [sys.executable, "-B", "planner.py"], input=lines, encoding="utf-8", capture_output=True, check=True,
+            [sys.executable, "-B", planner.__file__], input=lines, encoding="utf-8", capture_output=True, check=True,
         )
         self.assertEqual(
             list(map(json.loads, output.stdout.splitlines())),
