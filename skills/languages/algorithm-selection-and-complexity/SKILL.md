@@ -94,6 +94,8 @@ architecture review.
 7. Revisit the choice when data shape, throughput, memory budget, or failure
    consequences change; do not optimise from an old measurement.
 
+For an index reused between calls, specify the revision promised to a continuing caller. Reproduce an import between two lookups in one open session. Check the new value and a removed key. If the intended contract is a fixed snapshot, define when the caller advances it; otherwise refresh against the newly committed data.
+
 ## Anti-patterns
 
 - Choosing an algorithm because its name is fashionable. Fix: start with the problem contract and measured constraint.
