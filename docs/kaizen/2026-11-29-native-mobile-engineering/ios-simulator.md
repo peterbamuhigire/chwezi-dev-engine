@@ -20,3 +20,16 @@ Manifest IDs `01-search` through `05-recovered` identify explicit image attachme
 | Larger | 4,491.23 ms median (4,415.25–4,727.98) | 1,938.87 ms median (1,841.75–2,349.44) |
 
 The XCTest wall-clock observations exceeded the provisional limits of 2,500 ms and 500 ms on both simulator sizes. They include launch and interaction synchronization in XCTest. App-only render latency, physical-device frame pacing and hardware launch are NOT_ASSESSED.
+
+## Wave two before the visual and transfer rerun
+
+Hosted job `46226695003` ran `b3d8b23175b02eeebb917d976d6502b191b0bdbb` in 12m 06s. The SwiftPM step failed during compilation because its implicit macOS target fell below the availability of `Task.isCancelled`. The iOS target already had an explicit deployment floor and the simulator step ran independently. All 5 UI checks passed on each phone, including the corrected maximum Dynamic Type check, reopen with original receipt, and distinct second intent with two available tools. Xcode took 294.64 s on the compact trial and 174.19 s on the larger trial. The host-side target is now explicit in `Package.swift`. [Hosted wave-two run and artifacts](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46226695003).
+
+| Target | Cold launch to saved reservation, n=3 | Tap saved reservation to visible receipt, n=10 |
+| --- | --- | --- |
+| Compact | 4,539.88 ms median (3,754.81 to 5,183.95) | 1,851.92 ms median (1,794.24 to 2,008.47) |
+| Larger | 3,837.50 ms median (3,623.68 to 4,200.74) | 1,788.13 ms median (1,747.32 to 1,837.49) |
+
+On the compact maximum-text screen, a scroll exposed all characters of the long reference. The larger screen showed the expanded title, collection instructions and the beginning of the reference. XCTest found the complete accessibility label and checked action target heights before tapping the controls. Spoken order, announcements and focus handoff with VoiceOver still need an operator.
+
+The visual change removes the empty icon gutter and badge. The wave-one image records the defect. [Before image](ios-screens/wave-one-compact-detail.png). The timing file preserves raw wall samples from both waves. [Timing CSV](ios-timings.csv).
