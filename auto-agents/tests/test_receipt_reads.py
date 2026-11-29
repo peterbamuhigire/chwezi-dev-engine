@@ -6,6 +6,8 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+import os as _os, tempfile as _tempfile  # noqa: E401
+_os.environ.setdefault('JIDOKA_HOST_DIR', _tempfile.mkdtemp(prefix='jidoka-host-test-'))  # never share the real host governor
 from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('receipt_runtime', Path(__file__).resolve().parents[1] / 'durable.py')
