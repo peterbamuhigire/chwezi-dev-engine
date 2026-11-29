@@ -22,6 +22,12 @@ Wave two assembled and installed successfully on Windows. The [original-size ren
 
 The first [hosted API 36 attempt](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228079437) created its fresh image and AVD, then the emulator failed to load `libpulse.so.0` with exit 127. The next revision installs the small OS library explicitly. [Ubuntu libpulse0](https://packages.ubuntu.com/noble/libpulse0)
 
+The [second hosted attempt](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228342790) prepared the API 36 image, cleared the emulator dependency check, and clean-built the APK and Kotlin policy in 1m13s. It failed to find installed `adb` on the shell PATH before the native UI trial. The workflow now exports the SDK platform-tools directory explicitly.
+
+On the warmed Windows guest, the native [catalogue](android-windows-catalog.png) search and detail navigation worked. Leaving the app with Home and resuming kept the pending screen. The initial harness checked the PID too early after `am kill`. A later probe saw the Launcher resumed, then removed PID 7208 with `am kill`. The resumed process read the pending drill attempt without replaying it automatically. **Check reservation** recovered `TL-EA02757A` and kept one service record. [Pending](android-windows-pending.png) and [receipt after process replacement](android-windows-receipt.png).
+
+The local continuation exposed a harness edge case. Android reused the original activity intent stored in the task, so adding the reply-injection option only at relaunch did not exercise it. The harness now sets all fault options when first creating the task and polls for the actual background transition and process exit.
+
 ## Portable policy trial
 
 `./gradlew :shared:jvmTest` passed 11 golden cases. Each of ten samples ran 1,000 repetitions of the table with assertions. Windows elapsed milliseconds were `[266.6606, 56.8707, 37.5435, 36.9977, 27.9572, 26.6955, 1.4754, 13.697, 24.5104, 31.1446]` (median 29.55, range 1.48–266.66). JIT warmup, assertions and host load affect these times. Keep the golden vectors across the native UIs. Kotlin/Native framework packaging, Swift bridge integration and bridge diagnosis time remain `NOT_ASSESSED` on the Windows host.

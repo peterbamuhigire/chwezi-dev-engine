@@ -89,6 +89,27 @@ class Device:
     def key(self, event):
         self.adb("shell", "input", "keyevent", event)
 
+    def background(self):
+        self.key("KEYCODE_HOME")
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            activities = self.adb("shell", "dumpsys", "activity", "activities")
+            resumed = [line for line in activities.splitlines() if "topResumedActivity=" in line]
+            if resumed and all(PACKAGE not in line for line in resumed):
+                return
+            time.sleep(0.25)
+        raise AssertionError("Home did not move the application out of the resumed activity")
+
+    def kill_in_background(self):
+        self.background()
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            self.adb("shell", "am", "kill", PACKAGE)
+            if device_stopped(self):
+                return
+            time.sleep(0.25)
+        raise AssertionError("am kill did not remove the background process")
+
     def record(self, name):
         return self.adb("shell", "run-as", PACKAGE, "cat", f"files/{name}")
 
@@ -128,12 +149,12 @@ def run_trials(device, wave_one, skip_performance, report):
     device.clear_fixture()
     launch_in_budget = True
     if skip_performance:
-        device.start(drop_reply=True)
+        device.start(drop_reply=True, repeat_reply=not wave_one)
     else:
         launches = []
         for _ in range(3):
             device.stop()
-            launch = device.start(drop_reply=True)
+            launch = device.start(drop_reply=True, repeat_reply=not wave_one)
             reported_time = re.search(r"TotalTime:\s*(\d+)", launch)
             assert reported_time, launch
             launches.append(int(reported_time.group(1)))
@@ -163,14 +184,14 @@ def run_trials(device, wave_one, skip_performance, report):
     assert server_tool == tool and expected_reference.startswith("TL-")
 
     before_pid = device.adb("shell", "pidof", PACKAGE)
-    device.key("KEYCODE_HOME")
-    device.start(drop_reply=True)
+    device.background()
+    device.start(drop_reply=True, repeat_reply=not wave_one)
     find(device.tree(), "Reservation pending")
     assert device.adb("shell", "pidof", PACKAGE) == before_pid
-    device.key("KEYCODE_HOME")
-    device.adb("shell", "am", "kill", PACKAGE)
-    assert device_stopped(device), "am kill did not remove the background process"
+    device.kill_in_background()
     before_replay = device.logs().count(f"service_replayed {attempt}")
+    before_wrong = device.logs().count("wrong_tool_ignored")
+    before_duplicate = device.logs().count("duplicate_reply_ignored")
     device.start(repeat_reply=not wave_one)
     assert device.adb("shell", "pidof", PACKAGE) != before_pid
     find(device.tree("reopened-pending"), "Reservation pending")
@@ -187,8 +208,8 @@ def run_trials(device, wave_one, skip_performance, report):
     report["attempt"] = {"id": attempt, "tool": tool, "reference": expected_reference}
     if not wave_one:
         assert device.logs().count(f"service_replayed {attempt}") == before_replay + 1
-        assert "wrong_tool_ignored" in device.logs()
-        assert "duplicate_reply_ignored" in device.logs()
+        assert device.logs().count("wrong_tool_ignored") == before_wrong + 1
+        assert device.logs().count("duplicate_reply_ignored") == before_duplicate + 1
         report["observations"].append("one_service_record_after_wrong_and_duplicate_replies")
     print(f"Lost acknowledgement recovered after Home and background am kill. "
           f"Original PID {before_pid}, stable receipt {expected_reference}, one record for {tool}.")

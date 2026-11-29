@@ -40,6 +40,7 @@ jobs:
           yes | "$cmdline/sdkmanager" --licenses >/dev/null
           set -o pipefail
           "$cmdline/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools' 'emulator' "$image"
+          printf '%s/platform-tools\n' "$ANDROID_HOME" >> "$GITHUB_PATH"
           printf 'no\n' | "$cmdline/avdmanager" create avd --name tool-library-api36 --package "$image" --device pixel_5
           "$ANDROID_HOME/emulator/emulator" -version > "$TRIAL_OUTPUT/emulator-version.txt"
           "$ANDROID_HOME/emulator/emulator" -accel-check
