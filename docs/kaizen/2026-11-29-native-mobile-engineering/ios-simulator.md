@@ -78,4 +78,24 @@ The next build records whether iOS made the target foreground, whether the scene
 
 The bounded lifecycle experiment at `a29bf01f2f4a541a00330b7fbbaa5c9aa9ba840a` passed the host domain step. Its compact external preflight ran two tests and passed neither. The cold attempt stalled in an application snapshot for 286 seconds. The foreground attempt also timed out finding the saw detail, and the dispatcher recorded one known and zero unknown requests. This experiment did not establish cold launch or URL routing and disrupted the foreground check that had previously passed. [Lifecycle experiment and retained logs](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46234863312).
 
-The SwiftUI product files return to their observed foreground behaviour at `d37fc0e`. The host diagnostic is retained. CI fails if the expected external requests are absent and still runs both complete UI suites after a failed compact probe. The earlier compact foreground rejection remains verified. Cold OS reopening after user confirmation remains a release hold. The deterministic cold fixture validates the same route parser and unchanged local receipt independently. Physical-device performance, VoiceOver reading order and focus, and representative user operation remain NOT_ASSESSED.
+The SwiftUI product files return to their observed foreground behaviour at `d37fc0e`. The host diagnostic is retained. CI fails if the expected external requests are absent and still runs both complete UI suites after a failed compact probe. The earlier compact foreground rejection remains verified. Cold OS reopening after user confirmation remained a release hold at this stage. The deterministic cold fixture validates the same route parser and unchanged local receipt independently. Physical-device performance, VoiceOver reading order and focus, and representative user operation remain NOT_ASSESSED.
+
+## Published main verification
+
+Hosted run `46236351673` passed on `93697982645c67b33bc44ca20155684370b0ef39`. Its macOS arm64 runner used Xcode 16.4 (16F6), Swift 6.1.2 and iOS 18.5 (22F77). All 9 Swift domain tests passed. The compact transfer preflight passed 2/2 UI tests, followed by 9/9 UI tests on iPhone SE (3rd generation) and 9/9 on iPhone 16 Plus. Each of these three executions logged one successful `saw-02` request and two successful `missing` requests through `simctl openurl`. Total hosted job time was 14m 01s. [Published main run and artifacts](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46236351673).
+
+After actual iOS confirmation in the compact preflight and the larger full suite, the valid cold link opened **Tool details** for Hand saw, with the detail-only description visible. The cold unknown link opened the catalogue and showed **Tool link unavailable**. A second unknown link delivered with Hand saw already open showed the same error and preserved the detail. The separate cold fixture test also verified the existing receipt after relaunch.
+
+| Simulator | Cold valid link | Cold unknown link | Foreground unknown link |
+| --- | --- | --- | --- |
+| iPhone SE (3rd generation) | [Hand saw detail](ios-screens/main-compact-cold-link-detail.png) | [Catalogue and rejection](ios-screens/main-compact-cold-link-unavailable.png) | [Detail and rejection](ios-screens/main-compact-foreground-link-unavailable.png) |
+| iPhone 16 Plus | [Hand saw detail](ios-screens/main-large-cold-link-detail.png) | [Catalogue and rejection](ios-screens/main-large-cold-link-unavailable.png) | [Detail and rejection](ios-screens/main-large-foreground-link-unavailable.png) |
+
+The compact preflight also captured the native consent prompt before the tap on Open. [iOS confirmation](ios-screens/main-compact-cold-link-consent.png).
+
+| Simulator | XCTest launch to saved reservation, n=3 | XCTest tap to receipt, n=10 | Apple responsive first frame, n=3 |
+| --- | --- | --- | --- |
+| iPhone SE (3rd generation) | 3,445.56 ms (3,386.33 to 3,570.15) | 1,790.83 ms (1,743.52 to 1,921.42) | 1,449.03 ms (1,307.42 to 1,577.56) |
+| iPhone 16 Plus | 3,654.95 ms (3,581.99 to 3,764.95) | 1,759.86 ms (1,716.24 to 1,957.59) | 2,768.84 ms (1,946.12 to 2,941.83) |
+
+Every XCTest wall-time sample exceeded its provisional budget of 2,500 ms for cold launch or 500 ms for opening the receipt. All three compact responsive-first-frame samples met 2,500 ms. Two of three larger samples exceeded it. XCTest wall times include synchronisation. App-only receipt rendering, signed physical-device performance, and manual VoiceOver reading order and focus remain NOT_ASSESSED. This run clears the earlier cold-link hold for the tested simulator configuration. [Raw timing CSV](ios-timings.csv).

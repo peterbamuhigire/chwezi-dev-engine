@@ -15,3 +15,10 @@ Primary sources checked 29 November 2026. Recheck on a change to the runner inve
 - Custom scheme role and SwiftUI URL delivery. [Apple custom URL scheme guidance](https://developer.apple.com/documentation/xcode/defining-a-custom-url-scheme-for-your-app).
 - Responsive cold-launch measurements. [XCTApplicationLaunchMetric](https://developer.apple.com/documentation/xctest/xctapplicationlaunchmetric).
 - Runner Xcode and iOS runtime versions. [GitHub runner inventory](https://github.com/actions/runner-images/blob/main/images/macos/macos-15-arm64-Readme.md).
+
+
+## Published main outcome
+
+At `93697982645c67b33bc44ca20155684370b0ef39`, the host-driven external checks passed on both iPhone simulator sizes. The valid link opened Hand saw from a cold launch after consent. A cold unknown link showed the catalogue and its error, while an unknown link delivered with Hand saw already open preserved the detail and showed the error. The separate fixture check preserved the existing reservation. The earlier failures and the rollback remain in the historical record. [Simulator evidence and timing limits](ios-simulator.md).
+
+This run also repeated the 11 shared native Swift rules 1,000 times in each of ten timing samples. The median was 17.502 ms and the range was 16.770 to 20.304 ms, including the assertions. [Published main run and domain artifact](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46236351673).
