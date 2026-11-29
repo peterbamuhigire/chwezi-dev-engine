@@ -15,7 +15,7 @@ h2 { font-size: 1.5rem; margin: 0 0 12px; }
 h3, p { margin: 0 0 8px; }
 h3 { font-size: 1rem; }
 .context { color: var(--muted); overflow-wrap: anywhere; }
-.action { border-inline-start: 4px solid var(--brand); padding-inline-start: 12px; margin: 16px 0 24px; }
+.action { border-inline-start: 4px solid var(--brand); padding-inline-start: 12px; margin: 16px 0 24px; overflow-wrap: anywhere; }
 .panel { background: var(--surface); margin-bottom: 16px; padding: clamp(12px, 3vw, 24px); border-radius: 20px; }
 ul { list-style: none; margin: 0 0 16px; padding: 0; }
 li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 8px; align-items: baseline; }
@@ -33,11 +33,11 @@ th, td, strong { font-variant-numeric: tabular-nums; }
 <body><main>
 <header><p class="context">Synthetic repair queue | Outcomes known by 2026-04-08T00:00:00Z (UTC)</p>
 <h1>48-hour repair resolution</h1>
-<p><strong>Site rates improved while the combined rate fell.</strong></p><p class="action">Check the site queues and confirm missing outcomes before assigning the next shift.</p></header>
+<p><strong>Site rates improved while the combined rate fell.</strong></p><p class="action">Confirm missing outcomes with the site leads. Later openings: Birch (2). Earlier openings: Atlas (1).</p></header>
 <section class="panel" aria-labelledby="chart-title">
 <h2 id="chart-title">Share resolved by opening period</h2>
 <p>Each track spans 0% to 100%. Counts follow below.</p>
-<div aria-hidden="true"><div><h3>All sites</h3><ul><li><span>Earlier</span><strong>60%</strong><span class="track"><span class="bar" style="width:60.000000%"></span></span></li><li><span>Later</span><strong>50%</strong><span class="track"><span class="bar" style="width:50.000000%"></span></span></li></ul></div><div><h3>Atlas</h3><ul><li><span>Earlier</span><strong>80%</strong><span class="track"><span class="bar" style="width:80.000000%"></span></span></li><li><span>Later</span><strong>90%</strong><span class="track"><span class="bar" style="width:90.000000%"></span></span></li></ul></div><div><h3>Birch</h3><ul><li><span>Earlier</span><strong>20%</strong><span class="track"><span class="bar" style="width:20.000000%"></span></span></li><li><span>Later</span><strong>30%</strong><span class="track"><span class="bar" style="width:30.000000%"></span></span></li></ul></div></div></section>
+<div aria-hidden="true"><div><h3>All sites</h3><ul><li title="9/15 known outcomes: 60%"><span>Earlier</span><strong>60%</strong><span class="track"><span class="bar" style="width:60.000000%"></span></span></li><li title="15/30 known outcomes: 50%"><span>Later</span><strong>50%</strong><span class="track"><span class="bar" style="width:50.000000%"></span></span></li></ul></div><div><h3>Atlas</h3><ul><li title="8/10 known outcomes: 80%"><span>Earlier</span><strong>80%</strong><span class="track"><span class="bar" style="width:80.000000%"></span></span></li><li title="9/10 known outcomes: 90%"><span>Later</span><strong>90%</strong><span class="track"><span class="bar" style="width:90.000000%"></span></span></li></ul></div><div><h3>Birch</h3><ul><li title="1/5 known outcomes: 20%"><span>Earlier</span><strong>20%</strong><span class="track"><span class="bar" style="width:20.000000%"></span></span></li><li title="6/20 known outcomes: 30%"><span>Later</span><strong>30%</strong><span class="track"><span class="bar" style="width:30.000000%"></span></span></li></ul></div></div></section>
 <section class="panel" aria-labelledby="counts-title">
 <h2 id="counts-title">Resolution counts and missing outcomes</h2>
 <p>Each ticket had 48 hours to resolve before the cutoff. The rate uses tickets with an observed

@@ -141,6 +141,19 @@ class ReportTests(unittest.TestCase):
         self.assertIn('<th scope="row">All sites</th><td>15/30</td><td>2</td><td>32</td>', rendered)
         self.assertLess(len(rendered.encode()), 40 * 1024)
 
+    def test_action_names_only_affected_sites_in_each_period(self):
+        earlier = analysis.Counts(2, 1, 1)
+        later = analysis.Counts(1, 1)
+        groups = {"A & B": (earlier, later), "Other": (later, later)}
+        page = analysis.render(groups, (earlier.plus(later), later.plus(later)), analysis.AS_OF)
+        self.assertIn("Earlier openings: A &amp; B (1).", page)
+        self.assertNotIn("Later openings:", page)
+        self.assertIn('title="2/3 known outcomes: 66.67%"', page)
+        self.assertIn("All eligible openings have known outcomes",
+                      analysis.render({"B": (later, later)}, (later, later), analysis.AS_OF))
+        empty = (analysis.Counts(), analysis.Counts())
+        self.assertIn("No eligible openings", analysis.render({}, empty, analysis.AS_OF))
+
 
 class CatalogueTests(unittest.TestCase):
     def test_serialized_roundtrip_and_independent_graph_facts(self):

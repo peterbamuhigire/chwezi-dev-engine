@@ -118,15 +118,19 @@ def is_reversal(groups: dict[str, tuple[Counts, Counts]], totals: tuple[Counts, 
 
 
 def _percentage(count: Counts) -> str:
-    return "Unavailable" if count.rate is None else f"{float(count.rate):.0%}"
+    if count.rate is None:
+        return "Unavailable"
+    return f"{float(count.rate) * 100:.2f}".rstrip("0").rstrip(".") + "%"
 
 
 def _chart_row(name: str, pair: tuple[Counts, Counts]) -> str:
     labels = []
     for period, count in zip(("Earlier", "Later"), pair, strict=True):
         width = float(count.rate or 0) * 100
+        percentage = _percentage(count)
         labels.append(
-            f'<li><span>{period}</span><strong>{_percentage(count)}</strong>'
+            f'<li title="{count.resolved}/{count.observed} known outcomes: {percentage}">'
+            f'<span>{period}</span><strong>{percentage}</strong>'
             f'<span class="track"><span class="bar" style="width:{width:.6f}%"></span></span></li>'
         )
     return f"<div><h3>{escape(name)}</h3><ul>{''.join(labels)}</ul></div>"
@@ -152,10 +156,19 @@ def render(groups: dict, totals: tuple[Counts, Counts], as_of: str, periods: tup
             if totals[1].rate < totals[0].rate
             else "Site rates fell while the combined rate improved."
         )
-        next_step = "Check the site queues and confirm missing outcomes before assigning the next shift."
     else:
-        finding = "Review the site rates and missing outcomes before planning the next shift."
-        next_step = "Confirm missing outcomes with each site lead."
+        finding = "Compare site rates before assigning the next shift."
+    pending = []
+    for period, index in (("Later openings", 1), ("Earlier openings", 0)):
+        sites = [f"{escape(site)} ({pair[index].missing})" for site, pair in groups.items() if pair[index].missing]
+        if sites:
+            pending.append(f"{period}: {', '.join(sites)}.")
+    if pending:
+        next_step = "Confirm missing outcomes with the site leads. " + " ".join(pending)
+    elif any(period.eligible for period in totals):
+        next_step = "All eligible openings have known outcomes. Review the unresolved queue before assigning the next shift."
+    else:
+        next_step = "No eligible openings in either period. Check the queue again at the next cutoff."
     data = [("All sites", totals), *groups.items()]
     chart = "".join(_chart_row(site, pair) for site, pair in data)
     tables = "".join(
@@ -179,7 +192,7 @@ h2 {{ font-size: 1.5rem; margin: 0 0 12px; }}
 h3, p {{ margin: 0 0 8px; }}
 h3 {{ font-size: 1rem; }}
 .context {{ color: var(--muted); overflow-wrap: anywhere; }}
-.action {{ border-inline-start: 4px solid var(--brand); padding-inline-start: 12px; margin: 16px 0 24px; }}
+.action {{ border-inline-start: 4px solid var(--brand); padding-inline-start: 12px; margin: 16px 0 24px; overflow-wrap: anywhere; }}
 .panel {{ background: var(--surface); margin-bottom: 16px; padding: clamp(12px, 3vw, 24px); border-radius: 20px; }}
 ul {{ list-style: none; margin: 0 0 16px; padding: 0; }}
 li {{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 8px; align-items: baseline; }}
