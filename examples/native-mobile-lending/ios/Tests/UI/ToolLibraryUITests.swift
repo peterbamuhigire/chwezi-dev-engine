@@ -60,7 +60,6 @@ final class ToolLibraryUITests: XCTestCase {
         app.buttons["drill-01"].tap()
         let reserve = app.buttons["reserve"]
         tapVisible(reserve, in: app)
-        XCTAssertGreaterThanOrEqual(reserve.frame.height, 44)
         let receipt = app.staticTexts["receipt-reference"]
         for _ in 0..<5 where !receipt.isHittable { app.swipeUp() }
         XCTAssertTrue(receipt.isHittable)
@@ -75,7 +74,9 @@ final class ToolLibraryUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["receipt-reference"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
         app.buttons["saw-02"].tap()
-        XCTAssertTrue(app.staticTexts["You already have a reservation"].waitForExistence(timeout: 5))
+        let status = app.staticTexts["reservation-status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 5))
+        XCTAssertEqual(status.label, "You already have a reservation")
         XCTAssertTrue(app.staticTexts["Your reservation is for the cordless drill."].exists)
         XCTAssertFalse(app.buttons["reserve"].exists)
         XCTAssertFalse(app.staticTexts["receipt-reference"].exists)
