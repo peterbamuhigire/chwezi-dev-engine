@@ -75,7 +75,7 @@ architecture review.
 | All-pairs shortest paths on a manageable graph | Floyd-Warshall | Reject negative cycles and bound the cubic work before choosing it |
 | Maximum flow through a capacity network | Push-relabel | Validate capacities, residual edges, and conservation invariants |
 | Maximal cliques in a graph | Bron-Kerbosch | Expect output-sensitive growth; constrain graph size and result volume |
-| Lowest-cost path with a useful heuristic | A* | For finite graphs with nonnegative costs and zero goal estimate, an admissible heuristic permits reopening improved states. Permanent closure requires consistency on every edge. |
+| Lowest-cost path with a useful heuristic | A* | For finite graphs with nonnegative costs and zero goal estimate, an admissible heuristic permits reopening improved states. Consistency on every edge guarantees that permanently closing a state is safe. |
 | Cache with recency and frequency shifts | Adaptive replacement cache | Measure workload, memory overhead, and eviction stability against a simpler policy |
 
 ## Workflow

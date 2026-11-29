@@ -67,8 +67,8 @@ def main() -> None:
         time_case("composite/800-equal-resource-jobs", lambda: planner.composite(same_value_round),
                   lambda r: r["status"] == "optimal" and r["value"] == 1200 and r["explored"] == 0),
         time_case("composite/50-competing-resource-jobs", lambda: planner.composite(gapped_round),
-                  lambda r: r["status"] == "best_known" and r["value"] <= 51 <= r["upper_bound"]
-                  and r["explored"] == 300),
+                  lambda r: r["status"] == "optimal" and r["value"] == r["upper_bound"] == 51
+                  and r["explored"] < 300),
     ]
     print(json.dumps({
         "python": platform.python_version(), "platform": platform.platform(),

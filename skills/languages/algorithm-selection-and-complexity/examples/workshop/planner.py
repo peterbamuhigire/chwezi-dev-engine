@@ -512,6 +512,14 @@ def composite(request: Record) -> Record:
                 incumbent = candidate
 
     root_bound = round_bound(root, entries, density_orders)
+    if root_bound > incumbent.value and positive:
+        # Summing the two integer resource inequalities also bounds the number
+        # of positive jobs that fit. Forced jobs have already been charged.
+        minimum_charge = min(entries[j][1] + entries[j][2] for j in positive)
+        if minimum_charge > 0:
+            count_limit = (capacity + travel_budget) // minimum_charge
+            max_reward = max(entries[j][0] for j in positive)
+            root_bound = min(root_bound, forced_value + count_limit * max_reward)
     stack = [root] if root_bound > incumbent.value else []
     while stack and (node_limit is None or explored < node_limit):
         state = stack.pop()

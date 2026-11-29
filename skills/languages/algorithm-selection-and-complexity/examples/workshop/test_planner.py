@@ -273,6 +273,21 @@ class PlannerTest(unittest.TestCase):
         at_limit = planner.composite(request | dict(capacity=2, travel_budget=1, node_limit=0))
         self.assertEqual(at_limit, dict(status="optimal", explored=0, selected=[0, 1], value=55, upper_bound=55))
 
+    def test_joint_resource_certificate(self) -> None:
+        req = dict(jobs=[(3, 2, 1), (3, 1, 2)] * 25, requires=[], mandatory=[],
+                   capacity=26, travel_budget=27, node_limit=300)
+        result = planner.composite(req)
+        self.assertEqual((result["status"], result["value"], result["upper_bound"]),
+                         ("optimal", 51, 51))
+        self.assertLess(result["explored"], 300)
+        limited = planner.composite(req | {"node_limit": 0})
+        self.assertEqual(limited["status"], "best_known")
+        self.assertLess(limited["value"], limited["upper_bound"])
+        # A zero-charge job invalidates the positive per-job charge argument.
+        result = planner.composite(req | {"jobs": req["jobs"] + [(10, 0, 0)]})
+        self.assertLessEqual(result["value"], 61)
+        self.assertGreaterEqual(result["upper_bound"], 61)
+
     def test_json_lines_process(self) -> None:
         payload = [
             {"family": "strings", "input": {"labels": ["Straße"], "pattern": "ß"}},
