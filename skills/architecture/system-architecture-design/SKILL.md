@@ -88,6 +88,10 @@ Capture:
 - The business events, policies, and failure consequences that make the system expensive to get wrong.
 - The release shape: expected batch size, deployment frequency, rollback expectations, and who operates the system.
 
+Before decomposing the system, take the operation most likely to determine the shape. Sketch one request from caller to durable state and subsequent read. Record the busiest credible interval, payload and fan-out where relevant. Give each quantity a unit, source and status. Compute the bottleneck for the current or simplest option, then change one input. Name the load, delay, skew or failure at which the alternative becomes worthwhile. Where measurements are missing, give a conditional choice and the measurement needed. Slow jobs and expensive reads can dominate at low request rates.
+
+Use the [system design document template](../../sdlc-meta/sdlc-documentation/references/sdlc-design/templates/system-design-document.md) to carry that reasoning into implementation and review.
+
 ### 2. Decompose by Capability
 
 Split the system by business capability first, technical layer second.
@@ -128,6 +132,8 @@ Also define:
 - release evidence needed before exposing the flow broadly
 
 For domain-heavy or scale-sensitive systems, load [references/practical-architecture-knowledge.md](references/practical-architecture-knowledge.md) and apply its bounded-context, scalable-systems, and architecture-metric checks.
+
+For persistent or replicated data, choose the access key and the invariant together. Test simultaneous commands, a hot key and an out-of-order read. For search or ranking, measure candidate coverage before scoring rank quality, and recheck access at the serving boundary. For media or location data, estimate the transfer or write path and test skew in one object or region. Pass the binding decision to [database design](../../backend-databases/database-design-engineering/SKILL.md), [AI evaluation](../../ai/ai-evaluation/SKILL.md) or [reliability engineering](../../devops-cloud/reliability-engineering/SKILL.md) according to the risk.
 
 ### 5. Record Decisions
 

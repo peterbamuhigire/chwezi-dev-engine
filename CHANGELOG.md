@@ -4,6 +4,9 @@
 
 Added native SwiftUI and Kotlin reservation trials and a small rule comparison for mobile engineers. [Cycle record](docs/kaizen/2026-11-29-native-mobile-engineering/00-scope.md).
 
+## 2026-11-29 — Frontend submission recovery
+
+The frontend handoff now tests recovery of the original outcome after a lost confirmation and defines when retry is safe. [Rendered examples, measurements and review](docs/kaizen/2026-11-28-art-design-kaizen/trials/comparison.md)
 
 ## 2026-11-16 - Supervised delivery and Terra defaults
 

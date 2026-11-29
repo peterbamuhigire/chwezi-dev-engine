@@ -112,7 +112,7 @@ Design documents must define:
 
 | # | Document | File | Purpose | Audience | Length |
 |---|----------|------|---------|----------|--------|
-| 1 | System Design Document | `sdlc-design/templates/system-design-document.md` | Overall architecture, components, interactions | Architects, senior devs, tech leads | 20-40 pages |
+| 1 | System Design Document | `sdlc-design/templates/system-design-document.md` | Overall architecture, components, interactions | Architects, senior devs, tech leads | Scale to the decision |
 | 2 | Technical Specification | `sdlc-design/templates/technical-specification.md` | Implementation details, algorithms, data structures | Developers implementing the system | 20-40 pages |
 | 3 | Interface Control Document | `sdlc-design/templates/interface-control-document.md` | Interface contracts between components/systems | Integration engineers, API consumers | 15-30 pages |
 | 4 | Database Design Document | `sdlc-design/templates/database-design-document.md` | Schema, data models, relationships, procedures | DBAs, backend developers | 20-40 pages |
@@ -127,7 +127,7 @@ Before generating design documents, ensure these inputs exist:
 |-------|--------|-----------|
 | Software Requirements Spec (SRS) | `sdlc-planning` skill output | Yes |
 | Project Vision & Scope | `sdlc-planning` skill output | Yes |
-| Tech stack decisions | Project context or defaults | Yes |
+| Technology constraints or open choices | Project evidence, approved decisions and unresolved alternatives | Record status |
 | Approved feature list with priorities | SRS or stakeholder sign-off | Yes |
 | Module inventory | SRS or `modular-saas-architecture` | Recommended |
 | Existing database schemas (if migrating) | Codebase audit | If applicable |
@@ -154,6 +154,8 @@ Step 6: Code Documentation Standards (team conventions)
 **Rationale:** Architecture drives database design. Database and architecture together inform technical specs. Interface contracts are defined after components are known. API docs are consumer-facing views of interface contracts. Code standards apply across all layers.
 
 ## Architecture Patterns Supported
+
+These examples describe possible project profiles. Select a pattern only when a recorded project requirement or decision calls for it.
 
 | Pattern | Where Used | Skill Reference |
 |---------|------------|-----------------|
@@ -183,8 +185,8 @@ Step 6: Code Documentation Standards (team conventions)
 | `api-pagination` | API Documentation references pagination patterns (offset-based). |
 | `php-modern-standards` | Technical Spec and Code Documentation reference PHP 8+ standards. |
 | `android-development` | Technical Spec references Android architecture layers (MVVM + Clean). |
-| `multi-tenant-saas-architecture` | SDD references tenant isolation, three-panel architecture. |
-| `vibe-security-skill` | SDD and ICD reference dual auth flows and RBAC model. |
+| `multi-tenant-saas-architecture` | SDD records tenant isolation and client boundaries when applicable. |
+| `vibe-security-skill` | SDD and ICD describe the project's identity, authorisation and revocation contracts. |
 | `vibe-security-skill` | Security architecture sections in SDD. Always apply alongside. |
 
 ### Downstream Skills (use AFTER this skill)
@@ -198,33 +200,7 @@ Step 6: Code Documentation Standards (team conventions)
 
 ## Adaptation Rules
 
-### SaaS vs Standalone
-
-| Aspect | Multi-Tenant SaaS | Standalone App |
-|--------|-------------------|----------------|
-| SDD scope | Three-panel architecture, tenant isolation | Single app architecture |
-| Database design | `franchise_id` on all tenant tables | No tenant scoping |
-| API auth | Dual auth (Session + JWT) | Single auth model |
-| ICD complexity | Backend-Mobile-Web + external integrations | Fewer interface types |
-| Security design | Zero-trust, audit trails, RBAC | Simpler security model |
-
-### Mobile + Web vs Web-Only
-
-| Aspect | Android + Web | Web-Only |
-|--------|---------------|----------|
-| SDD components | PHP backend + Android layers + Web frontend | PHP backend + Web frontend |
-| ICD scope | REST API + internal Android layer boundaries | AJAX/fetch + internal PHP layers |
-| API docs | JWT auth + session auth sections | Session auth only |
-| Code docs | PHP + Kotlin + SQL standards | PHP + SQL standards |
-
-### MVP vs Full Product
-
-| Aspect | MVP | Full Product |
-|--------|-----|--------------|
-| SDD depth | Core modules only (3-5) | All modules (10-20+) |
-| Database design | Core tables only | Complete schema |
-| API endpoints | Authentication + core CRUD | Full endpoint inventory |
-| ICD | Internal interfaces only | Internal + external integrations |
+Determine isolation, client types, deployment environments and interfaces from the project brief. For a tenant system, trace isolation through the actual storage, queues, exports and access controls. For an on-device or standalone system, trace local state, backup and recovery as applicable. Pick the diagrams and implementation detail the next team needs. A small release can still have a consequential external dependency.
 
 ## Output Structure
 
@@ -264,17 +240,17 @@ Run after generating all documents:
 - [ ] All 6 documents generated (or justified why one was skipped)
 - [ ] Each document stays under 500 lines (split if needed)
 - [ ] SDD references the correct tech stack with version numbers
-- [ ] SDD includes ASCII architecture diagrams (system context, high-level, deployment) — visual-aid locations marked with `[DIAGRAM-PROMPT: <description>]`
+- [ ] Architecture views show actual callers, component responsibilities, deployment and labelled exchanges in a format the team can inspect
 - [ ] Every major design decision includes a `## Design Rationale` block: chosen approach, rejected alternatives, trade-off reasoning
 - [ ] Major architectural decisions captured as Architecture Decision Records (ADRs): Context → Decision → Alternatives Considered → Consequences
-- [ ] Database Design references `mysql-best-practices` skill, not duplicate it
-- [ ] All tenant-scoped tables include `franchise_id` column
+- [ ] Database Design references guidance for the selected store, including `mysql-best-practices` when MySQL is used
+- [ ] The chosen isolation model covers every tenant-scoped access path, including background jobs
 - [ ] API Documentation references `api-error-handling` and `api-pagination` skills
-- [ ] ICD covers all interface types (backend-mobile, backend-web, external)
-- [ ] Technical Spec includes real PHP/Kotlin/SQL code examples in fenced code blocks with language identifiers
-- [ ] Code Documentation Standards cover PHP, Kotlin, and SQL
-- [ ] Security architecture addresses dual auth, RBAC, encryption, audit trails
-- [ ] Deployment environments (Windows dev, Ubuntu staging, Debian prod) documented
+- [ ] ICD covers each internal and external interface in scope
+- [ ] Technical examples use the project's languages and verified contracts
+- [ ] Code documentation covers the languages and interfaces the team maintains
+- [ ] Security architecture addresses the actual identity and access boundaries, encryption and audit needs
+- [ ] Deployment environments and their differences are documented from project evidence
 - [ ] Rollout, migration, and rollback posture are explicit for live systems
 - [ ] All documents cross-reference each other and upstream SRS
 - [ ] No vague language -- all specifications are measurable and concrete
@@ -286,9 +262,9 @@ Run after generating all documents:
 |-------------|-------------|-----------------|
 | Design without approved SRS | Architecture without requirements is guesswork | Complete `sdlc-planning` first |
 | One massive design doc | Exceeds 500-line limit, hard to maintain | Split into 6 focused documents |
-| No ASCII diagrams | Text-only architecture is hard to understand | Include system context, component, deployment diagrams — mark points needing visuals with `[DIAGRAM-PROMPT: <description>]` |
+| Unclear runtime boundaries | Reviewers cannot follow a request or locate its owner | Label the exchanges, owners and deployment boundaries in a reviewable view |
 | Copy MySQL standards into DB design | Duplicates `mysql-best-practices`, goes stale | Cross-reference the skill |
-| Skip tenant isolation design | Data leakage between tenants | Always document `franchise_id` strategy |
+| Skip tenant isolation design | Data leakage between tenants | Trace the actual isolation mechanism and its negative tests |
 | API docs without error codes | Consumers can't handle failures | Include complete error reference table |
 | No interface versioning strategy | Breaking changes cause outages | Document versioning in ICD |
 | God classes in component design | Violates SRP, untestable | Define clear component boundaries |

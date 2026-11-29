@@ -1,0 +1,31 @@
+[
+  {
+    "check": "Design delivery manifest",
+    "exit": 0,
+    "verdict": "CONDITIONAL"
+  },
+  {
+    "check": "Static slop scan",
+    "case": "U4",
+    "exit": 0,
+    "findings": [
+      {
+        "rule": "decorative-side-stripe",
+        "severity": "warning",
+        "message": "border-inline-start: 4px solid #8a5b13 side stripe on .vuma .status"
+      }
+    ]
+  },
+  {
+    "check": "Static slop scan",
+    "case": "U6",
+    "exit": 0,
+    "findings": [
+      {
+        "rule": "decorative-side-stripe",
+        "severity": "warning",
+        "message": "border-left: 4px solid #24584c side stripe on .bweru .decision"
+      }
+    ]
+  }
+]

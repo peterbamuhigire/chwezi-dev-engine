@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; form-action 'none'; base-uri 'none'"><style>body{margin:0;font-family:"Public Sans",sans-serif}h1,h2{font-family:Spectral,serif}button,input,select{font:inherit}@page{size:A4;margin:0}</style><style>
+.vuma{--paper:#f7f4eb;--card:#fffdf7;--ink:#223229;--quiet:#46574d;--line:#b9c3b7;--green:#244b39;--warm:#784020;box-sizing:border-box;max-width:28rem;margin:auto;padding:20px;color:var(--ink);background:var(--paper);font:1rem/1.45 'Public Sans',system-ui,sans-serif;overflow-wrap:anywhere}.vuma *{box-sizing:border-box}.vuma h1,.vuma h2,.vuma p,.vuma dl,.vuma dd{margin:0}.vuma h1,.vuma h2{font-family:Spectral,Georgia,serif;line-height:1.1}.vuma h1{font-size:2.5rem;letter-spacing:-.035em}.vuma h2{font-size:1.85rem;letter-spacing:-.025em}.vuma .mast{display:flex;justify-content:space-between;align-items:baseline;gap:8px 16px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--line);font-size:.875rem}.vuma .mast span,.vuma .session,.vuma .hint{color:var(--quiet)}.vuma .session{display:grid;gap:2px;margin:8px 0 18px}.vuma .session span{display:block}.vuma .ticket{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green);border-radius:6px 6px 14px 14px;padding:18px 16px}.vuma .state{display:none;scroll-margin-block:1rem}.vuma .state:target,.vuma .review{display:block}.vuma .state:target~.review{display:none}.vuma .state p{margin-top:8px}.vuma .ticket dl{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:16px;padding-top:12px}.vuma dd{font-weight:700}.vuma .status{display:block;margin-bottom:6px;color:var(--green);font-size:.875rem;font-weight:700}.vuma .status.wait{color:var(--warm)}.vuma a{color:var(--green);text-underline-offset:.18em}.vuma .primary{display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:16px;padding:9px 12px;border-radius:5px;background:var(--green);color:#fff;font-weight:700;text-align:center;text-decoration:none}.vuma .primary:hover{background:#18392b}.vuma .hint{font-size:.875rem}.vuma details{margin-top:12px;font-size:.875rem}.vuma summary{display:list-item;align-content:center;min-height:44px;cursor:pointer;color:var(--quiet);font-weight:700}.vuma ul{margin:0;padding-left:20px}.vuma li a{display:flex;align-items:center;min-height:44px}.vuma :focus-visible{outline:3px solid #a44c22;outline-offset:3px}@media(max-width:340px){.vuma{padding:14px}.vuma .mast{margin-bottom:14px}.vuma h1{font-size:2.2rem}}
+</style>
+<main class="vuma" aria-labelledby="vuma-title">
+  <header>
+    <div class="mast"><strong>Vuma Workshop</strong><span>Reservation preview</span></div>
+    <h1 id="vuma-title">Clay handbuilding</h1>
+    <p class="session"><time datetime="2026-12-12T10:00">Saturday, 12 December · 10:00 am</time><span>Vuma Workshop studio</span></p>
+  </header>
+  <div class="ticket">
+    <section class="state" id="vuma-sending" tabindex="-1" aria-labelledby="vuma-sending-title">
+      <p class="status wait">Request in progress</p>
+      <h2 id="vuma-sending-title">Sending your request</h2>
+      <p>We’re waiting for the workshop to confirm your place.</p>
+      <dl><dt>Request reference</dt><dd>VW-4K82</dd></dl>
+    </section>
+    <section class="state" id="vuma-unknown" tabindex="-1" aria-labelledby="vuma-unknown-title">
+      <p class="status wait">Connection interrupted</p>
+      <h2 id="vuma-unknown-title">Your place may be reserved</h2>
+      <p>We lost the connection before we could confirm. Check this request before trying again.</p>
+      <dl><dt>Request reference</dt><dd>VW-4K82</dd></dl>
+      <a class="primary" href="#vuma-confirmed">Check reservation status</a>
+    </section>
+    <section class="state" id="vuma-pending" tabindex="-1" aria-labelledby="vuma-pending-title">
+      <p class="status wait">Status checked</p>
+      <h2 id="vuma-pending-title">Still checking your place</h2>
+      <p>The workshop is still processing this request. You can check it again.</p>
+      <dl><dt>Request reference</dt><dd>VW-4K82</dd></dl>
+      <a class="primary" href="#vuma-confirmed">Check status again</a>
+    </section>
+    <section class="state" id="vuma-closed" tabindex="-1" aria-labelledby="vuma-closed-title">
+      <h2 id="vuma-closed-title">No place was reserved</h2>
+      <p>The workshop closed this request without reserving a place. You can try again.</p>
+      <dl><dt>Closed request</dt><dd>VW-4K82</dd></dl>
+      <a class="primary" href="#vuma-review">Review a new request</a>
+    </section>
+    <section class="state" id="vuma-confirmed" tabindex="-1" aria-labelledby="vuma-confirmed-title">
+      <p class="status">Confirmed</p>
+      <h2 id="vuma-confirmed-title">Your place is reserved</h2>
+      <p>You have one place for Clay handbuilding. Keep this reference for check-in.</p>
+      <dl><dt>Reservation reference</dt><dd>VW-4K82</dd></dl>
+    </section>
+    <section class="review" id="vuma-review" tabindex="-1" aria-labelledby="vuma-review-title">
+      <h2 id="vuma-review-title">Review your reservation</h2>
+      <dl><dt>Places</dt><dd>1</dd></dl>
+      <a class="primary" href="#vuma-confirmed">Reserve one place</a>
+    </section>
+  </div>
+  <details>
+    <summary>Preview other outcomes</summary>
+    <ul>
+      <li><a href="#vuma-review">Review reservation</a></li>
+      <li><a href="#vuma-sending">Request in progress</a></li>
+      <li><a href="#vuma-unknown">Connection interrupted</a></li>
+      <li><a href="#vuma-pending">Status check still pending</a></li>
+      <li><a href="#vuma-closed">Request closed without a reservation</a></li>
+    </ul>
+  </details>
+</main></html>

@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'self'; form-action 'none'; base-uri 'none'"><style>body{margin:0;font-family:"Public Sans",sans-serif}h1,h2{font-family:Spectral,serif}button,input,select{font:inherit}@page{size:A4;margin:0}</style><style>
+.vw{--ink:#172d26;--muted:#465a51;--paper:#f7f3e9;--card:#fffdf7;--line:#a5b3a8;--action:#174e3c;--soft:#e7eee5;box-sizing:border-box;max-width:32rem;min-height:100vh;margin:0 auto;padding:1.1rem clamp(1rem,5vw,1.75rem) 1.4rem;background:var(--paper);color:var(--ink);font:1rem/1.45 'Public Sans',system-ui,sans-serif;overflow-wrap:anywhere}
+.vw *,.vw *::before,.vw *::after{box-sizing:border-box}
+.vw h1,.vw h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+.vw h1{font-size:2.15rem}.vw h2{font-size:1.72rem}
+.vw p{margin:.65rem 0}.vw .vw-brand{margin:0;font-weight:750;letter-spacing:.04em}
+.vw .vw-demo{color:var(--muted);font-size:.875rem;margin:.24rem 0 1rem}
+.vw .vw-session{background:var(--soft);border-top:4px solid var(--action);padding:.9rem 1rem 1rem}
+.vw .vw-session p{margin:.4rem 0 0}.vw .vw-session p+p{margin-top:.13rem}
+.vw .vw-panel{background:var(--card);border:1px solid var(--line);margin-top:.85rem;padding:1rem}
+.vw .vw-state{display:none}.vw .vw-state:target{display:block}.vw:has(.vw-state:target) .vw-review{display:none}
+.vw .vw-cta{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;margin-top:.9rem;padding:.55rem .7rem;border-radius:.25rem;background:var(--action);color:#fff;font-weight:700;text-decoration:none}
+.vw .vw-cta:hover{background:#103d2e}.vw :focus-visible{outline:3px solid #874014;outline-offset:3px}
+.vw dl{margin:.8rem 0 0;border-top:1px solid var(--line);padding-top:.65rem}.vw dt{color:var(--muted);font-size:.875rem}.vw dd{margin:.12rem 0 0;font-weight:750;letter-spacing:.045em}
+.vw details{margin-top:.75rem;border-bottom:1px solid var(--line);font-size:.875rem}.vw summary{min-height:44px;padding:.7rem .15rem;cursor:pointer;font-weight:650}
+.vw ul{list-style:none;padding:0;margin:0 0 .4rem}.vw li a{display:flex;align-items:center;min-height:44px;color:var(--action);text-underline-offset:.2em}
+</style>
+<main class='vw' aria-labelledby='vw-title'>
+  <header>
+    <p class='vw-brand'>Vuma Workshop</p>
+    <p class='vw-demo'>Demo only. No real bookings.</p>
+    <div class='vw-session'>
+      <h1 id='vw-title'>Printmaking Basics</h1>
+      <p><time datetime='2026-12-12T10:00:00+03:00'>Saturday, 12 December 2026, 10:00 a.m.</time> EAT</p>
+      <p>Vuma Studio · 1 place</p>
+    </div>
+  </header>
+  <section class='vw-panel vw-review' id='vw-review' tabindex='-1' aria-labelledby='vw-review-title'>
+    <h2 id='vw-review-title'>Review your request</h2>
+    <p>Reserve one place in this session.</p>
+    <a class='vw-cta' href='#vw-unknown'>Request my place</a>
+  </section>
+  <section class='vw-panel vw-state' id='vw-unknown' tabindex='-1' aria-labelledby='vw-unknown-title'>
+    <h2 id='vw-unknown-title'>We couldn’t confirm your reservation</h2>
+    <p>The connection dropped after you sent your request. You may already have a place. Check its status before sending another request.</p>
+    <a class='vw-cta' href='#vw-confirmed'>Check reservation status</a>
+  </section>
+  <section class='vw-panel vw-state' id='vw-confirmed' tabindex='-1' aria-labelledby='vw-confirmed-title'>
+    <h2 id='vw-confirmed-title'>Reservation confirmed</h2>
+    <p>Your place in Printmaking Basics is reserved. Keep this reference for check-in.</p>
+    <dl><dt>Reservation reference</dt><dd>VW-4826</dd></dl>
+  </section>
+  <section class='vw-panel vw-state' id='vw-pending' tabindex='-1' aria-labelledby='vw-pending-title'>
+    <h2 id='vw-pending-title'>Request still processing</h2>
+    <p>We received your request. Check its status again in a moment.</p>
+    <a class='vw-cta' href='#vw-confirmed'>Check again</a>
+  </section>
+  <section class='vw-panel vw-state' id='vw-unavailable' tabindex='-1' aria-labelledby='vw-unavailable-title'>
+    <h2 id='vw-unavailable-title'>Status check unavailable</h2>
+    <p>Your original request may still have gone through. When you’re back online, check the same request again.</p>
+    <a class='vw-cta' href='#vw-confirmed'>Check again</a>
+  </section>
+  <section class='vw-panel vw-state' id='vw-retry' tabindex='-1' aria-labelledby='vw-retry-title'>
+    <h2 id='vw-retry-title'>Your request didn’t go through</h2>
+    <p>We checked your request. No place was reserved, and you can safely try again.</p>
+    <a class='vw-cta' href='#vw-confirmed'>Retry this request</a>
+  </section>
+  <details>
+    <summary>Preview other outcomes</summary>
+    <ul>
+      <li><a href='#vw-review'>Start the demo again</a></li>
+      <li><a href='#vw-pending'>Request still processing</a></li>
+      <li><a href='#vw-unavailable'>Status check unavailable</a></li>
+      <li><a href='#vw-retry'>Safe to retry</a></li>
+    </ul>
+  </details>
+</main></html>

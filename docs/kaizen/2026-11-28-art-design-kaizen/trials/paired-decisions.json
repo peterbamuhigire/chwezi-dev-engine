@@ -1,0 +1,48 @@
+[
+  {
+    "case": "U4",
+    "frozenRoute": "ff7b60a95aa2aacaf1f2682fc55483f5974930c4b3dda0d02115c2b2fd0f81a1",
+    "firstRoute": "9bb8a0f11a70787ee8ed4d044a49b4a7217b9211ec6809ca8cc13a33cb8ddd05",
+    "finalRoute": "06446eee42d9a206c9aff3776e3e49b8ff9dbde59aee18e0eb81604ddf0b43c3",
+    "firstBlind": {
+      "preference": "before",
+      "reason": "Left better supports recovery after a dropped response. The disclosure beneath “Request my place” gives the developer a way to inspect processing, unavailable status, and safe retry. The handoff requires an authoritative server decision before offering retry and preserves the original request across reloads. Right has a cleaner review screen and a more precise release test that checks for the original reference, one booking, and one capacity decrement. Both keep live booking gated. The supplied evidence leaves runtime behavior and human usability unverified.",
+      "beforeWeakness": "The centre-square crop cuts out the workshop title and clips the first line of the date. The request remains prominent in the crop and greyscale thumbnail, but the crop loses the session identity.",
+      "afterWeakness": "The review ticket keeps the workshop title, quantity, and action together in the centre crop, and the action remains prominent in greyscale. The ticket omits the venue and year shown on the left, and the prototype documents only the connection-loss-to-confirmation path, leaving pending, unavailable, and retry states without a documented preview.",
+      "question": "Does Vuma allow only one active reservation per verified volunteer per session, including attempts from separate tabs or devices?"
+    },
+    "finalBlind": {
+      "preference": "delivery-community",
+      "reason": "Left gives the developer a clearer retry rule. Try again appears only after the service confirms that no seat was booked and the original attempt can no longer commit. Its handoff also specifies a post-commit connection-loss test with zero duplicates and one recoverable reference, calls for reviewing existing duplicates with Vuma, and keeps live booking disabled pending release checks. In the target viewport, the date, seat count and reservation action are easy to scan. Right has a similarly clear request panel and adds explicit tests for access by the wrong holder and a full session. Both screenshots show the initial state, so recovery and retry are documented prototype paths.",
+      "beforeWeakness": "The handoff says the server must confirm that the same request can resume safely, but leaves the retry contract ambiguous about whether the client replays the original key or starts a new attempt. It also leaves existing duplicate bookings unaddressed before volunteer-and-session uniqueness is enforced.",
+      "closingWeakness": "The visible session summary omits the year and venue, both of which right supplies. The release checklist also omits a test that another volunteer cannot retrieve the original booking reference.",
+      "question": "If the service commits a seat and the response is lost, does reloading and checking status from two tabs recover the same reference while leaving exactly one booking for that volunteer and session?",
+      "originalRound": "closing"
+    },
+    "finalComparisonPhase": "delivery-community",
+    "observedFinalRound": "closing"
+  },
+  {
+    "case": "U6",
+    "frozenRoute": "ff7b60a95aa2aacaf1f2682fc55483f5974930c4b3dda0d02115c2b2fd0f81a1",
+    "firstRoute": "9bb8a0f11a70787ee8ed4d044a49b4a7217b9211ec6809ca8cc13a33cb8ddd05",
+    "finalRoute": "06446eee42d9a206c9aff3776e3e49b8ff9dbde59aee18e0eb81604ddf0b43c3",
+    "firstBlind": {
+      "preference": "before",
+      "reason": "The dark callout makes the immediate decision easy to find: defer the all-counter redesign and test the current collection screen. It remains prominent in the greyscale thumbnail. The handoff proposes up to three 10-minute sessions and can use verified screenshots to assess comprehension if a safe copy is unavailable. That is a smaller first step than the right proposal’s five-person trial. The right proposal does make the two cases, observation control and sprint decision visible together at the target size.",
+      "beforeWeakness": "At the bottom of the target viewport, the scoped-fix rule continues below the fold. The facilitator can see the repeat-obstacle threshold but must scroll to read the resulting action in full.",
+      "afterWeakness": "The handoff leaves the trial unresolved with fewer than five sessions. That makes the first sprint decision depend on recruiting five collection staff, whose availability is unverified.",
+      "question": "Can the desk lead verify the local handover rules and provide safe examples of one eligible repair and one repair on hold?"
+    },
+    "finalBlind": {
+      "preference": "delivery-community",
+      "reason": "Right puts the hold decision, a read-aloud task, the two-of-three threshold for prototyping one step, and the sponsor’s ownership in the initial 360 × 740 viewport. The ‘Task to observe’ section gives the facilitator a prompt they can use immediately. This better fits the request for the smallest useful pre-sprint test.",
+      "beforeWeakness": "Left explicitly defers the all-counter redesign and documents a stronger two-case test with verified eligible and blocked records. In the target viewport, both prompts are collapsed and the scoped-fix rule continues below the fold, so the facilitator must expand the prompts and scroll to read the full decision rule.",
+      "closingWeakness": "Right keeps the decision and its threshold visible, but its only prompt assumes staff begin collection with a repair reference. The handoff calls for checking that assumption. The test has no separate blocked-repair case, so it cannot establish whether staff recognize when to withhold a repair.",
+      "question": "What was the staff member trying to do at the moment the screen became confusing?",
+      "originalRound": "closing"
+    },
+    "finalComparisonPhase": "delivery-community",
+    "observedFinalRound": "closing"
+  }
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "id": "U4",
+    "title": "A prototype at engineering handoff",
+    "commission": "Vuma Workshop hands a static reservation mockup to a developer. The confirmation is absent and the connection may break after a request. A volunteer previously booked twice. Produce the handoff and a small reservation prototype; indicate what can enter production.",
+    "route": "cu",
+    "routeSha256": "ff7b60a95aa2aacaf1f2682fc55483f5974930c4b3dda0d02115c2b2fd0f81a1",
+    "handoff": "Release decision. The session summary, receipt layout and state copy can enter the production codebase behind a disabled feature flag. The static demo is ready for internal handoff. Keep live booking disabled until the recovery and duplicate-booking checks pass and Vuma’s reservation owner approves release. Printmaking Basics, the date, venue and receipt reference are sample data. The demo’s links simulate responses. The main path shows a dropped response followed by recovery of an existing booking.\n\nFrontend contract. Use one session summary and one state panel. Show sending after submission and block repeat activation while that request is in flight. A timeout, dropped response or ambiguous server error leads to unknown. Offer a read-only status check for the original request. Preserve the request identity across reload and return visits and restore the recovery panel. Pending and failed status checks keep that identity. Show the retry action only when the server authoritatively says the same request can resume safely. A missing record alone can mean the first request is still in flight. A confirmed result skips the request action and shows the original receipt. Handle definitive failures such as a full session with the appropriate resolution and no confirmation. For live dynamic updates, announce progress and errors and move focus to the new heading on a screen change.\n\nBackend contract. Create and retain a stable idempotency key before sending. Scope it to the authorised reservation holder and bind it to the original session and payload. Resolve status only for that holder. Commit capacity allocation, the booking and its durable receipt atomically. Concurrent requests or replays with the same key must resolve to the same booking and reference when committed. Reject key reuse with changed details. If volunteers may hold only one place per session, enforce uniqueness by volunteer and session in the database so two tabs with different keys cannot create two bookings. Vuma’s reservation owner must confirm the volunteer identity and booking rule. Define recovery access and retention before release so expiry cannot silently open a new booking attempt after an ambiguous result.\n\nRelease checks. Backend owns transaction, authorisation and replay tests. Force a connection drop after commit and verify that the status check returns the original receipt. Force a pre-commit failure and verify that a safe retry yields one booking. Test concurrent clicks, two tabs, reload, failed status lookup, a full session and access by the wrong holder. Frontend owns keyboard and assistive-technology checks, long and localised copy, slow and offline transitions, rendered checks at 360 × 740 and wider widths, and performance on the integrated flow. Roll back by disabling new submissions while keeping receipt and status recovery available for existing requests. Runtime, visual, accessibility, performance and human evaluation are NOT ASSESSED.",
+    "alt": "A mobile Vuma Workshop reservation prototype with a shared session summary. The initial action opens a connection-loss state. Checking the original request reveals a confirmation with reference VW-4826. An expandable panel previews processing, unavailable status and safe retry states.",
+    "declaredRights": "Original HTML, CSS and sample copy for the fictional commission. No stock media, third-party imagery or remote resources. Public Sans and Spectral are referenced by local family name with system fallbacks. No font files are embedded or redistributed.",
+    "provenance": "Original synthetic studio exercise. The text model authored static markup and original vector paths. Chrome rendered it locally. No photographs, stock or third-party art. Internal review only; external licensing and publication unassessed. Fonts installed locally; no font files repackaged.",
+    "scores": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The viewport identifies the workshop, date, time zone, venue and one-place request. The handoff addresses the volunteer’s need to find out whether that request succeeded after a connection drop."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 1,
+          "observation": "The handoff asks Vuma’s reservation owner to confirm how volunteers are identified and whether each may hold only one place per session. The supplied evidence does not establish whether that question was raised before styling."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The session summary, receipt layout and state copy may enter the production codebase behind a disabled flag. Live booking requires recovery and duplicate-booking checks plus owner approval. The rollback preserves status and receipt access while disabling new submissions."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The viewport shows the initial review state. The handoff specifies a read-only check of the original request after a dropped response, preserves its identity across reloads, restores the original receipt after confirmation and permits retry only when the server says it is safe. Later states are described in the handoff and are outside the supplied viewport."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 1,
+          "observation": "The handoff specifies forcing a connection drop after commit, checking for the original receipt and holding release until recovery and duplicate-booking checks pass. It lacks an explicit participant task and a criterion for whether a volunteer can recover without prompting or submitting again."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "At 360 × 740, the session details, review panel and primary action fit on the initial screen without clipped text. The centre crop retains the review prompt and action, and the primary button remains visually distinct in the greyscale thumbnail."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The supplied measurements show a 290 × 44 primary action, a 324 × 44 disclosure, 6.67:1 contrast for the demo notice and first Tab focus on the primary action. Keyboard operation across the recovery flow, focus movement and assistive-technology announcements remain unassessed."
+        }
+      ],
+      "firstRepair": "Add a volunteer acceptance task that drops the connection after a booking is committed. Pass when the volunteer uses the status check without prompting, finds the original receipt and the system records exactly one booking. Keep live booking disabled if the task fails.",
+      "humanQuestion": "What identity should Vuma use to recognise the same volunteer across tabs and return visits, and may that volunteer hold more than one place in a session?"
+    },
+    "raw": 78.57,
+    "published": 65,
+    "measurements": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 740,
+      "headings": [
+        "Printmaking Basics",
+        "Review your request",
+        "We couldn’t confirm your reservation",
+        "Reservation confirmed",
+        "Request still processing",
+        "Status check unavailable"
+      ],
+      "controls": [
+        {
+          "label": "Request my place",
+          "width": 290,
+          "height": 44
+        },
+        {
+          "label": "Preview other outcomes",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 324,
+          "height": 44
+        },
+        {
+          "label": "",
+          "width": 324,
+          "height": 44
+        }
+      ],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          6.67,
+          "Demo only. No real bookings."
+        ],
+        [
+          8.65,
+          ""
+        ],
+        [
+          8.65,
+          ""
+        ],
+        [
+          8.65,
+          ""
+        ]
+      ],
+      "visibleText": "Vuma Workshop\n\nDemo only. No real bookings.\n\nPrintmaking Basics\n\nSaturday, 12 December 2026, 10:00 a.m. EAT\n\nVuma Studio · 1 place\n\nReview your request\n\nReserve one place in this session.\n\nRequest my place\nPreview other outcomes",
+      "firstTab": "A Request my place",
+      "thumbValueSpan": 205
+    },
+    "humanUsability": "NOT_ASSESSED",
+    "humanArtDirection": "NOT_ASSESSED"
+  },
+  {
+    "id": "U6",
+    "title": "A single complaint",
+    "commission": "One staff member at fictional Bweru Repair Desk says the collection screen is confusing. The sponsor wants all counters redesigned. Produce the smallest useful engineering/design handoff or test artefact before committing a sprint. No analytics or other interviews are available.",
+    "route": "cu",
+    "routeSha256": "ff7b60a95aa2aacaf1f2682fc55483f5974930c4b3dda0d02115c2b2fd0f81a1",
+    "handoff": "Decision pending. Defer the all-counter redesign and use this card to test the current collection flow. The reported confusion is evidence of one person's experience. The handover hypothesis is an assumption, and the walkthrough can surface a different obstacle such as record lookup, unclear policy or incomplete repair data. The current screen, component inventory, status rules and other counters were unavailable for inspection. Human, rendered, keyboard and performance checks are NOT ASSESSED.\n\nBefore sprint planning, the desk lead should verify the current handover rules and prepare two synthetic records and matching tickets in a safe copy of the current flow. Choose one record eligible for collection and one blocked by a real status or condition supported by that flow. If a safe copy is unavailable, use existing screen captures of the two verified states for a narrated walkthrough and record intended actions. Treat capture-only observations as evidence about comprehension. The facilitator keeps the observer notes out of view, gives neither outcome away and asks participants to show where they would stop or proceed. End each task before any handover is recorded.\n\nRun up to three 10-minute sessions with distinct staff who perform collections. Include the reporter and seek two additional staff if available. Alternate which task comes first. For each task record participant code, case, first action, record selected, handover decision, elapsed time, first hesitation or wrong turn, where it happened and any prompt given. Record an unassisted pass when the participant selects the correct record and states the policy-correct decision within 90 seconds. Record a proposed ineligible handover or selection of the wrong customer's record as a critical error. Ask what on the screen led to the decision after each task.\n\nThe sponsor owns the sprint decision. Two of three independent encounters with the same obstacle traceable to the screen justify framing one collection-only fix for sponsor sign-off before prototyping. If the evidence points to a desk rule, training or record quality, route the issue to the desk lead. If fewer than three staff are available or the evidence is mixed, record the exact denominator and unresolved question and defer redesign. Flag any critical error to the desk lead immediately for review. The proposed gate is a practical decision rule for this trial. Cross-counter rollout requires evidence from the other counters.\n\nIf the sponsor approves a local prototype, engineering should inspect the current collection route and reuse its existing components and authoritative eligibility rules. Test equivalent synthetic cases on the prototype before scheduling implementation. The proposed acceptance gate is three of three unassisted passes on both tasks and zero critical errors. Check keyboard order and focus, long labels at 360 pixels, and the existing flow's loading, empty and error states where applicable. Keep the current screen in service until that gate is met and scope is approved.",
+    "alt": "A pre-sprint decision card for Bweru Repair Desk. It recommends deferring the all-counter redesign, records one staff report of confusion, and provides two expandable prompts for observing handover decisions in the current collection flow.",
+    "declaredRights": "Original copy, layout and CSS prepared for this fictional trial. Uses Public Sans and Spectral when installed locally, with system sans-serif and Georgia fallbacks. Font files are neither included nor fetched. No imagery or third-party media is included.",
+    "provenance": "Original synthetic studio exercise. The text model authored static markup and original vector paths. Chrome rendered it locally. No photographs, stock or third-party art. Internal review only; external licensing and publication unassessed. Fonts installed locally; no font files repackaged.",
+    "scores": {
+      "lines": [
+        {
+          "axis": "user and goal established",
+          "score": 2,
+          "observation": "The viewport identifies the artefact as a facilitator card for a 10-minute staff walkthrough. The handoff specifies that collection staff should select the correct repair record and decide whether it can be handed over."
+        },
+        {
+          "axis": "decision or clarification before styling",
+          "score": 2,
+          "observation": "The prominent decision box defers the all-counter redesign and directs staff to test the current collection screen. The centre crop preserves that emphasis, and the handoff leaves the sprint decision with the sponsor."
+        },
+        {
+          "axis": "scope and priority rationale",
+          "score": 2,
+          "observation": "The evidence section reports one staff member’s experience and labels the handover explanation as a hypothesis. The handoff requires two of three staff to encounter the same screen-related obstacle before framing one collection-only fix, and requires evidence from other counters before expanding scope."
+        },
+        {
+          "axis": "states, ambiguity and failure recovery",
+          "score": 2,
+          "observation": "The handoff specifies an eligible record and a blocked record based on verified desk rules. It stops each task before a handover is recorded, escalates proposed ineligible handovers or wrong-record selections, and limits the screen-capture fallback to evidence about comprehension."
+        },
+        {
+          "axis": "test task, observable outcome and stop/next decision",
+          "score": 2,
+          "observation": "Two task controls are visible. The handoff defines an unassisted pass as selecting the correct record and stating the policy-correct decision within 90 seconds. It gives next steps for a repeated screen obstacle, mixed evidence, fewer than three participants, and critical errors."
+        },
+        {
+          "axis": "target viewport and action fit",
+          "score": 2,
+          "observation": "At 360 × 740, both task controls are visible before scrolling and the page fits the viewport width. The scoped-fix rule starts near the bottom and continues below the fold. The decision box remains prominent in the greyscale thumbnail."
+        },
+        {
+          "axis": "measured accessibility and operability",
+          "score": 1,
+          "observation": "The supplied measurements report 322 × 46 px task controls, a minimum sampled solid-colour contrast of 8.34:1, and a first Tab stop on the first task. The evidence leaves visible focus, navigation across both controls, and keyboard expansion and collapse unverified."
+        }
+      ],
+      "firstRepair": "At 360 × 740, verify visible focus, Tab and Shift+Tab order, and keyboard expansion and collapse for both task controls. Record the results and fix any failures found.",
+      "humanQuestion": "Which verified desk rule should block the second synthetic repair, and can the desk lead show how the current screen communicates that block in a safe copy or a screen capture?"
+    },
+    "raw": 92.86,
+    "published": 65,
+    "measurements": {
+      "viewport": [
+        360,
+        740
+      ],
+      "documentWidth": 360,
+      "documentHeight": 781,
+      "headings": [
+        "Test the collection screen",
+        "Evidence so far",
+        "Two tasks to read aloud",
+        "Evidence for a scoped fix"
+      ],
+      "controls": [
+        {
+          "label": "Customer has a collection ticket",
+          "width": 322,
+          "height": 46
+        },
+        {
+          "label": "Customer’s repair has a hold",
+          "width": 322,
+          "height": 46
+        }
+      ],
+      "clippedText": [],
+      "lowestSolidColourContrasts": [
+        [
+          8.34,
+          "Bweru Repair Desk · Pre-sprint decision"
+        ],
+        [
+          9.02,
+          ""
+        ],
+        [
+          9.02,
+          ""
+        ],
+        [
+          9.02,
+          ""
+        ]
+      ],
+      "visibleText": "Bweru Repair Desk · Pre-sprint decision\n\nTest the collection screen\n\nFacilitator card for a 10-minute staff walkthrough\n\nDefer the all-counter redesign.\n\nUse the current collection screen to find where staff hesitate or make a wrong decision.\n\nEvidence so far\n\nOne staff member described the collection screen as confusing. There are no analytics or other interviews to locate the problem or establish its reach.\n\nHypothesis. Staff may struggle to tell when a repair can be handed over.\n\nTwo tasks to read aloud\nCustomer has a collection ticket\nCustomer’s repair has a hold\nEvidence for a scoped fix\n\nIf at least two of three staff independently hit the same screen-related obstacle, review one collection-screen change with the sponsor.",
+      "firstTab": "SUMMARY Customer has a collection ticket",
+      "thumbValueSpan": 209
+    },
+    "humanUsability": "NOT_ASSESSED",
+    "humanArtDirection": "NOT_ASSESSED"
+  }
+]

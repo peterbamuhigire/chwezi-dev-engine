@@ -1,0 +1,31 @@
+[
+  {
+    "check": "Design delivery manifest",
+    "exit": 0,
+    "verdict": "CONDITIONAL"
+  },
+  {
+    "check": "Static slop scan",
+    "case": "U4",
+    "exit": 0,
+    "findings": [
+      {
+        "rule": "flat-type-hierarchy",
+        "severity": "warning",
+        "message": "CSS heading scale: every step between declared heading sizes is below 1.25 (1.16)"
+      }
+    ]
+  },
+  {
+    "check": "Static slop scan",
+    "case": "U6",
+    "exit": 0,
+    "findings": [
+      {
+        "rule": "decorative-side-stripe",
+        "severity": "warning",
+        "message": "border-left: 4px solid #365443 side stripe on .bweru .gate"
+      }
+    ]
+  }
+]

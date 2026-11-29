@@ -1,0 +1,86 @@
+{
+  "artifact_id": "community-after",
+  "artifact_type": "Synthetic original design trial",
+  "surfaces": [
+    "U4",
+    "U6"
+  ],
+  "renders": [
+    {
+      "path": "U4.png",
+      "state": "A prototype at engineering handoff"
+    },
+    {
+      "path": "U6.png",
+      "state": "A single complaint"
+    }
+  ],
+  "stages": {
+    "generation": {
+      "result": "PASS",
+      "evidence": [
+        {
+          "type": "retained-artifact",
+          "reference": "U4.html",
+          "sha256": "6771ee71aa84537e2c42c50f78c78e5897517978023230cb4ac08386cf1571d0",
+          "verification": "AUTOMATED"
+        },
+        {
+          "type": "retained-artifact",
+          "reference": "U6.html",
+          "sha256": "e33177433a05bb3d192e7e30b038f809cba63af27aab2f933449a0c7a1c4c3aa",
+          "verification": "AUTOMATED"
+        }
+      ]
+    },
+    "reopen": {
+      "result": "CONDITIONAL",
+      "evidence": "Chromium opened original HTML locally. Reading on physical devices remains unassessed."
+    },
+    "render": {
+      "result": "PASS",
+      "evidence": [
+        {
+          "type": "retained-artifact",
+          "reference": "U4.png",
+          "sha256": "4c2265db367cafbd5ae1e74d2ccbb72eb3f54d675f0ce06daf56e2dbc5e1d41d",
+          "verification": "AUTOMATED"
+        },
+        {
+          "type": "retained-artifact",
+          "reference": "U6.png",
+          "sha256": "8790e18a3ad60d4af55e908c22a69ac1d4f73d09a51527e4741b9ef015b95882",
+          "verification": "AUTOMATED"
+        }
+      ]
+    },
+    "visual_qa": {
+      "result": "CONDITIONAL",
+      "evidence": "A separate model reviewed each rendered viewport and crop. Named human reviewers are outstanding."
+    },
+    "accessibility": {
+      "result": "CONDITIONAL",
+      "evidence": "items.json holds measured geometry, first Tab stop and scoped solid-colour contrast. Screen-reader testing remains open."
+    }
+  },
+  "checks": [
+    {
+      "id": "design-doctrine",
+      "result": "CONDITIONAL"
+    },
+    {
+      "id": "typography",
+      "result": "CONDITIONAL"
+    },
+    {
+      "id": "accessibility",
+      "result": "CONDITIONAL"
+    },
+    {
+      "id": "render-parity",
+      "result": "CONDITIONAL"
+    }
+  ],
+  "verdict": "CONDITIONAL",
+  "owner": "Art and UX review pending"
+}
