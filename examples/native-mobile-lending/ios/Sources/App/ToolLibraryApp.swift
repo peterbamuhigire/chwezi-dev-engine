@@ -1,0 +1,96 @@
+import SwiftUI
+
+@main
+@MainActor
+struct ToolLibraryApp: App {
+    @State private var model: LendingModel
+
+    init() {
+        let process = ProcessInfo.processInfo
+        let root = URL.applicationSupportDirectory.appendingPathComponent("ToolLibrary", isDirectory: true)
+        #if DEBUG
+        // XCTest provides a unique UUID per scenario. Relaunches keep that UUID.
+        let trial = process.environment["LENDING_TRIAL_ID"].flatMap(UUID.init(uuidString:))
+        let folder = trial.map { root.appendingPathComponent($0.uuidString, isDirectory: true) } ?? root
+        let drop = process.arguments.contains("--drop-acknowledgement") && trial != nil
+        #else
+        let folder = root
+        let drop = false
+        #endif
+        let service = LocalLendingService(ledger: folder.appendingPathComponent("service.json"),
+                                          dropFirstAcknowledgement: drop)
+        _model = State(wrappedValue: LendingModel(client: Borrowing(
+            journal: folder.appendingPathComponent("client.json"), service: service
+        )))
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            LibraryView(model: model)
+                .tint(.indigo)
+        }
+    }
+}
+
+@Observable
+@MainActor
+final class LendingModel {
+    private let client: Borrowing
+    var query = ""
+    var results: [Tool] = Tool.catalogue
+    var reservation: Reservation = .ready
+    var restoring = true
+    var busy = false
+    var journalError = false
+
+    init(client: Borrowing) {
+        self.client = client
+    }
+
+    func search() {
+        results = Tool.matching(query)
+    }
+
+    func restore() async {
+        restoring = true
+        defer { restoring = false }
+        do {
+            reservation = try await client.restore()
+            journalError = false
+        } catch {
+            journalError = true
+        }
+    }
+
+    func reserve(_ tool: Tool) async {
+        guard !busy, !journalError, !restoring else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            reservation = try await client.begin(toolID: tool.id)
+        } catch {
+            journalError = true
+            return
+        }
+
+        if case .pending(let attempt) = reservation, attempt.toolID == tool.id {
+            await reconcile(attempt)
+        }
+    }
+
+    func check(_ attempt: Attempt) async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        await reconcile(attempt)
+    }
+
+    private func reconcile(_ attempt: Attempt) async {
+        do {
+            reservation = try await client.check(attempt)
+        } catch {
+            // The durable pending attempt is still authoritative.
+            reservation = .pending(attempt)
+        }
+    }
+}

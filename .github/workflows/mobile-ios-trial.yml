@@ -1,0 +1,56 @@
+name: iPhone lending trial
+
+on:
+  push:
+    paths:
+      - 'examples/native-mobile-lending/ios/**'
+      - '.github/workflows/mobile-ios-trial.yml'
+  pull_request:
+    paths:
+      - 'examples/native-mobile-lending/ios/**'
+      - '.github/workflows/mobile-ios-trial.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-lending-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  simulator:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Record runner and run domain checks
+        working-directory: examples/native-mobile-lending/ios
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          {
+            git rev-parse HEAD
+            sw_vers
+            uname -m
+            xcodebuild -version
+            swift --version
+            xcrun simctl list runtimes
+            xcrun simctl list devices available
+          } | tee artifacts/environment.txt
+          swift test 2>&1 | tee artifacts/domain.log
+      - name: Run the compact and large iPhone trials
+        if: always()
+        working-directory: examples/native-mobile-lending/ios
+        run: bash run-simulator-trials.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: iphone-lending-${{ github.sha }}
+          path: examples/native-mobile-lending/ios/artifacts/
+          if-no-files-found: error
+          retention-days: 30

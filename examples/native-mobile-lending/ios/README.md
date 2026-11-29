@@ -1,0 +1,19 @@
+# Tool library for iPhone
+
+Open `ToolLibrary.xcodeproj`, choose the ToolLibrary scheme and run on an iPhone simulator with iOS 18.5. The app needs no account, server, signing key or package download. The tool catalogue contains an available drill and an unavailable saw. Search for the drill, open it and tap **Reserve for collection**. The completed reservation stays on the library screen after relaunch.
+
+Run the domain checks on macOS with `swift test`. Boot an iPhone SE (3rd generation) or iPhone 16 Plus with iOS 18.5, then run the app's UI trials with:
+
+```sh
+xcodebuild -project ToolLibrary.xcodeproj -scheme ToolLibrary \
+  -destination 'platform=iOS Simulator,name=iPhone SE (3rd generation),OS=18.5' \
+  -parallel-testing-enabled NO -resultBundlePath compact.xcresult \
+  CODE_SIGNING_ALLOWED=NO test
+xcrun xcresulttool export attachments --path compact.xcresult --output-path compact-attachments
+```
+
+A test launch can supply a unique UUID in `LENDING_TRIAL_ID` and pass `--drop-acknowledgement` in its arguments to lose the first reply after the service has committed. Relaunch with the same UUID, open **Your reservation** and tap **Check reservation**. The UUID scopes only synthetic trial storage. Normal launches use a separate app-local folder. Simulator uninstall clears that installation's records.
+
+`Sources/Domain` owns the attempt, state transitions, idempotent service contract and independently persisted client and service files. `Sources/App` owns SwiftUI navigation, recovery actions and accessibility semantics. Extend the service protocol or add a domain operation for another borrowing workflow. Test the state transitions before wiring its screens. The app intentionally models a single active reservation for one borrower and one stock unit per tool. The service double is scoped to one application process at a time.
+
+The simulator run saves build logs, screen captures and timing observations as action artifacts. Timing includes XCTest synchronization. Evaluate physical-device VoiceOver, focus, frame pacing and other hardware-dependent behaviours with a device operator before a release decision.

@@ -78,6 +78,14 @@ Configure base URLs using Xcode build configurations and `.xcconfig` files so ea
 | Concurrent mutable resource | Actor ownership or MainActor for UI state |
 | Unsupported OS capability | Explicit availability branch and useful fallback |
 
+## Reservations and uncertain outcomes
+
+Read-only search and a reservation mutation have different lifetimes. Scope search to the view or model that owns the query. For a mutation that can commit before its reply arrives, persist an immutable attempt and item identity before submission. Render that attempt as pending after an interruption. Provide one explicit status action that reuses the same attempt identity and checks for both attempt and item when accepting a reply. Keep a definitive unavailable outcome distinct from an uncertain one.
+
+Use a service double with durable records independent of the client journal. Prove the effect first, drop the acknowledgement, terminate the app, and recover the same receipt. Count actual service records after replay and exercise a wrong-identity reply. Test Dynamic Type, semantic labels and focus around pending and confirmed states. Attach simulator logs and screenshots to the exact tested commit, and record device-only checks separately.
+
+Follow the [runnable iPhone reservation trial](../../../examples/native-mobile-lending/ios/README.md) for the smallest complete SwiftUI path, an independent service ledger, and the Apple build and test entry point.
+
 ## Degraded Mode
 
 Without Xcode or devices, return code plus an execution matrix for compile, Swift Testing, UI, accessibility, Instruments, and oldest-supported-OS checks. Static review is not release evidence.

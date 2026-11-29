@@ -1,0 +1,124 @@
+import XCTest
+
+final class ToolLibraryUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    func testSearchAndReserve() {
+        let app = launch()
+        let search = app.searchFields.firstMatch
+        XCTAssertTrue(search.waitForExistence(timeout: 5))
+        search.tap()
+        search.typeText("wrench")
+        XCTAssertTrue(app.staticTexts["No Results for “wrench”"].exists || app.descendants(matching: .any)["search-empty"].exists)
+        search.buttons.firstMatch.tap()
+        search.typeText("drill")
+        XCTAssertTrue(app.buttons["drill-01"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["saw-02"].exists)
+        capture("01-search", app)
+        app.buttons["drill-01"].tap()
+        XCTAssertTrue(app.staticTexts["Cordless drill"].exists)
+        capture("02-tool", app)
+        tapVisible(app.buttons["reserve"], in: app)
+        let receipt = app.staticTexts["receipt-reference"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5))
+        XCTAssertTrue(receipt.label.hasPrefix("Reservation reference, TL-"))
+        capture("03-receipt", app)
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["saved-reservation"].waitForExistence(timeout: 5))
+    }
+
+    func testLostAcknowledgementAndRelaunch() {
+        let app = launch(drop: true)
+        app.buttons["drill-01"].tap()
+        tapVisible(app.buttons["reserve"], in: app)
+        XCTAssertTrue(app.buttons["check-reservation"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["reservation-status"].label, "Confirmation pending")
+        XCTAssertFalse(app.buttons["reserve"].exists)
+        capture("04-pending", app)
+
+        app.terminate()
+        app.launch()
+        app.buttons["saved-reservation"].tap()
+        tapVisible(app.buttons["check-reservation"], in: app)
+        let receipt = app.staticTexts["receipt-reference"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5))
+        let reference = receipt.label
+        XCTAssertTrue(reference.hasPrefix("Reservation reference, TL-"))
+        capture("05-recovered", app)
+
+        app.terminate()
+        app.launch()
+        app.buttons["saved-reservation"].tap()
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5))
+        XCTAssertEqual(receipt.label, reference)
+    }
+
+    func testAccessibilitySizeAndLongReference() {
+        let app = launch(largeText: true)
+        app.buttons["drill-01"].tap()
+        let reserve = app.buttons["reserve"]
+        tapVisible(reserve, in: app)
+        XCTAssertGreaterThanOrEqual(reserve.frame.height, 44)
+        let receipt = app.staticTexts["receipt-reference"]
+        for _ in 0..<5 where !receipt.isHittable { app.swipeUp() }
+        XCTAssertTrue(receipt.isHittable)
+        XCTAssertTrue(receipt.label.hasPrefix("Reservation reference, TL-"))
+        capture("06-accessibility-size", app)
+    }
+
+    func testTimingSamples() {
+        let app = launch()
+        app.buttons["drill-01"].tap()
+        tapVisible(app.buttons["reserve"], in: app)
+        XCTAssertTrue(app.staticTexts["receipt-reference"].waitForExistence(timeout: 5))
+        var launches: [Double] = []
+        for _ in 0..<3 {
+            app.terminate()
+            let start = ProcessInfo.processInfo.systemUptime
+            app.launch()
+            XCTAssertTrue(app.buttons["saved-reservation"].waitForExistence(timeout: 5))
+            launches.append((ProcessInfo.processInfo.systemUptime - start) * 1_000)
+        }
+        var transitions: [Double] = []
+        for _ in 0..<10 {
+            let start = ProcessInfo.processInfo.systemUptime
+            app.buttons["saved-reservation"].tap()
+            XCTAssertTrue(app.staticTexts["receipt-reference"].waitForExistence(timeout: 5))
+            transitions.append((ProcessInfo.processInfo.systemUptime - start) * 1_000)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        let output = "cold launch milliseconds: \(launches)\nreceipt open milliseconds: \(transitions)"
+        print(output)
+        let attachment = XCTAttachment(string: output)
+        attachment.name = "timing-milliseconds"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func launch(drop: Bool = false, largeText: Bool = false) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchEnvironment["LENDING_TRIAL_ID"] = UUID().uuidString
+        if drop { app.launchArguments.append("--drop-acknowledgement") }
+        if largeText {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        }
+        app.launch()
+        return app
+    }
+
+    private func tapVisible(_ button: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<5 where !button.isHittable { app.swipeUp() }
+        XCTAssertTrue(button.isHittable)
+        XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+        button.tap()
+    }
+
+    private func capture(_ name: String, _ app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+}

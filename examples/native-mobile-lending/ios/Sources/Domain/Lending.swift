@@ -1,0 +1,160 @@
+import Foundation
+
+struct Tool: Identifiable, Equatable, Sendable {
+    let id: String
+    let name: String
+    let description: String
+    let symbol: String
+    let available: Bool
+
+    static let catalogue = [
+        Tool(id: "drill-01", name: "Cordless drill",
+             description: "18 V drill with a battery, charger and bit set.",
+             symbol: "drill.fill", available: true),
+        Tool(id: "saw-02", name: "Hand saw",
+             description: "Fine-tooth saw for straight cuts in wood.",
+             symbol: "sawblade", available: false)
+    ]
+
+    static func matching(_ query: String) -> [Self] {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return catalogue }
+        return catalogue.filter { $0.name.localizedCaseInsensitiveContains(term) }
+    }
+}
+
+struct Attempt: Codable, Equatable, Sendable {
+    let id: UUID
+    let toolID: String
+
+    init(id: UUID = UUID(), toolID: String) {
+        self.id = id
+        self.toolID = toolID
+    }
+}
+
+struct Receipt: Codable, Equatable, Sendable {
+    let attempt: Attempt
+    let reference: String
+}
+
+enum Answer: Codable, Equatable, Sendable {
+    case confirmed(Receipt)
+    case unavailable(Attempt)
+
+    var attempt: Attempt {
+        switch self {
+        case .confirmed(let receipt): receipt.attempt
+        case .unavailable(let attempt): attempt
+        }
+    }
+}
+
+enum Reservation: Codable, Equatable, Sendable {
+    case ready
+    case pending(Attempt)
+    case confirmed(Receipt)
+    case unavailable(Attempt)
+
+    mutating func accept(_ answer: Answer) -> Bool {
+        guard case .pending(let attempt) = self, answer.attempt == attempt else { return false }
+        switch answer {
+        case .confirmed(let receipt): self = .confirmed(receipt)
+        case .unavailable(let attempt): self = .unavailable(attempt)
+        }
+        return true
+    }
+}
+
+protocol ReservationService: Sendable {
+    func submit(_ attempt: Attempt) async throws -> Answer
+}
+
+enum ServiceFault: Error, Equatable {
+    case lostAcknowledgement
+    case attemptConflict
+}
+
+enum JSONFile {
+    static func load<Value: Decodable>(_ type: Value.Type, from url: URL, or missing: Value) throws -> Value {
+        do { return try JSONDecoder().decode(type, from: Data(contentsOf: url)) }
+        catch let error as CocoaError where error.code == .fileReadNoSuchFile { return missing }
+    }
+
+    static func save(_ value: some Encodable, to url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        try JSONEncoder().encode(value).write(to: url, options: .atomic)
+    }
+}
+
+actor LocalLendingService: ReservationService {
+    private let ledger: URL
+    private let dropFirstAcknowledgement: Bool
+
+    init(ledger: URL, dropFirstAcknowledgement: Bool = false) {
+        self.ledger = ledger
+        self.dropFirstAcknowledgement = dropFirstAcknowledgement
+    }
+
+    func submit(_ attempt: Attempt) throws -> Answer {
+        var records = try JSONFile.load([Answer].self, from: ledger, or: [])
+        if let existing = records.first(where: { $0.attempt.id == attempt.id }) {
+            guard existing.attempt == attempt else { throw ServiceFault.attemptConflict }
+            return existing
+        }
+
+        let alreadyReserved = records.contains {
+            guard case .confirmed(let receipt) = $0 else { return false }
+            return receipt.attempt.toolID == attempt.toolID
+        }
+        let available = Tool.catalogue.contains { $0.id == attempt.toolID && $0.available }
+        guard available && !alreadyReserved else { return .unavailable(attempt) }
+
+        let reference = "TL-" + attempt.id.uuidString
+        let answer = Answer.confirmed(Receipt(attempt: attempt, reference: reference))
+        records.append(answer)
+        try JSONFile.save(records, to: ledger)
+        if dropFirstAcknowledgement { throw ServiceFault.lostAcknowledgement }
+        return answer
+    }
+}
+
+actor Borrowing {
+    private let journal: URL
+    private let service: any ReservationService
+
+    init(journal: URL, service: any ReservationService) {
+        self.journal = journal
+        self.service = service
+    }
+
+    func restore() throws -> Reservation {
+        try JSONFile.load(Reservation.self, from: journal, or: .ready)
+    }
+
+    func begin(toolID: String) throws -> Reservation {
+        let current = try restore()
+        switch current {
+        case .confirmed, .pending: return current
+        case .ready, .unavailable:
+            let next = Reservation.pending(Attempt(toolID: toolID))
+            try JSONFile.save(next, to: journal)
+            return next
+        }
+    }
+
+    func check(_ attempt: Attempt) async throws -> Reservation {
+        var current = try restore()
+        guard current == .pending(attempt) else { return current }
+        let answer = try await service.submit(attempt)
+
+        // The service call suspends. Re-read so a concurrent or late answer
+        // cannot replace a terminal state or an attempt for another item.
+        current = try restore()
+        if current.accept(answer) {
+            try JSONFile.save(current, to: journal)
+        }
+        return current
+    }
+}
