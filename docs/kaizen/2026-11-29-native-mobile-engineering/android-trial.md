@@ -82,3 +82,7 @@ On a fresh read-only Pixel 9 Pro API 36 emulator, the window, transition and ani
 - Kotlin's source-set guide distinguishes common code and target compilation. Recheck before adding a native binary or platform dependency. [Kotlin Multiplatform structure](https://kotlinlang.org/docs/multiplatform/multiplatform-discover-project.html)
 - Android's accessibility principles cover native control labels and accessible interaction. Recheck when search or recovery actions change. [Android accessibility principles](https://developer.android.com/guide/topics/ui/accessibility/principles)
 - Android 16 enables predictive Back for target 36 and bypasses the legacy callback. The detail screen registers a platform Back callback on supported Android versions. Recheck when changing Android API targets. [Android 16 behavior changes](https://developer.android.com/about/versions/16/behavior-changes-16#predictive-back)
+
+## Retained Android trial
+
+The API 36 Linux emulator completed all seven functional checks on `b676548d`, including process replacement and delivery of the older drill result after the saw result. The field contained drill on the first attempt. Cold launch was 4,067.00 ms median (3,411.00–4,737.00, 3/3 over 2,500 ms). Saved-receipt rendering was 953.82 ms median (541.54–1,443.35, 10/10 over 500 ms). The harness recorded `failed`. [Raw observations and timings](android-retained-results.json) · [Hosted run](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46238235405).

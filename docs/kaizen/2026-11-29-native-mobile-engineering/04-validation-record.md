@@ -39,3 +39,33 @@ Full serial discovery on `a5920a1d8e74d90e295c6eb36168da6b4112feb6` exited 0 in 
 ## Integration with concurrent remote changes
 
 Remote main advanced to `986b670e02eeefbea1ffb6d079a4eff96c532b63`. The mobile work integrated at `ccbff836e1100377ca023978b051a8e05f58d94f`. Only README.md and CHANGELOG.md overlapped. The merge retained both remote documents in full and added the mobile entry and release note. The app, fixture and skill contents match their prior reviewed mobile versions. The merged routing smoke passed 233/253 first choice and 253/253 top three, with 89 negative passes, zero failures and four unassessed. All 77 new Markdown links and anchors resolved. The exact startup count on the incoming main was 18,139 tokens and the merged count was 18,206, both over the 8,000-token budget. Comparing the 84 changed paths to incoming main recovered exactly the mobile change set.
+
+### Clean merged-suite repeat
+
+All 23 checks ran on both the incoming and merged snapshots. Their exit codes matched. The Python suite passed 294 tests with three skipped and ten subtests on each checkout. Both agent suites ran 167 tests with one skip and zero failed modules. Only the existing 8,000-token gate exited nonzero. The invocations correspond to the table above.
+
+| Check | Incoming exit / seconds | Merged exit / seconds |
+|---|---:|---:|
+| applied-example | 0 / 0.86s | 0 / 0.81s |
+| approval-adapters | 0 / 0.71s | 0 / 1.09s |
+| codex-stored-policy | 0 / 0.73s | 0 / 1.05s |
+| collisions | 0 / 2.18s | 0 / 2.34s |
+| contracts | 0 / 1.72s | 0 / 1.64s |
+| coverage | 0 / 1.96s | 0 / 2.1s |
+| diff | 0 / 0.62s | 0 / 0.74s |
+| guardrail-unit | 0 / 1.69s | 0 / 1.54s |
+| guardrails | 0 / 153.8s | 0 / 153.34s |
+| hook-config | 0 / 0.39s | 0 / 0.42s |
+| hook-destructive | 0 / 44.66s | 0 / 47.47s |
+| ingestion | 0 / 19.53s | 0 / 18.49s |
+| installed-registry | 0 / 0.7s | 0 / 0.77s |
+| jad-tests | 0 / 687.81s | 0 / 689.34s |
+| package-budget | 0 / 2.39s | 0 / 2.53s |
+| php-example | 0 / 0.99s | 0 / 0.76s |
+| pytest | 0 / 319.37s | 0 / 350.73s |
+| registry | 0 / 0.7s | 0 / 0.66s |
+| routing | 0 / 3.28s | 0 / 3.38s |
+| source | 0 / 0.63s | 0 / 0.57s |
+| token-exact | 1 / 32.15s | 1 / 32.74s |
+| token-lint | 0 / 0.57s | 0 / 0.54s |
+| work-graph | 0 / 1.02s | 0 / 1.16s |

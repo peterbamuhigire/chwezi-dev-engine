@@ -1,0 +1,83 @@
+{
+  "serial": "emulator-5554",
+  "observations": [
+    "native_search_detail_back",
+    "original_receipt_after_home_and_process_replacement",
+    "one_service_record_after_wrong_and_duplicate_replies",
+    "distinct_attempt_refused_original_receipt_retained",
+    "cancelled_search_late_reply_latest_only",
+    "rejected_attempt_dismissed_after_restart_fresh_intent_completed",
+    "same_process_activity_recreation_large_text_action"
+  ],
+  "measurements_ms": {
+    "cold_catalog_first_display": [
+      4737,
+      4067,
+      3411
+    ],
+    "local_receipt_frame": [
+      617.94,
+      1443.35,
+      674.05,
+      855.47,
+      541.54,
+      1052.17,
+      1261.67,
+      1074.44,
+      1078.6,
+      601.94
+    ],
+    "large_text_scroll_frames": [
+      24.732446,
+      66.879026,
+      83.447686,
+      118.856005,
+      116.824679,
+      167.941147,
+      150.780487,
+      150.41415,
+      101.328331,
+      104.794205,
+      302.542806,
+      317.703932,
+      366.872097,
+      216.822582
+    ]
+  },
+  "api": 36,
+  "display": {
+    "width_px": 1080,
+    "height_px": 2340,
+    "density_dpi": 440
+  },
+  "performance_run": true,
+  "drill_input": {
+    "expected": "drill",
+    "first": "drill"
+  },
+  "attempt": {
+    "id": "22c08a95-aafc-43c5-9b43-766cbe99d0d1",
+    "tool": "drill-01",
+    "reference": "TL-22C08A95"
+  },
+  "stale_search_first_input": "drill",
+  "stale_search_events": [
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_held query=drill",
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_cancelled",
+    "search_applied query=saw",
+    "search_stale_ignored query=drill"
+  ],
+  "stale_search_input": "saw",
+  "status": "failed",
+  "error": "AssertionError: Performance budget missed"
+}
