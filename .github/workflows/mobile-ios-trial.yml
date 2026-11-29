@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - 'examples/native-mobile-lending/ios/**'
+      - 'examples/native-mobile-lending/shared/reservation-vectors.psv'
       - '.github/workflows/mobile-ios-trial.yml'
   pull_request:
     paths:
       - 'examples/native-mobile-lending/ios/**'
+      - 'examples/native-mobile-lending/shared/reservation-vectors.psv'
       - '.github/workflows/mobile-ios-trial.yml'
   workflow_dispatch:
 
