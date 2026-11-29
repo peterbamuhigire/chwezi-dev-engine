@@ -15,6 +15,7 @@ dispatch_fixture_links() {
                 saw-02|missing)
                     printf 'Dispatching fixture link %s on %s\n' "$tool_id" "$udid"
                     if xcrun simctl openurl "$udid" "toollibrary://tool/$tool_id"; then
+                        printf 'Sent fixture link %s on %s\n' "$tool_id" "$udid"
                         result=sent
                     else
                         result=failed
@@ -30,7 +31,7 @@ dispatch_fixture_links() {
 }
 
 trial() {
-    local tag="$1" model="$2" udid token dispatcher result
+    local tag="$1" model="$2" udid token dispatcher result dispatch_log saw_count missing_count
     shift 2
     udid="$(xcrun simctl list devices available -j | python3 -c '
 import json
@@ -43,7 +44,8 @@ print(next(device["udid"] for device in devices if device["name"] == sys.argv[1]
         --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
 
     token="$(uuidgen)" || return 1
-    dispatch_fixture_links "$udid" "$token" > "artifacts/$tag-link-dispatch.log" 2>&1 &
+    dispatch_log="artifacts/$tag-link-dispatch.log"
+    dispatch_fixture_links "$udid" "$token" > "$dispatch_log" 2>&1 &
     dispatcher=$!
     {
         printf 'Commit %s\nSimulator %s iOS 18.5 (%s)\n' "$(git rev-parse HEAD)" "$model" "$udid"
@@ -54,6 +56,13 @@ print(next(device["udid"] for device in devices if device["name"] == sys.argv[1]
     result=$?
     kill "$dispatcher" 2>/dev/null || true
     wait "$dispatcher" 2>/dev/null || true
+
+    saw_count="$(grep -c '^Sent fixture link saw-02 ' "$dispatch_log" || true)"
+    missing_count="$(grep -c '^Sent fixture link missing ' "$dispatch_log" || true)"
+    if [[ "$saw_count" != 1 || "$missing_count" != 2 ]]; then
+        printf 'Expected one known and two unknown URL dispatches, observed %s and %s in %s.\n'             "$saw_count" "$missing_count" "$dispatch_log" >&2
+        result=1
+    fi
 
     if [[ -d "artifacts/$tag.xcresult" ]]; then
         xcrun xcresulttool export attachments --path "artifacts/$tag.xcresult" \
