@@ -152,3 +152,5 @@ The datetime parser and duplicate-object hook were checked against the Python
 the library's ISO parser. No external datasets, model weights or source text
 enter this workflow. [datetime reference](https://docs.python.org/3.13/library/datetime.html#datetime.datetime.fromisoformat),
 [JSON reference](https://docs.python.org/3.13/library/json.html#repeated-names-within-an-object).
+
+A malformed graph trial placed a null occurrence before a valid sibling. The first implementation interpreted null as the end of iteration and silently omitted the sibling. Both transformation directions now reject the malformed occurrence. A reference to an absent, named part remains a separate diagnostic.

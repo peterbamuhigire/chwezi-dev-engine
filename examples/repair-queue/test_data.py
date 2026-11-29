@@ -24,6 +24,17 @@ def key_status(result: dict) -> list[tuple]:
     ]
 
 
+
+class InvalidOccurrenceTests(unittest.TestCase):
+    def test_null_cannot_hide_following_definitions_or_references(self):
+        from catalogue import flatten, restore
+
+        with self.assertRaisesRegex(ValueError, "occurrence"):
+            flatten({"roots": [None, {"id": "next", "fields": {}, "children": []}], "links": []})
+        with self.assertRaisesRegex(ValueError, "occurrence"):
+            restore({"roots": [None, {"ref": "unknown"}], "nodes": {}, "links": []})
+
+
 class ReplayTests(unittest.TestCase):
     def test_hand_ledger_at_both_cutoffs(self):
         early = ingest.materialize(BATCHES, EARLY)

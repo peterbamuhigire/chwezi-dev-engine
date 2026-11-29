@@ -22,10 +22,14 @@ def flatten(nested: dict) -> dict:
     pending = [(roots, iter(nested["roots"]))]
     while pending:
         siblings, occurrences = pending[-1]
-        occurrence = next(occurrences, None)
-        if occurrence is None:
+        try:
+            occurrence = next(occurrences)
+        except StopIteration:
             pending.pop()
-        elif occurrence.keys() == {"ref"}:
+            continue
+        if not isinstance(occurrence, dict):
+            raise ValueError("every catalogue occurrence must be an object")
+        if occurrence.keys() == {"ref"}:
             siblings.append({"ref": _identity(occurrence["ref"])})
         else:
             part = _identity(occurrence["id"])
@@ -49,10 +53,14 @@ def restore(flat: dict) -> dict:
     nodes = flat["nodes"]
     while pending:
         siblings, occurrences = pending[-1]
-        occurrence = next(occurrences, None)
-        if occurrence is None:
+        try:
+            occurrence = next(occurrences)
+        except StopIteration:
             pending.pop()
-        elif occurrence.keys() == {"ref"}:
+            continue
+        if not isinstance(occurrence, dict):
+            raise ValueError("every catalogue occurrence must be an object")
+        if occurrence.keys() == {"ref"}:
             siblings.append({"ref": _identity(occurrence["ref"])})
         else:
             part = _identity(occurrence["id"])
