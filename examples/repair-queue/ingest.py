@@ -7,6 +7,7 @@ import re
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 
@@ -76,6 +77,9 @@ def parse(raw: bytes) -> tuple[Ticket, str]:
 
 def materialize(paths: Iterable[Path], as_of: str) -> dict:
     cutoff = _stamp(utc(as_of))
+    # Cache validation of identical bytes for this replay only. Record every
+    # source position below independently of parse-cache hits.
+    parse_once = lru_cache(maxsize=1024)(parse)
     sources = set()
     revisions: dict[tuple, dict[Ticket, list[dict]]] = {}
     quarantine = []
@@ -90,7 +94,7 @@ def materialize(paths: Iterable[Path], as_of: str) -> dict:
             counts["input"] += 1
             origin = dict(source=source[0], batch_sha256=source[1], line=number)
             try:
-                ticket, observed = parse(raw)
+                ticket, observed = parse_once(raw)
             except (UnicodeError, json.JSONDecodeError):
                 counts["invalid"] += 1
                 quarantine.append(dict(origin, reason="invalid UTF-8 or JSON"))

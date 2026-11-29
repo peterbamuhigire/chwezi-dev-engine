@@ -55,8 +55,10 @@ report, the registration set a 40 KiB size and a one-second local open budget.
   Labels remain outside ingestion and any prediction path.
 - Catalogue definitions carry identity, fields and ordered children. Later
   occurrences of an existing part use references. Unresolved link endpoints
-  are reported and preserved. Cycle-closing edges describe one deterministic
-  traversal and do not enumerate all cyclic edges. The independent oracle
+  are reported and preserved. Definitions enter through the declared root
+  structures, so this format has no separate disconnected-node inventory.
+  Cycle-closing edges describe one deterministic traversal and do not
+  enumerate all cyclic edges. The independent oracle
   asserts reachable IDs, shared relay references, one closing edge, the
   missing parent and representative fields after a JSON round trip.
 
@@ -100,11 +102,12 @@ evidence about the benefit of a staffing change.
 The replay uses a dictionary keyed by revision identity and another by
 canonical payload. Expected indexing work is linear in lines plus their
 contents. Stable output adds sorts of distinct keys, source positions and
-quarantine records. Origins stay in memory, so duplicates still consume space
-proportional to their lineage. Catalogue traversal has an explicit stack and
-indexes IDs, making traversal linear in definitions, links and child
-occurrences apart from copied field values and sorted diagnostic output. A
-shared part is not recursively expanded for every reference.
+quarantine records. A run-local cache reuses successful parses of up to
+1,024 exact line payloads, while retaining every source position. Origins
+stay in memory, so duplicates still consume space proportional to their
+lineage. Catalogue traversal has an explicit stack and indexes IDs, making
+traversal linear in definitions, links and child occurrences apart from
+copied field values and sorted diagnostic output. References stay as IDs.
 
 The skew benchmarks use 2,000 and 8,000 workload units, seven timing runs per
 size, variation reported as all observations, and nearest-rank p95 (the max
@@ -112,6 +115,23 @@ of seven). The acceptance gates are small-to-large median growth of at most
 10x and an 8,000-unit p95 of at most one second on the local host. The replay
 reports separately instrumented Python allocator peak, without equating it to
 process RSS. These bounds apply to the synthetic local workloads.
+
+| Run | 2,000 median / p95 ms | 8,000 median / p95 ms | Median growth |
+|---|---:|---:|---:|
+| Replay, first wave | 177.122 / 251.244 | 954.524 / 1,513.283 | 5.39x |
+| Replay, second wave | 64.685 / 145.806 | 143.940 / 194.678 | 2.23x |
+| Catalogue, first wave | 77.438 / 267.672 | 304.217 / 485.025 | 3.93x |
+| Catalogue, second wave | 161.285 / 373.502 | 492.031 / 901.443 | 3.05x |
+
+The first replay exceeded the p95 budget. The bounded parse cache preserves
+the hand-checked output and reached the registered bounds on the second
+replay. Python allocator peak for the 8,000-row run was 7,486,568 bytes
+before and 7,075,376 bytes after. Both waves ran on the same Windows host
+under concurrent validation load. Resource variance makes the observed
+speedup workload-specific. The independent second-wave review also found a
+missed reversal when all site rates fell and the pooled rate rose. The
+report now highlights both directions and the regression test checks
+reversal, ties and missing site rates.
 
 Use the site table and the exact cutoff query as the first release candidate.
 Keep the original input digests and prior report when regenerating from an

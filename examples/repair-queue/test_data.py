@@ -112,6 +112,17 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((early[0].eligible, early[0].observed, early[0].missing), (1, 0, 1))
         self.assertIsNone(early[0].rate)
 
+    def test_reversal_also_flags_declining_sites_under_an_improving_pool(self):
+        north = analysis.Counts(1, 6), analysis.Counts(0, 3)
+        south = analysis.Counts(5, 0), analysis.Counts(7, 2)
+        totals = analysis.Counts(6, 6), analysis.Counts(7, 5)
+        groups = {"North": north, "South": south}
+        self.assertTrue(analysis.is_reversal(groups, totals))
+        self.assertIn("Site rates fell while the combined rate improved.",
+                      analysis.render(groups, totals, analysis.AS_OF))
+        self.assertFalse(analysis.is_reversal({"North": north, "South": (south[0], south[0])}, totals))
+        self.assertFalse(analysis.is_reversal({"North": north, "South": (analysis.Counts(), south[1])}, totals))
+
     def test_generated_report_matches_the_committed_artifact(self):
         groups, totals = analysis.summarize(self.tickets, self.labels)
         rendered = analysis.render(groups, totals, analysis.AS_OF)

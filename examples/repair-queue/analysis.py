@@ -110,11 +110,11 @@ def summarize(
 def is_reversal(groups: dict[str, tuple[Counts, Counts]], totals: tuple[Counts, Counts]) -> bool:
     pairs = [(before.rate, after.rate) for before, after in groups.values()]
     before, after = totals
-    return (
-        len(pairs) >= 2
-        and all(start is not None and end is not None and end > start for start, end in pairs)
-        and before.rate is not None and after.rate is not None and after.rate < before.rate
-    )
+    first, last = before.rate, after.rate
+    if len(pairs) < 2 or first is None or last is None or first == last:
+        return False
+    direction = 1 if last > first else -1
+    return all(start is not None and end is not None and direction * (end - start) < 0 for start, end in pairs)
 
 
 def _percentage(count: Counts) -> str:
@@ -147,7 +147,11 @@ def _table(heading: str, rows: list[tuple[str, Counts]]) -> str:
 
 def render(groups: dict, totals: tuple[Counts, Counts], as_of: str, periods: tuple = PERIODS) -> str:
     if is_reversal(groups, totals):
-        finding = "Site rates improved while the combined rate fell."
+        finding = (
+            "Site rates improved while the combined rate fell."
+            if totals[1].rate < totals[0].rate
+            else "Site rates fell while the combined rate improved."
+        )
         next_step = "Check the site queues and confirm missing outcomes before assigning the next shift."
     else:
         finding = "Review the site rates and missing outcomes before planning the next shift."
@@ -186,8 +190,8 @@ li strong {{ text-align: right; overflow-wrap: anywhere; }}
 table {{ width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 16px; }}
 caption {{ text-align: left; font-weight: bold; margin: 0 0 8px; }}
 th, td {{ padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: anywhere; }}
-th:first-child {{ text-align: left; }}
-th:nth-child(2) {{ width: 32%; }}
+th:first-child {{ width: 20%; text-align: left; }}
+th:nth-child(2) {{ width: 30%; }}
 th, td, strong {{ font-variant-numeric: tabular-nums; }}
 </style></head>
 <body><main>
@@ -217,4 +221,4 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     groups, totals = summarize(args.tickets, args.labels, args.as_of)
-    args.output.write_text(render(groups, totals, args.as_of), encoding="utf-8")
+    args.output.write_text(render(groups, totals, args.as_of), encoding="utf-8", newline="\n")
