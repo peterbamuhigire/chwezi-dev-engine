@@ -35,3 +35,7 @@ The source and routing checks operate on skills; emulator, simulator and framewo
 The candidate ran every `auto-agents/tests/test_*.py` module under its own unittest discovery process, with up to four processes at once. Ran 167 tests in 381.96s across 12 independent modules. Skips 1. Failed modules 0.
 
 Full serial discovery on `a5920a1d8e74d90e295c6eb36168da6b4112feb6` exited 0 in 1478.85 s. Ran 167 tests in 1476.594s. The `auto-agents/` tree was unchanged between that revision and the candidate.
+
+## Integration with concurrent remote changes
+
+Remote main advanced to `986b670e02eeefbea1ffb6d079a4eff96c532b63`. The mobile work integrated at `ccbff836e1100377ca023978b051a8e05f58d94f`. Only README.md and CHANGELOG.md overlapped. The merge retained both remote documents in full and added the mobile entry and release note. The app, fixture and skill contents match their prior reviewed mobile versions. The merged routing smoke passed 233/253 first choice and 253/253 top three, with 89 negative passes, zero failures and four unassessed. All 77 new Markdown links and anchors resolved. The exact startup count on the incoming main was 18,139 tokens and the merged count was 18,206, both over the 8,000-token budget. Comparing the 84 changed paths to incoming main recovered exactly the mobile change set.
