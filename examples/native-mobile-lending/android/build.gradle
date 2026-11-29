@@ -1,0 +1,29 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+    id 'org.jetbrains.kotlin.android' version '2.2.10'
+}
+
+android {
+    namespace 'org.chwezi.toollibrary'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'org.chwezi.toollibrary'
+        minSdk 28
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+kotlin { jvmToolchain(17) }
+
+dependencies {
+    implementation project(':shared')
+}
