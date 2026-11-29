@@ -1,5 +1,10 @@
 # Changelog
 
+## 29 November 2026 — data science and production ML
+
+Added a reproducible repair-queue study with a time-aware import, subgroup report, recursive catalogue, text classifier, dated manual and rollback trial.
+
+
 ## 29 November 2026 — native mobile engineering
 
 Added native SwiftUI and Kotlin reservation trials and a small rule comparison for mobile engineers. [Cycle record](docs/kaizen/2026-11-29-native-mobile-engineering/00-scope.md).

@@ -2,6 +2,8 @@
 
 Assign discovery and delivery owners with the [specialist guide](skills/ai/ai-agent-multi-agent-coordination/references/delivery-specialists.md) and [technical routes](skills/ai/ai-agent-multi-agent-coordination/SKILL.md#selecting-a-technical-specialist). Diagnose regressions against fixed prompts and held-out cases with [agent evaluation](skills/ai/ai-agent-observability-evaluation/SKILL.md). Review [frontend recovery trials](docs/kaizen/2026-11-28-art-design-kaizen/trials/review.html).
 
+To decide which repair tickets deserve next-shift review, [replay the synthetic queue](examples/repair-queue/README.md), inspect site-level counts and compare the staffed rule with a trained text classifier.
+
 Build and test the same tool reservation on [iPhone](examples/native-mobile-lending/ios/README.md) and [Android](examples/native-mobile-lending/android/README.md). Both use the [same rule fixtures](examples/native-mobile-lending/shared/README.md) to check that recovering a lost confirmation returns the original receipt.
 
 Chwezi Dev Engine is a catalogue of 171 routed `SKILL.md` files. It helps coding agents and engineers design, build, review, secure and operate software. Skills cover architecture, databases, security, languages, web and mobile clients, AI systems, SaaS, DevOps, game development and GIS.
