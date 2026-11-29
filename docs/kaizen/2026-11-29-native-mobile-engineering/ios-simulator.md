@@ -55,3 +55,11 @@ The screenshots show the cleaned-up title and stronger description text, an avai
 | Larger | 4,424.58 ms median (4,173.45 to 4,698.58) | 1,833.89 ms median (1,759.69 to 1,946.83) | 1,825.74 ms median (1,572.99 to 2,733.10) |
 
 XCTest wall times include UI synchronization. Apple's first-frame responsive metric isolates platform launch timing and still found two compact samples and one larger sample above the cold-launch budget. App-only receipt render and physical-device interactions remain unmeasured. [Raw timing CSV](ios-timings.csv).
+
+## Native system confirmation countercase
+
+Hosted run `46230240339` tested product revision `d37fc0e183457046ef71461d1f507860181e7714`. The domain suite passed 9/9, then both phone sizes passed 6/8 UI tests. The lifecycle test verified the pending catalogue row, and the reservation test verified the confirmed row. The two remaining tests failed when checking the expected SwiftUI state through unconfirmed OS links. [Hosted countercase](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46230240339).
+
+Direct `simctl openurl` captures showed the OS's "Open in Tool library?" confirmation over SpringBoard for the cold link and over the app for the foreground link. The OS prompt awaited a tap on Open. The return status and the same process IDs recorded before and after the foreground request did not establish URL delivery. [Cold prompt](ios-screens/pre-consent-compact-link-detail.png) and [foreground prompt](ios-screens/pre-consent-compact-link-unavailable.png).
+
+The replacement XCTest allows the normal iOS confirmation to appear. It identifies this app's alert in SpringBoard, records the prompt, taps Open, and only then inspects the app's unique saw-detail text or unknown-link message. The deterministic cold launch still checks preservation of the existing synthetic receipt. This separates app route parsing and journal integrity from the visible OS consent step.
