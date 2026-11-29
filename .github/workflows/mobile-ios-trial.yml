@@ -73,7 +73,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Run the compact and large iPhone trials
-        if: ${{ !cancelled() && steps.external_url.outcome == 'success' }}
+        if: ${{ !cancelled() }}
         working-directory: examples/native-mobile-lending/ios
         run: bash run-simulator-trials.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
