@@ -2,3 +2,5 @@
 DerivedData/
 *.xcresult
 xcuserdata/
+
+artifacts/

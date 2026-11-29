@@ -9,38 +9,45 @@ struct LibraryView: View {
             List {
                 reservationStatus
                 Section("Tools") {
-                    if model.results.isEmpty {
+                    if model.completedQuery != model.query {
+                        ProgressView("Searching")
+                    } else if model.results.isEmpty {
                         ContentUnavailableView.search(text: model.query)
                             .accessibilityIdentifier("search-empty")
-                    }
-                    ForEach(model.results) { tool in
-                        NavigationLink {
-                            detail(tool)
-                        } label: {
-                            Label {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(tool.name).font(.headline)
-                                    Text(tool.available ? "Available to collect" : "On loan")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: tool.symbol)
-                                    .foregroundStyle(.indigo)
-                                    .accessibilityHidden(true)
-                            }
-                            .frame(minHeight: 52, alignment: .leading)
-                        }
-                        .accessibilityIdentifier(tool.id)
+                    } else {
+                        toolResults
                     }
                 }
             }
             .navigationTitle("Tool library")
             .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Find a tool")
-            .onChange(of: model.query) { _, _ in model.search() }
+            .task(id: model.query) { [query = model.query] in await model.search(query) }
         }
         .task { await model.restore() }
+    }
+
+    private var toolResults: some View {
+        ForEach(model.results) { tool in
+            NavigationLink {
+                detail(tool)
+            } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tool.name).font(.headline)
+                        Text(tool.available ? "Available to collect" : "On loan")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: tool.symbol)
+                        .foregroundStyle(.indigo)
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: 52, alignment: .leading)
+            }
+            .accessibilityIdentifier(tool.id)
+        }
     }
 
     @ViewBuilder
@@ -118,6 +125,15 @@ private struct ToolDetail: View {
         }
         .navigationTitle("Tool details")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            switch model.reservation {
+            case .confirmed(let receipt) where receipt.attempt.toolID == tool.id:
+                statusFocused = true
+            case .pending(let attempt) where attempt.toolID == tool.id:
+                statusFocused = true
+            default: break
+            }
+        }
         .onChange(of: model.busy) { _, busy in
             if !busy { statusFocused = true }
         }

@@ -11,7 +11,7 @@ final class ToolLibraryUITests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
         search.typeText("wrench")
-        XCTAssertTrue(app.staticTexts["No Results for “wrench”"].exists || app.descendants(matching: .any)["search-empty"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["search-empty"].waitForExistence(timeout: 5))
         search.buttons.firstMatch.tap()
         search.typeText("drill")
         XCTAssertTrue(app.buttons["drill-01"].waitForExistence(timeout: 5))

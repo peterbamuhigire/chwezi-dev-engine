@@ -23,6 +23,33 @@ struct Tool: Identifiable, Equatable, Sendable {
     }
 }
 
+protocol CatalogueService: Sendable {
+    func search(_ query: String) async -> [Tool]
+}
+
+struct LocalCatalogue: CatalogueService {
+    func search(_ query: String) async -> [Tool] {
+        Tool.matching(query)
+    }
+}
+
+actor ToolSearch {
+    private let service: any CatalogueService
+    private var latestRequest: UUID?
+
+    init(service: any CatalogueService) {
+        self.service = service
+    }
+
+    func results(for query: String) async -> [Tool]? {
+        let request = UUID()
+        latestRequest = request
+        let items = await service.search(query)
+        guard latestRequest == request, !Task.isCancelled else { return nil }
+        return items
+    }
+}
+
 struct Attempt: Codable, Equatable, Sendable {
     let id: UUID
     let toolID: String
@@ -41,11 +68,12 @@ struct Receipt: Codable, Equatable, Sendable {
 enum Answer: Codable, Equatable, Sendable {
     case confirmed(Receipt)
     case unavailable(Attempt)
+    case unknown(Attempt)
 
     var attempt: Attempt {
         switch self {
         case .confirmed(let receipt): receipt.attempt
-        case .unavailable(let attempt): attempt
+        case .unavailable(let attempt), .unknown(let attempt): attempt
         }
     }
 }
@@ -59,8 +87,11 @@ enum Reservation: Codable, Equatable, Sendable {
     mutating func accept(_ answer: Answer) -> Bool {
         guard case .pending(let attempt) = self, answer.attempt == attempt else { return false }
         switch answer {
-        case .confirmed(let receipt): self = .confirmed(receipt)
+        case .confirmed(let receipt):
+            guard !receipt.reference.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
+            self = .confirmed(receipt)
         case .unavailable(let attempt): self = .unavailable(attempt)
+        case .unknown: return false
         }
         return true
     }

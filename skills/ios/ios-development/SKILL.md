@@ -1,6 +1,6 @@
 ---
 name: ios-development
-description: Use when building, architecting, or reviewing native iOS apps with Swift, SwiftUI, structured concurrency, module boundaries, security, tests, and performance; use platform-capabilities for Apple integrations and mobile-platform-operations for release.
+description: Use when building, architecting, or reviewing native iOS apps with Swift, SwiftUI, structured concurrency, module boundaries, security, tests, and performance. Own native iPhone navigation, Dynamic Type, VoiceOver focus restoration and other iOS accessibility behavior; use platform-capabilities for Apple integrations and mobile-platform-operations for release.
 metadata:
   portable: true
   compatible_with:
@@ -80,9 +80,9 @@ Configure base URLs using Xcode build configurations and `.xcconfig` files so ea
 
 ## Reservations and uncertain outcomes
 
-Read-only search and a reservation mutation have different lifetimes. Scope search to the view or model that owns the query. For a mutation that can commit before its reply arrives, persist an immutable attempt and item identity before submission. Render that attempt as pending after an interruption. Provide one explicit status action that reuses the same attempt identity and checks for both attempt and item when accepting a reply. Keep a definitive unavailable outcome distinct from an uncertain one.
+Read-only search and a reservation mutation have different lifetimes. Scope search to the view or model that owns the query. Cancel superseded work and check the request identity again before applying results, including when the provider ignores cancellation. For a mutation that can commit before its reply arrives, persist an immutable attempt and item identity before submission. Render that attempt as pending after an interruption. Provide one explicit status action that reuses the same attempt identity and checks for both attempt and item when accepting a reply. Keep a definitive unavailable outcome distinct from an uncertain one.
 
-Use a service double with durable records independent of the client journal. Prove the effect first, drop the acknowledgement, terminate the app, and recover the same receipt. Count actual service records after replay and exercise a wrong-identity reply. Test Dynamic Type, semantic labels and focus around pending and confirmed states. Attach simulator logs and screenshots to the exact tested commit, and record device-only checks separately.
+Use a service double with durable records independent of the client journal. Prove the effect first, drop the acknowledgement, terminate the app, and recover the same receipt. Count actual service records after replay and exercise a wrong-identity reply. Release an older search response after a newer response has appeared, and deliver the same reservation acknowledgement twice. Test Dynamic Type, semantic labels and focus around pending and confirmed states. Attach simulator logs and screenshots to the exact tested commit, and record device-only checks separately.
 
 Follow the [runnable iPhone reservation trial](../../../examples/native-mobile-lending/ios/README.md) for the smallest complete SwiftUI path, an independent service ledger, and the Apple build and test entry point.
 

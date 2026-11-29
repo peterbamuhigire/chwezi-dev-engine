@@ -36,7 +36,9 @@ struct ToolLibraryApp: App {
 @MainActor
 final class LendingModel {
     private let client: Borrowing
+    private let toolSearch = ToolSearch(service: LocalCatalogue())
     var query = ""
+    var completedQuery = ""
     var results: [Tool] = Tool.catalogue
     var reservation: Reservation = .ready
     var restoring = true
@@ -47,8 +49,11 @@ final class LendingModel {
         self.client = client
     }
 
-    func search() {
-        results = Tool.matching(query)
+    func search(_ term: String) async {
+        guard term == query, !Task.isCancelled else { return }
+        guard let items = await toolSearch.results(for: term), term == query, !Task.isCancelled else { return }
+        results = items
+        completedQuery = term
     }
 
     func restore() async {
