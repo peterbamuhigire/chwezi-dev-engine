@@ -92,7 +92,10 @@ list ordering alone does not change the definitions.
 The runner rechecks the owner plan and sidecar before each new operation and
 after receiving its result, including before accepting a candidate. Uncommitted
 edits, deletion or a different committed blob block further work. Unrelated
-owner-checkout edits do not block the run. These checks happen at operation
+owner-checkout edits do not block the run. A different blob is accepted when the
+owner checkout only pulled the run's own published slices, or when the owner
+commits the run lacks leave the plan (or sidecar) exactly as it is at their merge
+base with the run, for example a runner upgrade committed after a pull (2.5.8, 2.6.1). These checks happen at operation
 boundaries; they do not cancel an already running job or detect a change that is
 made and restored between checks. Use `cancel` when the current job must stop.
 

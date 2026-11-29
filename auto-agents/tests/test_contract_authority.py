@@ -307,6 +307,30 @@ subprocess.run(['git','commit','-qm','record completion'],check=True)
         again.setup()  # a resumed driver accepts the caught-up checkout too
         self.assertEqual(again.state['root_plan_blob'], blob)
 
+    def test_owner_commit_the_run_lacks_that_leaves_the_plan_alone_does_not_block(self):
+        # Garage 29 Nov 2026: the owner pulled the run's slices, then committed a runner upgrade the
+        # run did not hold. The plan was untouched since the shared base, yet recover blocked.
+        import execution
+        self.base.mkdir(parents=True)
+        runner = execution.Execution(self.d, self.cfg, self.base, False)
+        runner.setup()
+        (runner.work / self.cfg['plan']).write_text('# Plan\nslice one done by the run\n')
+        fixtures.git(runner.work, 'add', self.cfg['plan'])
+        fixtures.git(runner.work, 'commit', '-qm', 'run slice edits the plan')
+        fixtures.git(self.root, 'merge', '-q', '--ff-only', runner.branch)
+        (self.root / 'tool-upgrade.txt').write_text('runner 2.6.0')
+        fixtures.git(self.root, 'add', 'tool-upgrade.txt')
+        fixtures.git(self.root, 'commit', '-qm', 'owner upgrades the runner tools')
+        (runner.work / 'later.txt').write_text('the run moves on')
+        fixtures.git(runner.work, 'add', 'later.txt')
+        fixtures.git(runner.work, 'commit', '-qm', 'next run slice')
+        blob = fixtures.git(self.root, 'rev-parse', 'HEAD:' + self.cfg['plan'])
+        runner.owner_intent()
+        self.assertEqual(runner.state['root_plan_blob'], blob)
+        again = execution.Execution(self.d, self.cfg, self.base, False)
+        again.setup()
+        self.assertEqual(again.state['root_plan_blob'], blob)
+
     def test_owner_plan_commit_the_run_lacks_still_blocks_after_catching_up(self):
         import execution
         self.base.mkdir(parents=True)

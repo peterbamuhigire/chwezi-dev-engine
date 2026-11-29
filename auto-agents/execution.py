@@ -180,13 +180,23 @@ class Execution:
         The runner publishes from its worktree, so pulling the target into the owner checkout
         brings the run's own plan edits (Aqar 27 Nov 2026). When the owner HEAD is an ancestor
         of the worktree HEAD, the run already holds every owner commit, so its intent is not new.
-        An owner commit the run lacks still blocks.
+        Owner commits the run lacks are also accepted when they leave this file exactly as it
+        is at the merge base with the run (Garage 29 Nov 2026: a runner upgrade committed after
+        pulling the run's slices). An owner commit the run lacks that changes the file still blocks.
         """
         if not self.work.exists() or not self.state.get('run_id'):
             return False
         root = self.a.git(self.a.ROOT, 'rev-parse', 'HEAD')
-        if self.a.call(['git', 'merge-base', '--is-ancestor', root, self.head()], self.work).returncode:
-            return False
+        run_head = self.head()
+        if self.a.call(['git', 'merge-base', '--is-ancestor', root, run_head], self.work).returncode:
+            path = self.cfg['plan'] if key == 'root_plan_blob' else self.cfg.get('plan_contract')
+            base = self.a.git(self.work, 'merge-base', root, run_head, check=False)
+            if not path or not base:
+                return False
+            at_base = self.a.git(self.work, 'rev-parse', '--verify', '-q', base + ':' + path, check=False)
+            at_root = self.a.git(self.a.ROOT, 'rev-parse', '--verify', '-q', root + ':' + path, check=False)
+            if not at_base or at_root != at_base or at_root != blob:
+                return False
         self.event('owner_checkout_followed', key=key, previous=self.state.get(key), blob=blob, root_head=root)
         self.save(**{key: blob})
         return True

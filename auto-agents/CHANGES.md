@@ -12,6 +12,15 @@ Read this before you update another copy of the runner tools: the community copy
 
 The community copy (`chwezi-engine-agents`) was at 2.2.7 on 19 Nov 2026, so it lacks every entry below.
 
+## 2.6.1 (29 Nov 2026): an owner commit the run lacks no longer blocks when it leaves the plan alone
+
+- **Why:** Garage (29 Nov 2026). The 2.6.0 propagation committed the runner upgrade in Garage's owner checkout and rebased it onto `origin/main`. That pulled 266 of the run's published slices, which edit the plan. The owner plan blob (`85e9273`) differed from the one saved at run start (`621a247`). The owner HEAD now held two runner commits the run lacked, so the 2.5.8 rule (owner HEAD is an ancestor of the worktree HEAD) did not apply. Garage's watchdog recovery then blocked every 5 minutes with "The owner checkout plan changed". Yet the plan at the owner HEAD was byte-identical to the plan at the merge base with the run (`538471e`, slice 382): no owner intent was new.
+- **What:** `Execution.owner_follows_run` also follows the owner checkout when the owner HEAD is not an ancestor of the run, provided the plan (or plan-contract) blob at the owner HEAD equals the blob at `merge-base(owner HEAD, worktree HEAD)` and the observed blob. Owner commits the run lacks that change the plan or contract still block, as before. The same `owner_checkout_followed` event is written.
+- **Tests:** `test_owner_commit_the_run_lacks_that_leaves_the_plan_alone_does_not_block` in `tests/test_contract_authority.py`. On 2.6.0 it fails with "Owner plan or contract changed during this run". `test_owner_plan_commit_the_run_lacks_still_blocks_after_catching_up` still passes. Windows, 29 Nov 2026: 189 tests, 188 passed, 1 skipped.
+- **Files:** `execution.py`, `tests/test_contract_authority.py`, `README.md`, `CHANGES.md`, `manifest.json`.
+- **Porting notes:** no configuration key, spec field or digest change. Propagate while runs are stopped or blocked. Owner checkouts can now take runner upgrades during an unfinished run without blocking it.
+- **Research record:** registered in `chwezi-agentic-research/data/reference/jidoka_releases.csv`.
+
 ## 2.6.0 (29 Nov 2026): a host-wide memory governor admits every JAD job on the PC
 
 - **Why:** owner report (29 Nov 2026): with JAD running across several repositories, the PC ran so many processes at once that it nearly overheated. JAD is installed in 18 checkouts on this PC (15.2 GB RAM, 12 logical CPUs; 3.4 GB available before any run). Each run limited only itself: `gate_slots` counted per repository, and nothing limited agent sessions. Concurrent runs, each with lanes, therefore started agent CLIs and PHP/Node suites with no machine-wide limit. The same day the owner raised PHP `memory_limit` to 2 GB, so one test process may now use 2 GB.
