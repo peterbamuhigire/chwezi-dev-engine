@@ -1,0 +1,40 @@
+{
+  "serial": "emulator-5554",
+  "observations": [
+    "native_search_detail_back",
+    "original_receipt_after_home_and_process_replacement",
+    "one_service_record_after_wrong_and_duplicate_replies",
+    "distinct_attempt_refused_original_receipt_retained",
+    "cancelled_search_late_reply_latest_only",
+    "rejected_attempt_dismissed_after_restart_fresh_intent_completed",
+    "same_process_activity_recreation_large_text_action"
+  ],
+  "measurements_ms": {
+    "large_text_scroll_frames": [
+      90.434358,
+      137.501726,
+      251.044017,
+      285.743247,
+      784.546219,
+      819.239717,
+      836.673271,
+      369.806683,
+      427.572435,
+      473.84316,
+      381.038621
+    ]
+  },
+  "api": 36,
+  "display": {
+    "width_px": 1280,
+    "height_px": 2856,
+    "density_dpi": 480
+  },
+  "performance_run": false,
+  "attempt": {
+    "id": "89fe5c90-4d53-4fbd-95c4-254fcd38d24b",
+    "tool": "drill-01",
+    "reference": "TL-89FE5C90"
+  },
+  "status": "passed"
+}

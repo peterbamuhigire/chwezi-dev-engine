@@ -24,9 +24,25 @@ The first [hosted API 36 attempt](https://github.com/peterbamuhigire/chwezi-dev-
 
 The [second hosted attempt](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228342790) prepared the API 36 image, cleared the emulator dependency check, and clean-built the APK and Kotlin policy in 1m13s. It failed to find installed `adb` on the shell PATH before the native UI trial. The workflow now exports the SDK platform-tools directory explicitly.
 
-On the warmed Windows guest, the native [catalogue](android-windows-catalog.png) search and detail navigation worked. Leaving the app with Home and resuming kept the pending screen. The initial harness checked the PID too early after `am kill`. A later probe saw the Launcher resumed, then removed PID 7208 with `am kill`. The resumed process read the pending drill attempt without replaying it automatically. **Check reservation** recovered `TL-EA02757A` and kept one service record. [Pending](android-windows-pending.png) and [receipt after process replacement](android-windows-receipt.png).
+On the warmed Windows guest, the native [catalogue](android-windows-catalog.png) search and detail navigation worked. Leaving the app with Home and resuming kept the pending screen. The initial harness checked the PID too early after `am kill`. A later probe saw the Launcher resumed, then removed PID 7208 with `am kill`. PID 7606 read the pending drill attempt without replaying it automatically. **Check reservation** recovered `TL-EA02757A` and kept one service record. [Pending](android-windows-pending.png) and [receipt after process replacement](android-windows-receipt.png).
 
 The local continuation exposed a harness edge case. Android reused the original activity intent stored in the task, so adding the reply-injection option only at relaunch did not exercise it. The harness now sets all fault options when first creating the task and polls for the actual background transition and process exit.
+
+## Warm Windows interaction and rendering
+
+The full interaction command `python -X utf8 -u device_trial.py emulator-5554 <output> --skip-performance` exited 0 on the source candidate `8f35303`. The second process replacement trial recovered `TL-89FE5C90` for the original drill after killing PID 8287 in the background. The journal and service retained one record and the app made one replay after the borrower's explicit recovery action. The injected wrong-item and duplicate replies left the receipt unchanged. A different attempt for the held drill received a durable refusal and the first attempt still recovered its original reference.
+
+The scripted keyboard entered `drill` and then `saw`. The trace recorded cancellation and arrival of the older drill callback after the saw result. The accessibility tree contained only the saw result. A separate on-loan rejection survived restart. **Browse tools** returned to the catalogue, and a normal drill reservation succeeded. [Raw interaction record](android-windows-functional.json)
+
+The large-label trial changed font scale from 1.0 to 2.0 with the drill detail open. Activity recreation kept the same process and restored the detail. The long title wrapped, the availability remained textual, and the borrower could scroll to the native reserve button. The harness checked at least 48 dp in both dimensions for tapped controls. The 60 Hz guest recorded 11 eligible `gfxinfo framestats` frames during the swipe, median 381.04 ms and range 90.43–836.67 ms. All 11 exceeded 16.67 ms. The Windows screenshot and timings establish the rendered layout and a performance miss on this guest. [Large-text detail](android-windows-large-text.png)
+
+Human TalkBack navigation, spoken labels and focus, real devices, and user task times remain `NOT_ASSESSED`. UIAutomator exposes native labels, controls and bounds for the scripted checks. The experiment uses two local fixture items and requires no Android permissions.
+
+## Warm Windows performance
+
+After the interaction trial, font scale had returned to 1.0. The app was force-stopped before every launch. The three `am start -W` first-draw samples were 3,252, 3,319 and 3,177 ms, median 3,252 ms. All missed the 2,500 ms budget. First draw may show the opening state while the catalogue loads.
+
+A normal reservation produced a confirmed receipt before the ten read samples. The debug frame callback measured elapsed time from scheduling the local read to submission of the receipt frame. The median was 2,118.17 ms, with range 1,763.16–2,523.54 ms. All ten missed the 500 ms budget. No injected delay was active. Hardware rendering and representative-user performance remain `NOT_ASSESSED`. [Raw warm Windows samples](android-windows-performance.json)
 
 ## Portable policy trial
 

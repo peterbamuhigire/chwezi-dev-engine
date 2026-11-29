@@ -1,0 +1,23 @@
+{
+  "warmup": "Earlier completed functional run on the warmed guest",
+  "cold_app_first_draw_ms": [
+    3252,
+    3319,
+    3177
+  ],
+  "confirmed_receipt_to_frame_ms": [
+    2243.26,
+    2093.69,
+    2298.42,
+    2296.47,
+    1949.14,
+    1965.95,
+    2523.54,
+    1763.16,
+    1799.02,
+    2142.65
+  ],
+  "font_scale": "1.0",
+  "cold_budget_met": false,
+  "receipt_budget_met": false
+}
