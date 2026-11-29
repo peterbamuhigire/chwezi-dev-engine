@@ -32,17 +32,10 @@ struct LibraryView: View {
             NavigationLink {
                 detail(tool)
             } label: {
-                Label {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(tool.name).font(.headline)
-                        Text(tool.available ? "Available to collect" : "On loan")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                } icon: {
-                    Image(systemName: tool.symbol)
-                        .foregroundStyle(.indigo)
-                        .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(tool.name).font(.headline)
+                    Text(tool.available ? "Available to collect" : "On loan")
+                        .font(.subheadline)
                 }
                 .frame(minHeight: 52, alignment: .leading)
             }
@@ -100,17 +93,10 @@ private struct ToolDetail: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Image(systemName: tool.symbol)
-                    .font(.largeTitle)
-                    .foregroundStyle(.indigo)
-                    .padding(16)
-                    .background(.indigo.opacity(0.12), in: RoundedRectangle(cornerRadius: 16))
-                    .accessibilityHidden(true)
-
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tool.name).font(.largeTitle.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text(tool.description).foregroundStyle(.secondary)
+                    Text(tool.description)
                 }
                 Divider()
                 reservationContent

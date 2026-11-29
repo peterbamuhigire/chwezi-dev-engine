@@ -4,16 +4,13 @@ struct Tool: Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let description: String
-    let symbol: String
     let available: Bool
 
     static let catalogue = [
         Tool(id: "drill-01", name: "Cordless drill",
-             description: "18 V drill with a battery, charger and bit set.",
-             symbol: "drill.fill", available: true),
+             description: "18 V drill with a battery, charger and bit set.", available: true),
         Tool(id: "saw-02", name: "Hand saw",
-             description: "Fine-tooth saw for straight cuts in wood.",
-             symbol: "sawblade", available: false)
+             description: "Fine-tooth saw for straight cuts in wood.", available: false)
     ]
 
     static func matching(_ query: String, in tools: [Tool] = catalogue) -> [Self] {

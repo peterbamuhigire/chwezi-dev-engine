@@ -16,8 +16,7 @@ struct ToolLibraryApp: App {
         let drop = process.arguments.contains("--drop-acknowledgement") && trial != nil
         if trial != nil && process.arguments.contains("--second-available-tool") {
             tools = tools.map { tool in
-                Tool(id: tool.id, name: tool.name, description: tool.description,
-                     symbol: tool.symbol, available: true)
+                Tool(id: tool.id, name: tool.name, description: tool.description, available: true)
             }
         }
         #else
