@@ -24,6 +24,18 @@ Any Chwezi app or system UI work (effective 01 Nov 2026) MUST follow the Chwezi 
 
 - Android development standards for AI agent implementation. Kotlin-first, Jetpack Compose UI, MVVM + Clean Architecture, Hilt DI, comprehensive security, testing, and performance patterns. Use when building or reviewing Android applications...
 
+## Recover a write after process death
+
+Save an immutable attempt and its item ID before submitting. A lost result is
+pending until authoritative reconciliation; retry with the same attempt ID.
+Keep saved screen arguments separate from the durable journal. Cancel superseded
+search work and reject callbacks whose generation is no longer current.
+Recreate the UI, then kill the process after the service commits and before
+acknowledgement. Require one service record, a matching receipt after recovery,
+and no change when late or duplicate replies arrive. The
+[Tool Library Android trial](../../../examples/native-mobile-lending/android/README.md)
+includes the debug service double and emulator probes.
+
 ## Evidence Produced
 
 | Category | Artifact | Format | Example |

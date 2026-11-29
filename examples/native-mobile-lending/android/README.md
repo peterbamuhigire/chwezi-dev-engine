@@ -1,0 +1,29 @@
+# Tool Library for Android
+
+Find a cordless drill, open its details, and reserve it for collection. The receipt gives you the reference to show at the library desk. An on-loan item has no reserve button. If the service saved the reservation but the reply went missing, **Check reservation** recovers the original reference.
+
+This example has two original fixtures, no accounts, and no remote server. It uses Android Views, a bounded-width scrolling layout, system type, and native search and Back controls. Saved screen arguments restore the search term and selected tool on recreation. A separate durable journal owns the attempt. A single disk worker serializes changes and a platform-local service double records the result by attempt ID. Android owns storage, lifecycle, search, and UI. The Kotlin reducer owns the rules for accepting a reservation reply.
+
+## Run on Android
+
+Install JDK 17 and Android SDK Platform 36. From this directory:
+
+```powershell
+.\gradlew.bat assembleDebug :shared:jvmTest
+adb -s emulator-5554 install -r build/outputs/apk/debug/ToolLibraryAndroid-debug.apk
+adb -s emulator-5554 shell am start -n org.chwezi.toollibrary/.LibraryActivity
+```
+
+On macOS or Linux use `./gradlew`. The project targets API 36 and requires API 28 or newer. The tested emulator used API 36. The build is a debug fixture. It does not request permissions or require an internet connection on the device.
+
+## Exercise recovery
+
+Use a dedicated emulator. The harness clears this example's local data between trials and restores the starting font scale after the large-text trial.
+
+```powershell
+python -u device_trial.py emulator-5554 android-trial-output
+```
+
+For manual recovery, force-stop the app and start it with `--ez drop_reply true`. Reserve the drill and leave the pending screen. Relaunch without the extra and use **Check reservation**. The service fixture already has the record. The debug options `late_search`, `repeat_reply`, `long_label`, and `allow_unavailable` exercise stale callbacks, wrong-item and duplicate replies, larger text, and durable rejection. The simulated faults are selected only in debug builds.
+
+Follow the route from native UI and durable storage to the [portable reservation policy](../shared/README.md).

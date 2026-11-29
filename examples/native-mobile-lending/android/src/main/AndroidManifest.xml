@@ -3,6 +3,7 @@
         android:label="Tool Library"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:allowBackup="false"
+        android:enableOnBackInvokedCallback="true"
         android:supportsRtl="true">
         <activity android:name=".LibraryActivity" android:exported="true">
             <intent-filter>

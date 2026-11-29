@@ -1,6 +1,6 @@
 ---
 name: kmp-development
-description: Use when sharing Kotlin business logic and Compose Multiplatform UI across Android and iOS with Kotlin Multiplatform behind deliberate platform adapters; use native development skills for platform entry points, platform-only integration and release work.
+description: Use when deciding whether to share Kotlin domain rules, eligibility or other business logic across iPhone (iOS) and Android, or when building shared Compose Multiplatform UI and platform adapters; use native skills for platform-only features and release.
 metadata:
   portable: true
   compatible_with:
@@ -33,6 +33,18 @@ Any Chwezi app or system UI work (effective 01 Nov 2026) MUST follow the Chwezi 
 - `references/kmp-tdd.md` for shared-module Red-Green-Refactor, common tests, and expect/actual test strategy.
 - For iOS targets in 2026+ Apple toolchains, load `../../ios/ios-development/references/apple-platform-compatibility-wwdc26.md`; keep the Xcode 27 / Swift 6.4 host, iOS adapters and availability gates in the `iosApp/` module.
 <!-- dual-compat-end -->
+## Evaluate sharing for a native feature
+
+When Android and iPhone UI are already native, compare a pure `commonMain`
+policy with a native policy against the same golden vectors before introducing a
+bridge. Include wrong-item and stale replies, missing IDs, and already-confirmed
+state. Compare integration and diagnosis effort, per-target build and test time,
+and bridge failures. Share test vectors and leave the policies native if the
+bridge adds more maintenance than the shared policy removes. A JVM test proves
+only the exercised JVM target. The
+[Tool Library policy](../../../examples/native-mobile-lending/shared/README.md)
+shows this boundary with a reservation reducer.
+
 ## Strategy: Compose Multiplatform UI With Platform Adapters
 
 For Chwezi apps (Product Excellence Standard, effective 01 Nov 2026) the default is one shared
