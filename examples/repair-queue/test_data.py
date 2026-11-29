@@ -126,7 +126,7 @@ class ReportTests(unittest.TestCase):
     def test_generated_report_matches_the_committed_artifact(self):
         groups, totals = analysis.summarize(self.tickets, self.labels)
         rendered = analysis.render(groups, totals, analysis.AS_OF)
-        self.assertEqual(rendered, (HERE / "operator-report.html").read_text(encoding="utf-8"))
+        self.assertEqual(rendered.encode("utf-8"), (HERE / "operator-report.html").read_bytes())
         self.assertIn('<th scope="row">All sites</th><td>15/30</td><td>2</td><td>32</td>', rendered)
         self.assertLess(len(rendered.encode()), 40 * 1024)
 

@@ -1,0 +1,7 @@
+# These fixture and generated report bytes identify a reproducible data run.
+fixtures/ingest-a.jsonl text eol=lf
+fixtures/ingest-b.jsonl text eol=lf
+fixtures/parts-v1.json text eol=lf
+fixtures/resolution-labels-v1.csv text eol=lf
+fixtures/resolution-tickets-v1.csv text eol=lf
+operator-report.html text eol=lf
