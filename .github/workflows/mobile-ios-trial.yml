@@ -55,8 +55,24 @@ jobs:
             examples/native-mobile-lending/ios/artifacts/domain.log
           if-no-files-found: error
           retention-days: 30
+      - name: Verify external URL delivery on the compact iPhone first
+        id: external_url
+        if: ${{ !cancelled() }}
+        working-directory: examples/native-mobile-lending/ios
+        run: bash run-simulator-trials.sh links
+      - name: Publish URL delivery results before the full suite
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: iphone-transfer-${{ github.sha }}
+          path: |
+            examples/native-mobile-lending/ios/artifacts/transfer.log
+            examples/native-mobile-lending/ios/artifacts/transfer-link-dispatch.log
+            examples/native-mobile-lending/ios/artifacts/transfer-attachments/
+          if-no-files-found: error
+          retention-days: 30
       - name: Run the compact and large iPhone trials
-        if: always()
+        if: ${{ !cancelled() && steps.external_url.outcome == 'success' }}
         working-directory: examples/native-mobile-lending/ios
         run: bash run-simulator-trials.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

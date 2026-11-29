@@ -132,16 +132,17 @@ final class ToolLibraryUITests: XCTestCase {
         app.buttons["saved-reservation"].tap()
         XCTAssertTrue(receipt.waitForExistence(timeout: 5))
         XCTAssertEqual(receipt.label, originalReference)
+    }
 
-        // Exercise registered URL dispatch separately, without requiring XCTest
-        // to pass the trial store environment when the OS owns process launch.
+    func testColdSystemLinks() throws {
+        try requireExternalDispatcher()
+        let app = launch()
         app.terminate()
-        app.launchEnvironment.removeValue(forKey: "LENDING_TRIAL_DEEP_LINK")
-        try openSystemLink("saw-02", in: app)
+        try openSystemLink("saw-02")
         assertSawDetail(in: app)
         capture("08-system-opened-detail", app)
         app.terminate()
-        try openSystemLink("missing", in: app)
+        try openSystemLink("missing")
         let unavailable = app.staticTexts["tool-link-unavailable"]
         XCTAssertTrue(unavailable.waitForExistence(timeout: 5))
         XCTAssertTrue(app.searchFields.firstMatch.exists)
@@ -152,17 +153,39 @@ final class ToolLibraryUITests: XCTestCase {
     }
 
     func testUnknownLinkInvokedWhileToolIsForegrounded() throws {
+        try requireExternalDispatcher()
         let app = launch()
         app.buttons["saw-02"].tap()
         assertSawDetail(in: app)
         XCTAssertEqual(app.state, .runningForeground)
 
-        try openSystemLink("missing", in: app)
+        try openSystemLink("missing")
         XCTAssertTrue(app.staticTexts["tool-link-unavailable"].waitForExistence(timeout: 5))
+        assertSawDetail(in: app)
+        capture("10-system-foreground-unknown", app)
     }
 
-    private func openSystemLink(_ toolID: String, in app: XCUIApplication) throws {
-        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/\(toolID)")))
+    private func requireExternalDispatcher() throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["LENDING_LINK_TOKEN"] != nil,
+                         "Run run-simulator-trials.sh to exercise OS URL delivery.")
+    }
+
+    private func openSystemLink(_ toolID: String) throws {
+        let token = try XCTUnwrap(ProcessInfo.processInfo.environment["LENDING_LINK_TOKEN"])
+        let request = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tool-library-link-\(token)-\(UUID().uuidString).request")
+        let receipt = request.appendingPathExtension("receipt")
+        defer {
+            try? FileManager.default.removeItem(at: request)
+            try? FileManager.default.removeItem(at: receipt)
+        }
+        try toolID.write(to: request, atomically: true, encoding: .utf8)
+        let delivered = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            FileManager.default.fileExists(atPath: receipt.path)
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [delivered], timeout: 10), .completed,
+                       "The host did not dispatch the fixture URL.")
+        XCTAssertEqual(try String(contentsOf: receipt, encoding: .utf8), "sent")
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let confirmation = springboard.alerts.firstMatch
         if confirmation.waitForExistence(timeout: 3) {
