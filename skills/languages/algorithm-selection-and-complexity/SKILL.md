@@ -112,6 +112,7 @@ architecture review.
 
 ## References
 
+- [Check a replacement manifest](examples/manifest-lookup/README.md) to compare repeated secondary-key queries with a scan, including rebuild cost and a stale-result control.
 - [Run the workshop planner](examples/workshop/README.md) for precedence and cycle witnesses, constrained travel, weighted jobs, event windows, label offsets, numerical cancellation and bounded field schedules.
 - [Algorithm selection matrix](references/algorithm-selection-matrix.md)
 

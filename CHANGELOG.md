@@ -1,5 +1,9 @@
 # Changelog
 
+## Replacement manifests · 29 November 2026
+
+Added a two-revision secondary-key lookup comparison with a stale-index control and build-inclusive measurements. [Replay and scope](docs/kaizen/2026-11-29-computer-science-foundations-and-algorithm-design/README.md)
+
 ## 29 November 2026 · Practical algorithm engineering
 
 The algorithm-selection skill now links to an offline workshop planner with independent correctness checks and workload measurements. Its A* guidance distinguishes permanent closure from reopening an improved path. The bounded scheduling example can certify some two-resource optima with fewer expansions. [Cycle results](docs/kaizen/2026-11-29-practical-algorithm-engineering/05-final-report.md)
