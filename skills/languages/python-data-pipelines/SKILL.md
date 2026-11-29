@@ -276,6 +276,13 @@ See `references/observability-pipelines.md`.
 
 ## Read next
 
+When a consumer must reproduce a past decision, keep source delivery,
+effective time, and revision identity distinct. Replay immutable input
+batches as known at the cutoff and reconcile accepted revisions, repeats,
+unavailable updates, and quarantined rows against a hand ledger. The
+[repair queue example](../../../examples/repair-queue/data-evidence.md)
+exercises this boundary and an ordered, shared parts catalogue round trip.
+
 - `python-data-analytics` — to analyze the data once loaded.
 - `python-document-generation` — to produce reports from pipeline outputs.
 - `photo-management` — for the web/mobile upload side of image pipelines.
