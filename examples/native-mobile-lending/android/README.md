@@ -1,8 +1,8 @@
 # Tool Library for Android
 
-Find a cordless drill, open its details, and reserve it for collection. The receipt gives you the reference to show at the library desk. An on-loan item has no reserve button. If the service saved the reservation but the reply went missing, **Check reservation** recovers the original reference.
+Find a cordless drill, open its details, and reserve it for collection. The receipt gives you the reference to show at the library desk. An on-loan item has no reserve button. If the service saved the reservation but the reply went missing, **Check reservation** recovers the original reference. If the service refused the reservation, **Browse tools** returns to the catalogue.
 
-This example has two original fixtures, no accounts, and no remote server. It uses Android Views, a bounded-width scrolling layout, system type, and native search and Back controls. Saved screen arguments restore the search term and selected tool on recreation. A separate durable journal owns the attempt. A single disk worker serializes changes and a platform-local service double records the result by attempt ID. Android owns storage, lifecycle, search, and UI. The Kotlin reducer owns the rules for accepting a reservation reply.
+This offline example has two original tools and one borrower reservation. It uses Android Views, a bounded-width scrolling layout, system type, and native search and Back controls. Saved screen arguments restore the search term and selected tool on recreation. A separate durable journal owns the attempt. A single disk worker orders changes, and a local service double records each result by attempt ID. Only one attempt can acquire the available drill. Android owns storage, lifecycle, search, and UI. The Kotlin reducer owns the rules for accepting a reservation reply.
 
 ## Run on Android
 
@@ -14,7 +14,7 @@ adb -s emulator-5554 install -r build/outputs/apk/debug/ToolLibraryAndroid-debug
 adb -s emulator-5554 shell am start -n org.chwezi.toollibrary/.LibraryActivity
 ```
 
-On macOS or Linux use `./gradlew`. The project targets API 36 and requires API 28 or newer. The tested emulator used API 36. The build is a debug fixture. It does not request permissions or require an internet connection on the device.
+On macOS or Linux use `./gradlew`. The project targets API 36 and requires API 28 or newer. The emulator trial uses API 36. The debug fixture runs offline with zero device permissions.
 
 ## Exercise recovery
 
@@ -23,6 +23,8 @@ Use a dedicated emulator. The harness clears this example's local data between t
 ```powershell
 python -u device_trial.py emulator-5554 android-trial-output
 ```
+
+The default run checks three cold launches and ten local receipt updates. Use `--skip-performance` to focus on UI and integrity when sharing a busy emulator host.
 
 For manual recovery, force-stop the app and start it with `--ez drop_reply true`. Reserve the drill and leave the pending screen. Relaunch without the extra and use **Check reservation**. The service fixture already has the record. The debug options `late_search`, `repeat_reply`, `long_label`, and `allow_unavailable` exercise stale callbacks, wrong-item and duplicate replies, larger text, and durable rejection. The simulated faults are selected only in debug builds.
 

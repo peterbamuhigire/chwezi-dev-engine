@@ -1,0 +1,80 @@
+name: Tool Library Android API 36 trial
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'kaizen/android-ci*'
+
+permissions:
+  contents: read
+
+jobs:
+  android-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ANDROID_AVD_HOME: ${{ github.workspace }}/.ci-tool-library-avds
+      TRIAL_OUTPUT: ${{ github.workspace }}/tool-library-evidence
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare the API 36 image
+        run: |
+          mkdir -p "$TRIAL_OUTPUT" "$ANDROID_AVD_HOME"
+          printf '%s\n' "$GITHUB_SHA" > "$TRIAL_OUTPUT/commit.txt"
+          test "$(uname -m)" = x86_64
+          test -e /dev/kvm
+          sudo chown "$(id -u):$(id -g)" /dev/kvm
+          cmdline="$ANDROID_HOME/cmdline-tools/latest/bin"
+          image='system-images;android-36;google_apis;x86_64'
+          set +o pipefail
+          yes | "$cmdline/sdkmanager" --licenses >/dev/null
+          set -o pipefail
+          "$cmdline/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools' 'emulator' "$image"
+          printf 'no\n' | "$cmdline/avdmanager" create avd --name tool-library-api36 --package "$image" --device pixel_5
+          "$ANDROID_HOME/emulator/emulator" -version > "$TRIAL_OUTPUT/emulator-version.txt"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+      - name: Build the APK and replay Kotlin fixtures
+        working-directory: examples/native-mobile-lending/android
+        run: ./gradlew --console=plain assembleDebug :shared:jvmTest | tee "$TRIAL_OUTPUT/gradle.log"
+      - name: Run the borrower journey
+        working-directory: examples/native-mobile-lending/android
+        run: |
+          "$ANDROID_HOME/emulator/emulator" @tool-library-api36 -port 5554 -accel on \
+            -no-window -no-snapshot -noaudio -no-boot-anim -gpu swiftshader \
+            -camera-back none -camera-front none > "$TRIAL_OUTPUT/emulator.log" 2>&1 &
+          timeout 120 adb -s emulator-5554 wait-for-device
+          for i in {1..90}; do
+            if [[ $(adb -s emulator-5554 shell getprop sys.boot_completed) = 1 ]]; then
+              break
+            fi
+            sleep 2
+          done
+          test "$(adb -s emulator-5554 shell getprop sys.boot_completed)" = 1
+          adb -s emulator-5554 shell input keyevent KEYCODE_WAKEUP
+          adb -s emulator-5554 shell wm dismiss-keyguard
+          adb -s emulator-5554 install -r build/outputs/apk/debug/ToolLibraryAndroid-debug.apk
+          adb -s emulator-5554 shell am start -W -n org.chwezi.toollibrary/.LibraryActivity
+          adb -s emulator-5554 shell am force-stop org.chwezi.toollibrary
+          python3 -X utf8 -u device_trial.py emulator-5554 "$TRIAL_OUTPUT" | tee "$TRIAL_OUTPUT/device-trial.log"
+      - name: Collect app diagnostics
+        if: always()
+        run: |
+          if [[ $(adb -s emulator-5554 get-state 2>/dev/null) = device ]]; then
+            adb -s emulator-5554 logcat -d -s 'ToolLibraryTrial:I' 'AndroidRuntime:E' '*:S' > "$TRIAL_OUTPUT/app-logcat.txt"
+            adb -s emulator-5554 emu kill
+          fi
+      - name: Upload screenshots and trial receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tool-library-android-api36-${{ github.sha }}
+          path: ${{ env.TRIAL_OUTPUT }}
+          if-no-files-found: warn

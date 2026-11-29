@@ -52,6 +52,10 @@ class LibraryActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG && savedInstanceState != null) {
+            Log.i("ToolLibraryTrial", "activity_recreated instance=${System.identityHashCode(this)}" +
+                " font_scale=${resources.configuration.fontScale}")
+        }
         query = savedInstanceState?.getString("query").orEmpty()
         selected = tools.find { it.id == savedInstanceState?.getString("selected") }
         store = LendingStore(applicationContext)
@@ -139,7 +143,7 @@ class LibraryActivity : Activity() {
                     addView(body("Reservation reference", 15, color = muted))
                     addView(body(value.reference, 30, bold = true, color = accent))
                     addView(body(name(value.attempt.toolId), 22, bold = true), margin(top = 16))
-                    addView(body("Show this reference at the Tool Library desk during opening hours."), margin(top = 8))
+                    addView(body("Show this reference when collecting your tool."), margin(top = 8))
                 }
                 page.addView(body("Collect at the library desk", 20, bold = true), margin(top = 20))
                 page.addView(body("Tuesday–Saturday, 9 am–5 pm"), margin(top = 4))
@@ -147,6 +151,12 @@ class LibraryActivity : Activity() {
             is State.Unavailable -> {
                 startScreen("Tool unavailable")
                 page.addView(body("${name(value.attempt.toolId)} cannot be reserved. The library did not create a reservation."))
+                action("Browse tools") {
+                    selected = null
+                    query = ""
+                    busy("Opening tool catalogue")
+                    work { store.dismissUnavailable(value) }
+                }
             }
         }
     }
