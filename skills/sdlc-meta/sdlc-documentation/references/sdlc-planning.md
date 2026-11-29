@@ -81,6 +81,10 @@ Generate a complete **Planning & Management** documentation suite for software d
 2. Load this skill to define the planning baseline and phase-entry gates.
 3. Pair it with `world-class-engineering`, `advanced-testing-strategy`, and `deployment-release-engineering` when the plan must be executable.
 
+## Planning the first architectural decision
+
+Choose the user operation with the highest cost of a wrong assumption. Record its requirement ID, current process and control, unknown demand or tolerance, and the owner of that information. Schedule the cheapest observation that can distinguish two feasible designs, with a fixture, expected outcome and decision date. Carry the result or unresolved question into the [system design document](sdlc-design/templates/system-design-document.md).
+
 ## Executable Planning Standard
 
 Planning documents must define more than scope. They must define:

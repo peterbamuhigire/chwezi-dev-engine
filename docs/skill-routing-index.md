@@ -8,6 +8,8 @@ This index records the intended consolidation routing without moving or deleting
 skill directories. It exists so old skill slugs can be mapped to retained parent
 skills while the catalog is reduced below the active-skill cap.
 
+For system design, use [system architecture design](../skills/architecture/system-architecture-design/SKILL.md) to test the structural choice. Use the [design document](../skills/sdlc-meta/sdlc-documentation/references/sdlc-design/templates/system-design-document.md) when engineering needs a written baseline.
+
 ## Active Skill Policy
 
 - Active skill roots are `skills/` and `00-meta-initialization/`.
