@@ -22,3 +22,9 @@ python examples/repair-queue/benchmark_data.py
 ~~~
 
 See [runtime and source checks](runtime-and-sources.md) for the fitted model, the deterministic procedures and unmeasured outcomes.
+
+## Independent transfer after both readings
+
+Revision `29bfbef14b9a305941bfa2af24c0103f17c311b3`. Original, reversed and repeated input produced byte-identical materialized output at two cutoffs. The later snapshot blocked one ticket and preserved both competing source revisions and one malformed record. Dated manual lookup answered two questions with supporting passages and abstained on the third. The original ranking adapter produced one correct disposition in three. A separate operator report with 7 of 13 known outcomes showed the rows correctly but sent the supervisor to every lead although one site accounted for both missing outcomes.
+
+The local independent review preserved the original failures, tested commands and input identities. Its SHA-256 is `551a6fe39eb52cd6fe8db35be8902f0245d924169e608cdc1f731d3220ceef8a`. The [validation record](04-validation-record.md) includes the clean-checkout rerun.

@@ -12,7 +12,7 @@ Retained revisions: d52da3bfe3128c9e9522c5121a3b779debceeeca.
 
 Verified revisions: bd77e613bb26ef19fa8d8962909325146ece6cf7.
 
-Repeat revisions: 29bfbef14b9a305941bfa2af24c0103f17c311b3, bd77e613bb26ef19fa8d8962909325146ece6cf7.
+Repeat revisions: 8ec50744642f4c1b1a2ce195574ce52e4af326ec, bd77e613bb26ef19fa8d8962909325146ece6cf7.
 
 | Check and command | Baseline | First candidate | Retained suite | Cost handoff rerun | Targeted recheck | Isolated repeat | Observation |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -39,13 +39,13 @@ Repeat revisions: 29bfbef14b9a305941bfa2af24c0103f17c311b3, bd77e613bb26ef19fa8d
 | leak-negative · `python examples/repair-queue/triage.py --leaky-control` | — | 2 / 1.2s | — | — | — | — |  Expected rejection 2. |
 | package-budget · `python -B -X utf8 scripts/check_package_file_budget.py` | 0 / 3.1s | 0 / 2.82s | 0 / 8.18s | — | — | — |  |
 | php-example · `php examples/tenant-invoice-listing/php/test.php` | 0 / 0.6s | 0 / 0.91s | 0 / 0.99s | — | — | — | 15 checks passed |
-| post-study-chart · `python examples/repair-queue/analysis.py --output '<trial-output>/post-chart.html'` | — | — | — | — | — | 0 / 0.38s |  |
-| post-study-forbidden-feature · `python examples/repair-queue/triage.py --leaky-control` | — | — | — | — | — | 2 / 0.36s |  Expected rejection 2. |
-| post-study-graph · `python examples/repair-queue/catalogue.py` | — | — | — | — | — | 0 / 0.33s |  |
-| post-study-recovery · `python examples/repair-queue/production.py` | — | — | — | — | — | 0 / 0.51s |  |
+| post-study-chart · `python examples/repair-queue/analysis.py --output '<trial-output>/post-chart.html'` | — | — | — | — | — | 0 / 0.52s |  |
+| post-study-forbidden-feature · `python examples/repair-queue/triage.py --leaky-control` | — | — | — | — | — | 2 / 0.34s |  Expected rejection 2. |
+| post-study-graph · `python examples/repair-queue/catalogue.py` | — | — | — | — | — | 0 / 0.32s |  |
+| post-study-recovery · `python examples/repair-queue/production.py` | — | — | — | — | — | 0 / 0.53s |  |
 | post-study-retrieval · `python examples/repair-queue/retrieval.py` | — | — | — | — | — | 0 / 0.4s |  |
-| post-study-transfer-triage · `python examples/repair-queue/triage.py` | — | — | — | — | — | 0 / 0.33s |  |
-| post-study-unit · `python -m unittest discover -s examples/repair-queue` | — | — | — | — | — | 0 / 1.17s | Ran 24 tests in 0.549s |
+| post-study-transfer-triage · `python examples/repair-queue/triage.py` | — | — | — | — | — | 0 / 0.45s |  |
+| post-study-unit · `python -m unittest discover -s examples/repair-queue` | — | — | — | — | — | 0 / 1.21s | Ran 25 tests in 0.441s |
 | pytest · `python -B -X utf8 -m pytest tests -q -p no:cacheprovider` | 0 / 373s | 0 / 545.12s | 0 / 592.53s | — | — | — | 294 passed, 3 skipped, 10 subtests passed |
 | registry · `python -B -X utf8 scripts/validate_engine_control_plane.py` | 0 / 0.69s | 0 / 1.11s | 0 / 1.09s | — | — | — |  |
 | repair-queue · `python -m unittest discover -v -s examples/repair-queue` | — | 0 / 3.54s | — | — | — | — | Ran 23 tests in 1.097s |
