@@ -85,4 +85,13 @@ The competing-resource fixture has independent optimum 51. Each job consumes thr
 Rollback consists of switching the invoking script back to its prior planner module. This module creates no migrations, background jobs or stored state. Keep `planner.py`, `test_planner.py` and `benchmark.py` together to reproduce the checks. Interpret `invalid`, `unreachable`, `infeasible` and `best_known` according to the relevant family before applying a result.
 
 
-[JSON Lines request and response contracts](CONTRACT.md)
+[JSON Lines request and response contracts](CONTRACT.md) · [Depot-return and interactive stream contracts](TRANSFER.md) · [Transfer design decisions](TRANSFER-DECISIONS.md)
+
+For a build/query and allocation comparison on the synthetic workload, run from this directory:
+
+```sh
+python -B phase_bench.py --module retained=planner.py --sizes 1000 6000 20000 --warmups 2 --repeats 7 --output phase-results.json
+python -B -m unittest -q test_planner test_transfer
+```
+
+For the independent 135-case development bank, run `python -B comparator/compare.py planner.py`. Its [single-case mode](comparator/README.md) shows the failing request if a witness or objective is wrong.
