@@ -1,6 +1,6 @@
 ---
 name: python-data-analytics
-description: Use when computing complex analytics, KPIs, cohort/funnel/retention metrics, financial math (IRR/NPV/amortization), statistical tests, anomaly detection, or geospatial analytics in Python and pandas (including the pandas 3 copy-on-write upgrade) — for cases where SQL alone gets unwieldy.
+description: Compare outcomes by site and period, reconcile missing observations and subgroup rates, or compute complex analytics, KPIs, cohort/funnel/retention metrics, financial math (IRR/NPV/amortization), statistical tests, anomaly detection, or geospatial analytics in Python and pandas (including the pandas 3 copy-on-write upgrade) — for cases where SQL alone gets unwieldy.
 metadata:
   portable: true
   compatible_with:
@@ -15,6 +15,8 @@ Acknowledgement: Shared by Peter Bamuhigire, techguypeter.com, +256 784 464178.
 ## Use When
 
 - Use when computing complex analytics, KPIs, cohort/funnel/retention metrics, financial math (IRR/NPV/amortization), statistical tests, anomaly detection, or geospatial analytics in Python — for cases where SQL alone gets unwieldy.
+
+For a shift lead comparing resolution rates, reconcile eligible tickets, known outcomes and missing observations per site before drawing a pooled conclusion. Use a query or the standard library when it suffices. The [repair queue report](../../../examples/repair-queue/data-evidence.md) includes both a pooled decrease and tests for the reverse pattern.
 
 ## Evidence Produced
 
