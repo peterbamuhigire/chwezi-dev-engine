@@ -1,0 +1,36 @@
+name: Swift and Kotlin reservation contract
+
+on:
+  push:
+    paths:
+      - 'examples/native-mobile-lending/shared/**'
+      - 'examples/native-mobile-lending/interop/**'
+      - 'examples/native-mobile-lending/android/gradle/wrapper/**'
+      - '.github/workflows/mobile-rule-interop.yml'
+  pull_request:
+    paths:
+      - 'examples/native-mobile-lending/shared/**'
+      - 'examples/native-mobile-lending/interop/**'
+      - 'examples/native-mobile-lending/android/gradle/wrapper/**'
+      - '.github/workflows/mobile-rule-interop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile both frameworks and exercise exported Kotlin from Swift
+        working-directory: examples/native-mobile-lending/interop
+        run: |
+          export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          bash run.sh

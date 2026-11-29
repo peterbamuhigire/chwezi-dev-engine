@@ -7,7 +7,11 @@ kotlin {
     jvm()
     if (System.getProperty('os.name').startsWith('Mac')) {
         iosArm64()
-        iosSimulatorArm64()
+        def sim = iosSimulatorArm64()
+        def host = System.getProperty('os.arch') in ['aarch64', 'arm64'] ? macosArm64() : macosX64()
+        [sim, host].each { target ->
+            target.binaries.framework { baseName = 'LendingPolicy' }
+        }
     }
     sourceSets {
         commonTest.dependencies { implementation kotlin('test') }
