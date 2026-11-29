@@ -3,6 +3,17 @@ import XCTest
 @testable import LendingCore
 
 final class ChallengeTests: XCTestCase {
+    func testDeepLinkOnlyResolvesKnownReadOnlyToolRoutes() throws {
+        let valid = try XCTUnwrap(URL(string: "toollibrary://tool/drill-01"))
+        XCTAssertEqual(ToolLink.tool(for: valid, in: Tool.catalogue)?.id, "drill-01")
+        for value in ["toollibrary://tool/missing", "toollibrary://tool/drill-01?reserve=true",
+                      "toollibrary://reserve/drill-01", "toollibrary://tool/drill-01%2Freserve",
+                      "https://tool/drill-01", "toollibrary://user@tool/drill-01"] {
+            let url = try XCTUnwrap(URL(string: value))
+            XCTAssertNil(ToolLink.tool(for: url, in: Tool.catalogue), value)
+        }
+    }
+
     func testOldSearchReturnsAfterNewestAndCannotReplaceIt() async {
         let service = DelayedCatalogue()
         let search = ToolSearch(service: service)

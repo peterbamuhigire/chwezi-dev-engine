@@ -4,6 +4,7 @@ import SwiftUI
 @MainActor
 struct ToolLibraryApp: App {
     @State private var model: LendingModel
+    private let trialLink: URL?
 
     init() {
         let process = ProcessInfo.processInfo
@@ -14,6 +15,7 @@ struct ToolLibraryApp: App {
         let trial = process.environment["LENDING_TRIAL_ID"].flatMap(UUID.init(uuidString:))
         let folder = trial.map { root.appendingPathComponent($0.uuidString, isDirectory: true) } ?? root
         let drop = process.arguments.contains("--drop-acknowledgement") && trial != nil
+        trialLink = trial == nil ? nil : process.environment["LENDING_TRIAL_DEEP_LINK"].flatMap(URL.init(string:))
         if trial != nil && process.arguments.contains("--second-available-tool") {
             tools = tools.map { tool in
                 Tool(id: tool.id, name: tool.name, description: tool.description, available: true)
@@ -22,6 +24,7 @@ struct ToolLibraryApp: App {
         #else
         let folder = root
         let drop = false
+        trialLink = nil
         #endif
         let service = LocalLendingService(ledger: folder.appendingPathComponent("service.json"),
                                           availableToolIDs: Set(tools.filter(\.available).map(\.id)),
@@ -33,7 +36,7 @@ struct ToolLibraryApp: App {
 
     var body: some Scene {
         WindowGroup {
-            LibraryView(model: model)
+            LibraryView(model: model, trialLink: trialLink)
                 .tint(.indigo)
         }
     }

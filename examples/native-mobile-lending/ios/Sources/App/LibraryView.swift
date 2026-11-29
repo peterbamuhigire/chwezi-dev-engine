@@ -3,9 +3,12 @@ import SwiftUI
 @MainActor
 struct LibraryView: View {
     @Bindable var model: LendingModel
+    let trialLink: URL?
+    @State private var path: [String] = []
+    @State private var unavailableLink = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 reservationStatus
                 Section("Tools") {
@@ -19,19 +22,31 @@ struct LibraryView: View {
                     }
                 }
             }
+            .navigationDestination(for: String.self) { id in
+                if let tool = model.tools.first(where: { $0.id == id }) {
+                    ToolDetail(tool: tool, model: model)
+                }
+            }
             .navigationTitle("Tool library")
             .searchable(text: $model.query, placement: .navigationBarDrawer(displayMode: .always),
                         prompt: "Find a tool")
             .task(id: model.query) { [query = model.query] in await model.search(query) }
         }
-        .task { await model.restore() }
+        .onOpenURL(perform: openLink)
+        .alert("Tool link unavailable", isPresented: $unavailableLink) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Browse the library to find a tool.")
+        }
+        .task {
+            await model.restore()
+            if let trialLink { openLink(trialLink) }
+        }
     }
 
     private var toolResults: some View {
         ForEach(model.results) { tool in
-            NavigationLink {
-                detail(tool)
-            } label: {
+            NavigationLink(value: tool.id) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(tool.name).font(.headline)
                     Text(tool.available ? "Available to collect" : "On loan")
@@ -55,9 +70,7 @@ struct LibraryView: View {
             }
         } else if let tool = reservedTool {
             Section("Your reservation") {
-                NavigationLink {
-                    detail(tool)
-                } label: {
+                NavigationLink(value: tool.id) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(tool.name).font(.headline)
                         Text(reservationSubtitle).font(.subheadline).foregroundStyle(.secondary)
@@ -79,8 +92,13 @@ struct LibraryView: View {
         return "Confirmation pending"
     }
 
-    private func detail(_ tool: Tool) -> some View {
-        ToolDetail(tool: tool, model: model)
+    private func openLink(_ url: URL) {
+        guard let tool = ToolLink.tool(for: url, in: model.tools) else {
+            unavailableLink = true
+            return
+        }
+        unavailableLink = false
+        path = [tool.id]
     }
 }
 

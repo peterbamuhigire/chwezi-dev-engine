@@ -111,6 +111,35 @@ final class ToolLibraryUITests: XCTestCase {
         add(attachment)
     }
 
+    func testToolLinkAfterTerminationPreservesSavedReservation() throws {
+        let app = launch()
+        app.buttons["drill-01"].tap()
+        tapVisible(app.buttons["reserve"], in: app)
+        let receipt = app.staticTexts["receipt-reference"]
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5))
+        let originalReference = receipt.label
+        app.terminate()
+
+        // Use the same synthetic store across the deterministic cold reopen.
+        app.launchEnvironment["LENDING_TRIAL_DEEP_LINK"] = "toollibrary://tool/saw-02"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Hand saw"].waitForExistence(timeout: 5))
+        XCTAssertFalse(receipt.exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["saved-reservation"].tap()
+        XCTAssertTrue(receipt.waitForExistence(timeout: 5))
+        XCTAssertEqual(receipt.label, originalReference)
+
+        // Exercise registered URL dispatch separately, without requiring XCTest
+        // to pass the trial store environment when the OS owns process launch.
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "LENDING_TRIAL_DEEP_LINK")
+        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/saw-02")))
+        XCTAssertTrue(app.staticTexts["Hand saw"].waitForExistence(timeout: 5))
+        app.open(try XCTUnwrap(URL(string: "toollibrary://tool/missing")))
+        XCTAssertTrue(app.alerts["Tool link unavailable"].waitForExistence(timeout: 5))
+    }
+
     func testResponsiveLaunchMetric() {
         let app = launch()
         app.buttons["drill-01"].tap()

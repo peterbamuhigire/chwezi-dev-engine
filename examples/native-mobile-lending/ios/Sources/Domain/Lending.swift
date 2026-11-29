@@ -20,6 +20,16 @@ struct Tool: Identifiable, Equatable, Sendable {
     }
 }
 
+enum ToolLink {
+    static func tool(for url: URL, in catalogue: [Tool]) -> Tool? {
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.scheme == "toollibrary", parts.host == "tool",
+              parts.user == nil, parts.password == nil, parts.port == nil,
+              parts.query == nil, parts.fragment == nil else { return nil }
+        return catalogue.first { parts.percentEncodedPath == "/" + $0.id }
+    }
+}
+
 protocol CatalogueService: Sendable {
     func search(_ query: String) async -> [Tool]
 }
