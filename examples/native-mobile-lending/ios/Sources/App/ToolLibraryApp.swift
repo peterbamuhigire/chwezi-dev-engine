@@ -1,11 +1,8 @@
-import OSLog
 import SwiftUI
-import UIKit
 
 @main
 @MainActor
 struct ToolLibraryApp: App {
-    @UIApplicationDelegateAdaptor private var lifecycle: ToolLibraryLifecycle
     @State private var model: LendingModel
     private let trialLink: URL?
 
@@ -39,31 +36,9 @@ struct ToolLibraryApp: App {
 
     var body: some Scene {
         WindowGroup {
-            LibraryView(model: model, lifecycle: lifecycle, trialLink: trialLink)
+            LibraryView(model: model, trialLink: trialLink)
                 .tint(.indigo)
         }
-    }
-}
-
-let toolLinkLog = Logger(subsystem: "org.chwezi.toollibrary", category: "link")
-
-@MainActor
-final class ToolLibraryLifecycle: NSObject, UIApplicationDelegate, ObservableObject {
-    @Published private(set) var initialLink: URL?
-
-    func application(_ application: UIApplication,
-                     configurationForConnecting session: UISceneSession,
-                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
-        if let url = options.urlContexts.first?.url {
-            toolLinkLog.notice("Scene connection received a URL")
-            initialLink = url
-        }
-        return session.configuration
-    }
-
-    func takeInitialLink() -> URL? {
-        defer { initialLink = nil }
-        return initialLink
     }
 }
 
