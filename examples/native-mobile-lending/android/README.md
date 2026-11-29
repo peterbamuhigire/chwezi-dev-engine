@@ -29,3 +29,15 @@ The default run checks three cold launches and ten local receipt updates. Use `-
 For manual recovery, force-stop the app and start it with `--ez drop_reply true`. Reserve the drill and leave the pending screen. Relaunch without the extra and use **Check reservation**. The service fixture already has the record. The debug options `late_search`, `repeat_reply`, `long_label`, and `allow_unavailable` exercise stale callbacks, wrong-item and duplicate replies, larger text, and durable rejection. The simulated faults are selected only in debug builds.
 
 Follow the route from native UI and durable storage to the [portable reservation policy](../shared/README.md).
+
+## Run on GitHub Actions
+
+From the repository's Actions page, select **Tool Library Android API 36 trial**, choose **Run workflow**, and select `main`. The workflow provisions an API 36 virtual device with KVM. Download its `tool-library-android-api36-<commit>` artifact for the commit, native screenshots, tree snapshots, raw frame times, and results. An integrity or performance failure makes the run fail and still preserves the evidence it produced.
+
+```sh
+gh workflow run mobile-android-trial.yml --ref main
+gh run list --workflow mobile-android-trial.yml --branch main
+gh run download <run-id>
+```
+
+A push to a branch matching `kaizen/android-ci*` also triggers the trial.

@@ -1,0 +1,62 @@
+{
+  "serial": "emulator-5554",
+  "observations": [
+    "native_search_detail_back",
+    "original_receipt_after_home_and_process_replacement",
+    "one_service_record_after_wrong_and_duplicate_replies",
+    "distinct_attempt_refused_original_receipt_retained",
+    "cancelled_search_late_reply_latest_only",
+    "rejected_attempt_dismissed_after_restart_fresh_intent_completed",
+    "same_process_activity_recreation_large_text_action"
+  ],
+  "measurements_ms": {
+    "cold_catalog_first_display": [
+      1814,
+      4049,
+      2138
+    ],
+    "local_receipt_frame": [
+      1380.48,
+      482.84,
+      724.03,
+      577.5,
+      506.44,
+      500.93,
+      448.48,
+      446.57,
+      830.25,
+      699.08
+    ],
+    "large_text_scroll_frames": [
+      16.831402,
+      50.828219,
+      67.303222,
+      83.554342,
+      86.290846,
+      152.632086,
+      158.173718,
+      150.906985,
+      53.194402,
+      57.582627,
+      216.857547,
+      250.66298,
+      316.786854,
+      188.177887,
+      200.725663
+    ]
+  },
+  "api": 36,
+  "display": {
+    "width_px": 1080,
+    "height_px": 2340,
+    "density_dpi": 440
+  },
+  "performance_run": true,
+  "attempt": {
+    "id": "f8be13ff-2888-47a9-9139-6c00e53fecc7",
+    "tool": "drill-01",
+    "reference": "TL-F8BE13FF"
+  },
+  "status": "failed",
+  "error": "AssertionError: Performance budget missed"
+}

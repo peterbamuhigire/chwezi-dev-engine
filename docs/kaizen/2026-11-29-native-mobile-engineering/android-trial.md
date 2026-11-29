@@ -44,9 +44,19 @@ After the interaction trial, font scale had returned to 1.0. The app was force-s
 
 A normal reservation produced a confirmed receipt before the ten read samples. The debug frame callback measured elapsed time from scheduling the local read to submission of the receipt frame. The median was 2,118.17 ms, with range 1,763.16–2,523.54 ms. All ten missed the 500 ms budget. No injected delay was active. Hardware rendering and representative-user performance remain `NOT_ASSESSED`. [Raw warm Windows samples](android-windows-performance.json)
 
+## Clean hosted Linux trial
+
+The [third hosted run](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228659679) built `8f353034aa1ea2e2250f84394c0e110abc0aa6b8` in 1m02s and ran all 41 Gradle tasks. It used KVM, Emulator 37.3.10.0, Android API 36, and a fresh 1080×2340 / 440 dpi device. Kotlin passed the same 11 vectors. The Android runner completed all seven interaction and integrity observations, yielding `TL-F8BE13FF` after replacing PID 2714 and preserving one reservation record. The [large-text render](android-linux-large-text.png) shows the reserve action after scrolling on the narrower emulator.
+
+The job exited 1 at the performance gate. The three cold app first draws were 1,814, 4,049 and 2,138 ms, median 2,138 ms, with one over 2,500 ms. The ten receipt reads had a 541.97 ms median and a 446.57–1,380.48 ms range, with seven over 500 ms. The 15 large-text scroll frames ranged from 16.83 to 316.79 ms with a 150.91 ms median. [Raw hosted report](android-linux-kvm-report.json), [full run artifact](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46228659679/artifacts/15297620863).
+
+For the ten receipt reopenings the callback occurred `[531.78, 370.87, 422.26, 281.32, 404.79, 297.20, 346.05, 325.07, 435.17, 387.35]` ms after the receipt view was constructed. Median elapsed time in that interval was 379.11 ms. The interval includes layout, rendering and scheduling. Each sample used a fresh process, so it had to construct its receipt view. The duplicate reply test resolved inside a single operation before the UI rendered. These measurements did not isolate a redundant layout rebuild. The app and gate were retained. Three in-process confirmation observations were 253.24, 278.70 and 84.78 ms and are separate from the reopen budget. The callback measures submission to the swap chain. [Android frame-commit API](https://developer.android.com/reference/android/view/ViewTreeObserver#registerFrameCommitCallback(java.lang.Runnable))
+
 ## Portable policy trial
 
 `./gradlew :shared:jvmTest` passed 11 golden cases. Each of ten samples ran 1,000 repetitions of the table with assertions. Windows elapsed milliseconds were `[266.6606, 56.8707, 37.5435, 36.9977, 27.9572, 26.6955, 1.4754, 13.697, 24.5104, 31.1446]` (median 29.55, range 1.48–266.66). JIT warmup, assertions and host load affect these times. Keep the golden vectors across the native UIs. Kotlin/Native framework packaging, Swift bridge integration and bridge diagnosis time remain `NOT_ASSESSED` on the Windows host.
+
+The successful clean hosted Android build observed Kotlin sample times `[26.601654, 7.859637, 5.053155, 2.765761, 3.421195, 6.594649, 3.741737, 0.635644, 0.658558, 3.3512]` ms. JVM assertion-loop timing does not measure Swift interoperability or app launch.
 
 ## Primary references checked 29 November 2026
 
