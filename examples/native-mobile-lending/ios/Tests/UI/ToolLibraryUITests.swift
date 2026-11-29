@@ -68,6 +68,19 @@ final class ToolLibraryUITests: XCTestCase {
         capture("06-accessibility-size", app)
     }
 
+    func testSecondAvailableToolDoesNotShowFirstReceipt() {
+        let app = launch(secondAvailable: true)
+        app.buttons["drill-01"].tap()
+        tapVisible(app.buttons["reserve"], in: app)
+        XCTAssertTrue(app.staticTexts["receipt-reference"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.firstMatch.tap()
+        app.buttons["saw-02"].tap()
+        XCTAssertTrue(app.staticTexts["You already have a reservation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Your reservation is for the cordless drill."].exists)
+        XCTAssertFalse(app.buttons["reserve"].exists)
+        XCTAssertFalse(app.staticTexts["receipt-reference"].exists)
+    }
+
     func testTimingSamples() {
         let app = launch()
         app.buttons["drill-01"].tap()
@@ -97,10 +110,11 @@ final class ToolLibraryUITests: XCTestCase {
         add(attachment)
     }
 
-    private func launch(drop: Bool = false, largeText: Bool = false) -> XCUIApplication {
+    private func launch(drop: Bool = false, largeText: Bool = false, secondAvailable: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchEnvironment["LENDING_TRIAL_ID"] = UUID().uuidString
         if drop { app.launchArguments.append("--drop-acknowledgement") }
+        if secondAvailable { app.launchArguments.append("--second-available-tool") }
         if largeText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }

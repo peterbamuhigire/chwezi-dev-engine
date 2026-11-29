@@ -43,6 +43,33 @@ final class LendingTests: XCTestCase {
         XCTAssertTrue(try JSONFile.load([Answer].self, from: ledger, or: []).isEmpty)
     }
 
+    func testSecondAvailableToolIsADistinctIntent() async throws {
+        let folder = temporaryDirectory()
+        let ledger = folder.appendingPathComponent("service.json")
+        let service = LocalLendingService(ledger: ledger, availableToolIDs: ["drill-01", "saw-02"])
+        let client = Borrowing(journal: folder.appendingPathComponent("client.json"), service: service)
+        guard case .pending(let attempt) = try await client.begin(toolID: "drill-01") else {
+            return XCTFail("Expected first attempt")
+        }
+        let confirmed = try await client.check(attempt)
+        do {
+            _ = try await client.begin(toolID: "saw-02")
+            XCTFail("Expected the single active reservation limit")
+        } catch BorrowingConflict.activeReservation(let existing) {
+            XCTAssertEqual(existing, confirmed)
+        }
+        XCTAssertEqual(try JSONFile.load([Answer].self, from: ledger, or: []).map(\.attempt), [attempt])
+
+        // An independent borrower with a different attempt cannot reserve the drill again.
+        let otherAttempt = Attempt(toolID: "drill-01")
+        let soldOut = try await service.submit(otherAttempt)
+        XCTAssertEqual(soldOut, .unavailable(otherAttempt))
+        // Verify the negative control really was available to the service.
+        guard case .confirmed = try await service.submit(Attempt(toolID: "saw-02")) else {
+            return XCTFail("Expected the alternate tool to be available")
+        }
+    }
+
     func testWrongItemCannotConfirmCurrentAttempt() async throws {
         let folder = temporaryDirectory()
         let client = Borrowing(journal: folder.appendingPathComponent("client.json"),

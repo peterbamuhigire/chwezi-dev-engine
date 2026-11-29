@@ -77,13 +77,8 @@ struct LibraryView: View {
     }
 
     private var reservedTool: Tool? {
-        let toolID: String
-        switch model.reservation {
-        case .pending(let attempt): toolID = attempt.toolID
-        case .confirmed(let receipt): toolID = receipt.attempt.toolID
-        case .ready, .unavailable: return nil
-        }
-        return Tool.catalogue.first { $0.id == toolID }
+        guard let toolID = model.reservation.activeAttempt?.toolID else { return nil }
+        return model.tools.first { $0.id == toolID }
     }
 
     private var reservationSubtitle: String {
@@ -169,8 +164,12 @@ private struct ToolDetail: View {
                 status("No longer available")
                 Text("This tool is on loan. Go back to browse other tools.")
             case .confirmed, .pending:
-                status("You have a reservation")
-                Text("Open Your reservation in the tool library to see its status.")
+                status("You already have a reservation")
+                if let activeID = model.reservation.activeAttempt?.toolID,
+                   let activeTool = model.tools.first(where: { $0.id == activeID }) {
+                    Text("Your reservation is for the \(activeTool.name.lowercased()).")
+                }
+                Text("Go back to the tool library and open Your reservation to see its status.")
             default:
                 if tool.available {
                     status("Available to collect")

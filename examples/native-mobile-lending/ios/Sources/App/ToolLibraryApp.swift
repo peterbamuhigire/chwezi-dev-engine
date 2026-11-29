@@ -8,20 +8,28 @@ struct ToolLibraryApp: App {
     init() {
         let process = ProcessInfo.processInfo
         let root = URL.applicationSupportDirectory.appendingPathComponent("ToolLibrary", isDirectory: true)
+        var tools = Tool.catalogue
         #if DEBUG
         // XCTest provides a unique UUID per scenario. Relaunches keep that UUID.
         let trial = process.environment["LENDING_TRIAL_ID"].flatMap(UUID.init(uuidString:))
         let folder = trial.map { root.appendingPathComponent($0.uuidString, isDirectory: true) } ?? root
         let drop = process.arguments.contains("--drop-acknowledgement") && trial != nil
+        if trial != nil && process.arguments.contains("--second-available-tool") {
+            tools = tools.map { tool in
+                Tool(id: tool.id, name: tool.name, description: tool.description,
+                     symbol: tool.symbol, available: true)
+            }
+        }
         #else
         let folder = root
         let drop = false
         #endif
         let service = LocalLendingService(ledger: folder.appendingPathComponent("service.json"),
+                                          availableToolIDs: Set(tools.filter(\.available).map(\.id)),
                                           dropFirstAcknowledgement: drop)
         _model = State(wrappedValue: LendingModel(client: Borrowing(
             journal: folder.appendingPathComponent("client.json"), service: service
-        )))
+        ), tools: tools))
     }
 
     var body: some Scene {
@@ -36,17 +44,21 @@ struct ToolLibraryApp: App {
 @MainActor
 final class LendingModel {
     private let client: Borrowing
-    private let toolSearch = ToolSearch(service: LocalCatalogue())
+    private let toolSearch: ToolSearch
+    let tools: [Tool]
     var query = ""
     var completedQuery = ""
-    var results: [Tool] = Tool.catalogue
+    var results: [Tool]
     var reservation: Reservation = .ready
     var restoring = true
     var busy = false
     var journalError = false
 
-    init(client: Borrowing) {
+    init(client: Borrowing, tools: [Tool]) {
         self.client = client
+        self.tools = tools
+        self.results = tools
+        self.toolSearch = ToolSearch(service: LocalCatalogue(tools: tools))
     }
 
     func search(_ term: String) async {
@@ -73,6 +85,8 @@ final class LendingModel {
         defer { busy = false }
         do {
             reservation = try await client.begin(toolID: tool.id)
+        } catch BorrowingConflict.activeReservation(let current) {
+            reservation = current
         } catch {
             journalError = true
             return

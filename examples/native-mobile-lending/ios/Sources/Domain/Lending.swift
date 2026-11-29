@@ -16,10 +16,10 @@ struct Tool: Identifiable, Equatable, Sendable {
              symbol: "sawblade", available: false)
     ]
 
-    static func matching(_ query: String) -> [Self] {
+    static func matching(_ query: String, in tools: [Tool] = catalogue) -> [Self] {
         let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !term.isEmpty else { return catalogue }
-        return catalogue.filter { $0.name.localizedCaseInsensitiveContains(term) }
+        guard !term.isEmpty else { return tools }
+        return tools.filter { $0.name.localizedCaseInsensitiveContains(term) }
     }
 }
 
@@ -28,8 +28,10 @@ protocol CatalogueService: Sendable {
 }
 
 struct LocalCatalogue: CatalogueService {
+    let tools: [Tool]
+
     func search(_ query: String) async -> [Tool] {
-        Tool.matching(query)
+        Tool.matching(query, in: tools)
     }
 }
 
@@ -84,6 +86,14 @@ enum Reservation: Codable, Equatable, Sendable {
     case confirmed(Receipt)
     case unavailable(Attempt)
 
+    var activeAttempt: Attempt? {
+        switch self {
+        case .pending(let attempt): attempt
+        case .confirmed(let receipt): receipt.attempt
+        case .ready, .unavailable: nil
+        }
+    }
+
     mutating func accept(_ answer: Answer) -> Bool {
         guard case .pending(let attempt) = self, answer.attempt == attempt else { return false }
         switch answer {
@@ -121,10 +131,13 @@ enum JSONFile {
 
 actor LocalLendingService: ReservationService {
     private let ledger: URL
+    private let availableToolIDs: Set<String>
     private let dropFirstAcknowledgement: Bool
 
-    init(ledger: URL, dropFirstAcknowledgement: Bool = false) {
+    init(ledger: URL, availableToolIDs: Set<String> = Set(Tool.catalogue.filter(\.available).map(\.id)),
+         dropFirstAcknowledgement: Bool = false) {
         self.ledger = ledger
+        self.availableToolIDs = availableToolIDs
         self.dropFirstAcknowledgement = dropFirstAcknowledgement
     }
 
@@ -139,8 +152,7 @@ actor LocalLendingService: ReservationService {
             guard case .confirmed(let receipt) = $0 else { return false }
             return receipt.attempt.toolID == attempt.toolID
         }
-        let available = Tool.catalogue.contains { $0.id == attempt.toolID && $0.available }
-        guard available && !alreadyReserved else { return .unavailable(attempt) }
+        guard availableToolIDs.contains(attempt.toolID), !alreadyReserved else { return .unavailable(attempt) }
 
         let reference = "TL-" + attempt.id.uuidString
         let answer = Answer.confirmed(Receipt(attempt: attempt, reference: reference))
@@ -149,6 +161,10 @@ actor LocalLendingService: ReservationService {
         if dropFirstAcknowledgement { throw ServiceFault.lostAcknowledgement }
         return answer
     }
+}
+
+enum BorrowingConflict: Error, Equatable {
+    case activeReservation(Reservation)
 }
 
 actor Borrowing {
@@ -167,7 +183,11 @@ actor Borrowing {
     func begin(toolID: String) throws -> Reservation {
         let current = try restore()
         switch current {
-        case .confirmed, .pending: return current
+        case .confirmed, .pending:
+            guard current.activeAttempt?.toolID == toolID else {
+                throw BorrowingConflict.activeReservation(current)
+            }
+            return current
         case .ready, .unavailable:
             let next = Reservation.pending(Attempt(toolID: toolID))
             try JSONFile.save(next, to: journal)
