@@ -6,7 +6,7 @@ import subprocess
 import sys
 import unittest
 
-from transfer import return_route
+from transfer import clarify, return_route
 
 
 def exhaustive_state_relaxation(n, edges, depot, required, budget):
@@ -51,6 +51,21 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(position, depot)
             self.assertEqual(cost, expected)
             self.assertTrue(set(visits).issubset(seen))
+
+    def test_endpoint_and_required_visits_are_separate(self):
+        known = {"destination": "warehouse", "objective": "minutes", "budget": 50}
+        result = clarify({"brief": "Which route should the courier take?", "known": known})
+        self.assertEqual(result["questions"], ["Which intermediate visits must every admissible walk include?"])
+
+    def test_decimal_protocol_matches_exact_integer_contract(self):
+        # Build the text directly so the parent process retains its default parser limit.
+        digits = "1" + "0" * 4350
+        request = '{"family":"route_return","input":{"n":2,"depot":0,"visits":[1],"edges":[[0,1,'
+        request += digits + '],[1,0,0]],"time_budget":' + digits + '}}'
+        run = subprocess.run([sys.executable, str(Path(__file__).with_name("transfer.py"))],
+                             input=request + "\n", text=True, encoding="utf-8", capture_output=True, check=True)
+        reply = json.loads(run.stdout, parse_int=str)
+        self.assertEqual((reply["status"], reply["minutes"]), ("ok", digits))
 
     def test_large_exact_return_total(self):
         size = 2 ** 66

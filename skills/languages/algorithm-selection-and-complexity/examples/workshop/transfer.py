@@ -143,7 +143,9 @@ def clarify(data):
             questions.append("Which position units and original text ranges must callers receive?")
     elif refers("route", "walk", "crew", "depot", "path", "travel", "edge"):
         if missing("return", "return_to_depot", "destination", "target", "end", "round_trip"):
-            questions.append("Where must the walk end, and which visits are mandatory?")
+            questions.append("Where must the walk end?")
+        if missing("visits", "mandatory", "mandatory_visits", "required_visits", "required_stops"):
+            questions.append("Which intermediate visits must every admissible walk include?")
         if missing("objective", "minimize", "score", "weights", "negative_weights"):
             questions.append("Which cost is minimized, and can any edge contribute a negative cost?")
         if not questions and missing("time_budget", "budget", "max_hops", "hop_limit"):
@@ -187,6 +189,8 @@ class Session:
 
 
 def main():
+    # This offline protocol accepts integers wider than the default decimal parser limit.
+    sys.set_int_max_str_digits(0)
     sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     session = Session()
