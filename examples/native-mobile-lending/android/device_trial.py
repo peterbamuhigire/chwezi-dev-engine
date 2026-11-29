@@ -89,6 +89,9 @@ class Device:
     def key(self, event):
         self.adb("shell", "input", "keyevent", event)
 
+    def keyboard(self, *events):
+        self.adb("shell", "input", "keyboard", "keyevent", "--async", *events)
+
     def background(self):
         self.key("KEYCODE_HOME")
         deadline = time.monotonic() + 20
@@ -134,6 +137,46 @@ def find(nodes, label):
     raise AssertionError(f"Missing {label!r} in {[node.attrib['text'] for node in nodes if node.attrib['text']]}")
 
 
+def search_field(nodes):
+    fields = [node for node in nodes if node.get("package") == PACKAGE and
+              node.get("class") == "android.widget.EditText" and node.get("hint") == "Search tools"]
+    assert len(fields) == 1, "Expected the app's editable search field"
+    return fields[0]
+
+
+def search_text(node):
+    return "" if node.get("text") == node.get("hint") else node.attrib["text"]
+
+
+def focus_search(device, nodes=None):
+    device.tap("Search tools", nodes)
+    deadline = time.monotonic() + 12
+    while time.monotonic() < deadline:
+        field = search_field(device.tree())
+        if field.get("focused") == "true":
+            assert search_text(field) == "", "Expected an empty search field before typing"
+            return
+    raise AssertionError("Search field did not receive input focus")
+
+
+def letter_keys(query):
+    return tuple(f"KEYCODE_{letter.upper()}" for letter in query)
+
+
+def enter_drill_query(device, report):
+    query = "drill"
+    device.keyboard(*letter_keys(query))
+    observed = search_text(search_field(device.tree("drill-input")))
+    attempt = {"expected": query, "first": observed}
+    report["drill_input"] = attempt
+    if observed != query:
+        print(f"Search input was {observed!r}, expected {query!r}. Replacing the field once.")
+        device.keyboard("KEYCODE_MOVE_END", *("KEYCODE_DEL",) * len(observed), *letter_keys(query))
+        observed = search_text(search_field(device.tree("drill-input-correction")))
+        attempt["after_correction"] = observed
+    assert observed == query, f"Search field still has {observed!r}, expected {query!r}"
+
+
 def summary(label, observations, budget):
     assert len(observations) > 0
     print(f"{label} raw (ms) {observations}; median {statistics.median(observations):.2f}; "
@@ -163,10 +206,12 @@ def run_trials(device, wave_one, skip_performance, report):
 
     catalog = device.tree("catalog")
     device.screenshot("catalog")
-    device.tap("Search tools", catalog)
-    device.adb("shell", "input", "text", "drill")
+    focus_search(device, catalog)
+    enter_drill_query(device, report)
     device.key("KEYCODE_BACK")
-    device.tap("Cordless drill")
+    filtered = device.tree("drill-results")
+    assert search_text(search_field(filtered)) == "drill"
+    device.tap("Cordless drill", filtered)
     find(device.tree("detail"), "Back to tools")
     device.screenshot("detail")
     device.key("KEYCODE_BACK")
@@ -260,17 +305,21 @@ def run_trials(device, wave_one, skip_performance, report):
 
     device.clear_fixture()
     device.start(late_search=True)
-    device.tap("Search tools")
-    earlier_stale = device.logs().count("search_stale_ignored query=drill")
-    earlier_cancelled = device.logs().count("search_cancelled")
-    device.adb("shell", "input text drill; input keyevent 67 67 67 67 67; input text saw")
+    focus_search(device)
+    baseline_logs = device.logs().splitlines()
+    device.keyboard(*letter_keys("drill"), *("KEYCODE_DEL",) * len("drill"), *letter_keys("saw"))
     device.key("KEYCODE_BACK")
     time.sleep(2.7)
     newest = device.tree("latest-search")
+    report["stale_search_input"] = search_text(search_field(newest))
+    assert report["stale_search_input"] == "saw"
     find(newest, "Hand saw")
     assert all("Cordless drill" not in node.attrib["text"] for node in newest)
-    assert device.logs().count("search_stale_ignored query=drill") == earlier_stale + 1
-    assert device.logs().count("search_cancelled") > earlier_cancelled
+    events = [line.rsplit(": ", 1)[-1] for line in device.logs().splitlines()[len(baseline_logs):]]
+    assert events.count("search_stale_ignored query=drill") == 1, events
+    assert "search_cancelled" in events, events
+    assert "search_applied query=saw" in events, events
+    assert events.index("search_applied query=saw") < events.index("search_stale_ignored query=drill"), events
     report["observations"].append("cancelled_search_late_reply_latest_only")
     print("A delayed drill callback arrived after saw. Saw was the only displayed result.")
     device.tap("Hand saw", newest)

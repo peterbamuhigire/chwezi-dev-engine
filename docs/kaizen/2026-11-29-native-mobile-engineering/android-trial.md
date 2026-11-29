@@ -52,6 +52,14 @@ The job exited 1 at the performance gate. The three cold app first draws were 1,
 
 For the ten receipt reopenings the callback occurred `[531.78, 370.87, 422.26, 281.32, 404.79, 297.20, 346.05, 325.07, 435.17, 387.35]` ms after the receipt view was constructed. Median elapsed time in that interval was 379.11 ms. The interval includes layout, rendering and scheduling. Each sample used a fresh process, so it had to construct its receipt view. The duplicate reply test resolved inside a single operation before the UI rendered. These measurements did not isolate a redundant layout rebuild. The app and gate were retained. Three in-process confirmation observations were 253.24, 278.70 and 84.78 ms and are separate from the reopen budget. The callback measures submission to the swap chain. [Android frame-commit API](https://developer.android.com/reference/android/view/ViewTreeObserver#registerFrameCommitCallback(java.lang.Runnable))
 
+## Exact-main input replay
+
+Both attempts of the [published-main run](https://github.com/peterbamuhigire/chwezi-dev-engine/actions/runs/46236413137) entered `drrill` while the harness was sending `drill` with Android's text-input command. The failing tree showed the actual field and zero results. App logs showed the successive queries `d`, `dr` and `drrill`. The earlier successful journey and the exact-main failures remain part of the evidence.
+
+The harness now waits for focus on the native editable field, sends paired hardware key events, and reads the exact field value from the accessibility tree. It records the initial value and permits one reported replacement if needed. A second mismatch fails the run. The stale-search trial sends both queries as one keyboard sequence with no correction, verifies that the field is `saw`, and requires the saw result to be applied before the old drill callback is rejected. All launch and receipt budgets are unchanged. [Android 16 shell input implementation](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android16-release/services/core/java/com/android/server/input/InputShellCommand.java)
+
+Local harness controls exercised delayed focus, exact input, one successful correction, a second mismatch that failed, and the ordered shell arguments for the race. These controls used a simulated ADB transport and UI tree. The changed input path requires a fresh emulator run.
+
 ## Portable policy trial
 
 `./gradlew :shared:jvmTest` passed 11 golden cases. Each of ten samples ran 1,000 repetitions of the table with assertions. Windows elapsed milliseconds were `[266.6606, 56.8707, 37.5435, 36.9977, 27.9572, 26.6955, 1.4754, 13.697, 24.5104, 31.1446]` (median 29.55, range 1.48–266.66). JIT warmup, assertions and host load affect these times. Keep the golden vectors across the native UIs. Kotlin/Native framework packaging, Swift bridge integration and bridge diagnosis time remain `NOT_ASSESSED` on the Windows host.
