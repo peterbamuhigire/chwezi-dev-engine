@@ -13,3 +13,5 @@ Ten unique supplied Markdown works were read in two sequential local passes, cov
 The owning maintainer will reassess on 13 December 2026 or sooner after a material change. See [open findings and triggers](06-next-cycle.md). No live rollout or customer data was used.
 
 An independently held-back ingress test preserved the conflict at both cutoffs and all three dated manual queries received the expected disposition. A subsequent display correction names the sites with missing outcomes in each opening period.
+
+After the site-specific action fix, the original presentation case and three fresh cases met the independent action and percentage criteria (0/4 before, 4/4 after). Both revisions returned the correct counts in all four. One local browser opening exceeded the one-second target. Fifteen repeat opens were within budget. The representative supervisor trial remains open.

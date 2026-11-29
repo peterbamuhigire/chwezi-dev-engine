@@ -77,3 +77,9 @@ Repeat revisions: 8ec50744642f4c1b1a2ce195574ce52e4af326ec, bd77e613bb26ef19fa8d
 - repeat, isolated-test_recovery, exit 1. ERROR: test_live_driver_death_reattaches_same_gate (test_recovery.RecoveryTests.test_live_driver_death_reattaches_same_gate), FAIL: test_live_driver_death_reattaches_same_gate (test_recovery.RecoveryTests.test_live_driver_death_reattaches_same_gate)
 
 A candidate analytics description exceeded the catalogue limit. It was shortened and the registry and routing were rechecked. The broad hook suite has host-load-sensitive shell fixtures. Runs are shown separately. The operational decision still depends on class-level costs and review capacity.
+
+## Operator presentation retest
+
+The focused Community suite passed 25/25. An independent browser test reproduced all four corrected actions and rate displays at 320 CSS pixels, desktop width and 200% equivalent. The action remained visible without horizontal overflow. Some long site names wrap within words at 320 pixels. Exact counts remain in the accessible table. A representative supervisor and assistive-technology session remain unassessed.
+
+For the default 5,058-byte report, the first 320-pixel Chrome run recorded DOMContentLoaded at 4,896 ms. A repeat across 320, 360 and 1,280 CSS pixels (five new pages per width) measured 14.2–146.9 ms, with the full action in view on all 15. The one-second local budget was exceeded on the initial observation. These timings exclude browser process startup and do not establish production network performance.
