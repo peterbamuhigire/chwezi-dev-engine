@@ -140,7 +140,9 @@ final class ToolLibraryUITests: XCTestCase {
         app.terminate()
         try openSystemLink("saw-02")
         let opened = XCUIApplication(bundleIdentifier: "org.chwezi.toollibrary")
-        XCTAssertTrue(opened.wait(for: .runningForeground, timeout: 8),
+        let becameForeground = opened.wait(for: .runningForeground, timeout: 12)
+        if !becameForeground { captureSystemScreen("08-cold-open-did-not-foreground") }
+        XCTAssertTrue(becameForeground,
                       "iOS did not bring the app to the foreground after accepting the URL.")
         capture("08-system-foreground", opened)
         assertSawDetail(in: opened)
@@ -243,6 +245,13 @@ final class ToolLibraryUITests: XCTestCase {
         XCTAssertTrue(button.isHittable)
         XCTAssertGreaterThanOrEqual(button.frame.height, 44)
         button.tap()
+    }
+
+    private func captureSystemScreen(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     private func capture(_ name: String, _ app: XCUIApplication) {

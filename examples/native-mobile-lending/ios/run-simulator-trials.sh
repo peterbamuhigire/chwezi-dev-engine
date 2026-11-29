@@ -68,8 +68,11 @@ print(next(device["udid"] for device in devices if device["name"] == sys.argv[1]
         xcrun xcresulttool export attachments --path "artifacts/$tag.xcresult" \
             --output-path "artifacts/$tag-attachments" || result=1
     fi
-    xcrun simctl spawn "$udid" log show --last 25m --style compact \
-        --predicate 'subsystem == "org.chwezi.toollibrary" AND category == "link"' > "artifacts/$tag-link-lifecycle.log" 2>&1
+    {
+        xcrun simctl get_app_container "$udid" org.chwezi.toollibrary app
+        xcrun simctl spawn "$udid" log show --last 25m --style compact \
+            --predicate '(subsystem == "org.chwezi.toollibrary" AND category == "link") OR ((process == "SpringBoard" OR process == "runningboardd" OR process == "launchservicesd") AND eventMessage CONTAINS[c] "org.chwezi.toollibrary")'
+    } > "artifacts/$tag-link-lifecycle.log" 2>&1
     if [[ "$tag" != transfer || "$result" -ne 0 ]]; then
         xcrun simctl shutdown "$udid"
     fi
