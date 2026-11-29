@@ -8,6 +8,8 @@ import sys
 import tempfile
 import time
 import unittest
+import os as _os, tempfile as _tempfile  # noqa: E401
+_os.environ.setdefault('JIDOKA_HOST_DIR', _tempfile.mkdtemp(prefix='jidoka-host-test-'))  # never share the real host governor
 
 DRIVER = Path(__file__).resolve().parents[1] / 'driver.py'
 sys.path.insert(0, str(DRIVER.parent))

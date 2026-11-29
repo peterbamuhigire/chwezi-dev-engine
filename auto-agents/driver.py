@@ -98,6 +98,9 @@ def config(lane=None):
         if type(d.get(k,1)) not in (int,float) or not math.isfinite(d.get(k,1)) or d.get(k,1)<=0: raise Stop(k+' must be finite and positive')
     for k in ('max_network_retries','max_publish_retries'):
         if type(d.get(k,0)) is not int or d.get(k,0)<0: raise Stop(k+' must be a nonnegative integer')
+    import governor
+    try: governor.validate(d.get('memory'))
+    except ValueError as e: raise Stop(str(e))
     return d
 
 def timestamp(): return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -227,6 +230,11 @@ def preflight(cfg):
         print('WARNING: the runner worktree '+str(work)+' is inside .git. Claude Code refuses every edit under .git '
               '(and sandboxed agents may treat it as read-only), so sessions end without commits. '
               'Set worktree_root in config.json, for example "../'+ROOT.name+'-autorun".')
+    import governor
+    m=governor.policy(cfg)
+    print('MEMORY: host governor '+('on' if m['enabled'] else 'OFF')+'; '+str(m['total_mb'])+' MB RAM, '+str(m['reserve_mb'])+' MB reserved; '
+          'at most '+str(m['max_agents'])+' agent sessions and '+str(m['max_gates'])+' verification jobs at once across every JAD run on this PC; '
+          'gate cap '+(str(m['gate_limit_mb'])+' MB' if m['gate_limit_mb'] else 'none')+'; priority '+m['priority']+'. Live view: driver.py host')
     print('READY: '+('lane '+cfg['lane']+'; ' if cfg.get('lane') else '')+cfg['runner']+'; plan '+cfg['plan']+'; '+str(len(cfg['verify']))+' slice checks and '+str(len(cfg.get('final_verify',[])))+' final checks.')
     print('Authentication, test services and semantic acceptance remain project-specific checks. Publication: '+str(cfg['publish']).lower())
     return 0
@@ -264,7 +272,7 @@ def run(cfg, base, resume_only=False, recover=False):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=('check','run','resume','recover','start','status','watch','stop','cancel'))
+    p.add_argument('action',choices=('check','run','resume','recover','start','status','watch','stop','cancel','host'))
     p.add_argument('--interval',type=float,default=5)
     p.add_argument('--once',action='store_true')
     p.add_argument('--lane',help='run, inspect or stop one lane (auto-agents/lanes/LANE.json)')
@@ -273,6 +281,10 @@ def main():
         base=status_path(args.lane)
         if args.action=='status':
             show(base)
+            return 0
+        if args.action=='host':
+            import governor
+            print(governor.snapshot(config(args.lane)))
             return 0
         if args.action=='watch':
             from execution import watch

@@ -12,6 +12,7 @@ import time
 import uuid
 
 import durable
+import governor
 
 
 USAGE_TERMS = ('usage limit', 'hit your limit', 'session limit reached', 'weekly limit', '5-hour limit', 'out of extra usage')
@@ -57,9 +58,10 @@ def provider_limit(message, now=None):
 
 
 TERMINAL = {'done', 'stopped', 'blocked'}
-# Keys that only relocate files; they do not change what a run means, so they
-# stay out of the configuration digest and an unfinished run can be moved.
-LOCATION_KEYS = {'worktree_root'}
+# Keys that only relocate files or pace the host; they do not change what a run
+# means, so they stay out of the configuration digest: an unfinished run can be
+# moved, and its memory settings tuned, without invalidating verified work.
+LOCATION_KEYS = {'worktree_root', 'memory'}
 # Transport failures reported by the agent CLI when the model API is unreachable.
 NETWORK_TERMS = ("can't reach the api server", 'enotfound', 'eai_again', 'econnreset', 'econnrefused',
                  'etimedout', 'network error', 'connection error', 'socket hang up')
@@ -83,6 +85,10 @@ def worktree_path(root, cfg, base):
         lane = cfg.get('lane')
         return folder.resolve() / (('lane-' + lane + '-' if lane else '') + cfg['runner'])
     return Path(base) / 'worktrees' / cfg['runner']
+
+
+# Job kinds the host memory governor admits, and the pool each uses.
+HOST_KINDS = {'agent': 'agent', 'verifying': 'gate', 'integrating': 'gate'}
 
 
 class Halted(Exception):
@@ -115,6 +121,7 @@ class Execution:
         # shared by every lane and the default run of the repository.
         self.shared = self.base.parent.parent if lane else self.base
         self.state = {}
+        self.job_timeout = float('inf')
 
     def save(self, state=None, reason=None, **fields):
         if state is not None:
@@ -173,13 +180,23 @@ class Execution:
         The runner publishes from its worktree, so pulling the target into the owner checkout
         brings the run's own plan edits (Aqar 27 Nov 2026). When the owner HEAD is an ancestor
         of the worktree HEAD, the run already holds every owner commit, so its intent is not new.
-        An owner commit the run lacks still blocks.
+        Owner commits the run lacks are also accepted when they leave this file exactly as it
+        is at the merge base with the run (Garage 29 Nov 2026: a runner upgrade committed after
+        pulling the run's slices). An owner commit the run lacks that changes the file still blocks.
         """
         if not self.work.exists() or not self.state.get('run_id'):
             return False
         root = self.a.git(self.a.ROOT, 'rev-parse', 'HEAD')
-        if self.a.call(['git', 'merge-base', '--is-ancestor', root, self.head()], self.work).returncode:
-            return False
+        run_head = self.head()
+        if self.a.call(['git', 'merge-base', '--is-ancestor', root, run_head], self.work).returncode:
+            path = self.cfg['plan'] if key == 'root_plan_blob' else self.cfg.get('plan_contract')
+            base = self.a.git(self.work, 'merge-base', root, run_head, check=False)
+            if not path or not base:
+                return False
+            at_base = self.a.git(self.work, 'rev-parse', '--verify', '-q', base + ':' + path, check=False)
+            at_root = self.a.git(self.a.ROOT, 'rev-parse', '--verify', '-q', root + ':' + path, check=False)
+            if not at_base or at_root != at_base or at_root != blob:
+                return False
         self.event('owner_checkout_followed', key=key, previous=self.state.get(key), blob=blob, root_head=root)
         self.save(**{key: blob})
         return True
@@ -414,20 +431,40 @@ class Execution:
                     accepted += [argv[:2] + skills + rest, argv[:2] + rest]
             if spec['argv'] not in accepted or Path(spec['cwd']).resolve() != self.work.resolve():
                 self.fail('Saved job command or working directory changed.')
+            grant = None
         else:
-            durable.prepare(folder, argv, self.work, timeout, input_text,
-                            self.cfg.get('login_mode', 'plan') if kind == 'agent' else 'inherit')
-        if durable.inspect(folder)['state'] == 'prepared':
-            self.owner_intent()
-            if time.time() >= self.state['deadline']:
-                self.fail('Saved job was never launched; STOP or expired run budget prevents a new launch.')
-            if (self.base / 'STOP').exists():
-                # Nothing ran: drop the unlaunched job and stop cleanly. The
-                # pending record is unchanged, so a resumed run repeats this step.
-                reason = 'STOP requested before the ' + kind + ' job launched; nothing ran'
-                self.clear_operation()
-                self.event('launch_withheld', kind=kind, job_id=op['id'])
-                raise Halted(reason)
+            # A new job waits for the host memory governor BEFORE its identity is fixed, so time
+            # spent waiting comes out of the run budget, not out of the job's own timeout.
+            grant = self.admit(kind, op, folder)
+            try:
+                if grant is not None and grant.waited:
+                    timeout = max(1, min(timeout, self.state['deadline'] - time.time()))
+                durable.prepare(folder, argv, self.work, timeout, input_text,
+                                self.cfg.get('login_mode', 'plan') if kind == 'agent' else 'inherit')
+            except BaseException:
+                if grant is not None:
+                    grant.close()
+                raise
+        try:
+            if durable.inspect(folder)['state'] == 'prepared':
+                self.owner_intent()
+                if time.time() >= self.state['deadline']:
+                    self.fail('Saved job was never launched; STOP or expired run budget prevents a new launch.')
+                if (self.base / 'STOP').exists():
+                    # Nothing ran: drop the unlaunched job and stop cleanly. The
+                    # pending record is unchanged, so a resumed run repeats this step.
+                    reason = 'STOP requested before the ' + kind + ' job launched; nothing ran'
+                    self.clear_operation()
+                    self.event('launch_withheld', kind=kind, job_id=op['id'])
+                    raise Halted(reason)
+                if grant is None:
+                    grant = self.admit(kind, op, folder)  # prepared by an earlier driver, never launched
+        except BaseException:
+            if grant is not None:
+                grant.close()
+            raise
+        # The job's own time limit as fixed in its identity (the budget-cut checks compare against it).
+        self.job_timeout = durable.read_spec(folder)['timeout']
         self.save(kind, '', job_id=op['id'], log=str(folder / 'output.log'), action=argv[0])
         last = [0.0]
         def observe(status):
@@ -435,11 +472,38 @@ class Execution:
                 self.save(job_state=status['state'], job_heartbeat=status.get('heartbeat_at'),
                           last_output_at=status.get('last_output_at'), output_bytes=status.get('output_bytes', 0))
                 last[0] = time.monotonic()
-        result = durable.wait(folder, observe=observe, cancel=lambda: (self.base / 'CANCEL').exists())
-        self.event(kind + '_receipt', job_id=op['id'], outcome=result['state'], exit=result.get('exit_code'))
+        try:
+            result = durable.wait(folder, observe=observe, cancel=lambda: (self.base / 'CANCEL').exists())
+        finally:
+            if grant is not None:
+                grant.close()
+        if result.get('peak_memory_mb') and kind in HOST_KINDS:
+            governor.record_peak(self.a.ROOT, HOST_KINDS[kind], result['peak_memory_mb'])
+        self.event(kind + '_receipt', job_id=op['id'], outcome=result['state'], exit=result.get('exit_code'),
+                   **{k: result[k] for k in ('peak_memory_mb', 'memory_cap_hit') if result.get(k)})
         self.credit_suspension(op['id'], result)
         self.owner_intent()
         return result, durable.tail(folder / 'output.log'), op
+
+    def admit(self, kind, op, folder):
+        """Wait for the host memory governor before launching a new agent or verification job."""
+        if kind not in HOST_KINDS:
+            return None  # A git push is light; it never queues behind heavy jobs.
+        grant = governor.admit(
+            HOST_KINDS[kind], self.cfg, self.a.ROOT, job_id=op['id'],
+            on_wait=lambda reason: self.save('waiting_memory', reason),
+            should_stop=lambda: (self.base / 'STOP').exists() or time.time() >= self.state['deadline'])
+        if grant is None:
+            self.clear_operation()
+            self.event('launch_withheld', kind=kind, job_id=op['id'], reason='host memory wait')
+            raise Halted('STOP requested or run budget reached while waiting for host memory; nothing ran')
+        if grant.limits:
+            folder.mkdir(parents=True, exist_ok=True)
+            durable.write_json(folder / 'limits.json', grant.limits)
+        if grant.waited >= 1:
+            self.event('memory_admitted', kind=kind, job_id=op['id'], waited=round(grant.waited, 1),
+                       expected_mb=grant.expected)
+        return grant
 
     def credit_suspension(self, job_id, result):
         """Give the run budget back the time the host slept during a job, once per job."""
@@ -635,6 +699,7 @@ class Execution:
                 result, output, op = self.job('agent', self.agent, min(cfg['session_timeout_seconds'], remaining), self.prompt(pending))
                 if result['state'] != 'passed':
                     committed = not self.dirty() and self.head() != op['before']
+                    remaining = min(remaining, self.job_timeout)  # a memory wait may have shortened it
                     if (result['state'] == 'timed_out' and remaining < cfg['session_timeout_seconds'] and not committed
                             and not float(result.get('suspended_seconds') or 0)
                             and cfg.get('recovery_policy') == 'local-only'):
@@ -1088,6 +1153,7 @@ class Execution:
                         self.clear_operation()
                         self.event('verification_replay', index=index, attempt=retries)
                         return
+                remaining = min(remaining, self.job_timeout)  # a memory wait may have shortened it
                 if (result['state'] == 'timed_out' and remaining < configured and not slept
                         and cfg.get('verification_replay_safe', False)):
                     # The run budget, not the gate, set this timeout (Aqar 27 Nov 2026: a 5400 s gate
@@ -1310,6 +1376,10 @@ def render(base):
     if state.get('retry_at'):
         lines.append('Next probe: ' + stamp(state['retry_at']) + ' (provider reset time unconfirmed)')
     lines += ['Budget ends: ' + stamp(state['deadline'])]
+    try:
+        lines += governor.snapshot().splitlines()[:2]
+    except (OSError, ValueError):
+        pass
     if state.get('plan_contract') and state.get('worktree'):
         try:
             data = durable.read_json(Path(state['worktree']) / state['plan_contract'])

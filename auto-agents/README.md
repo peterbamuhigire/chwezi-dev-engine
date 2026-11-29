@@ -6,7 +6,7 @@ This is a project-local runner for Codex and Claude Code, sequential by default 
 
 ## Current capabilities and evidence
 
-Release **2.3.10**, checked on **17 November 2026**, provides:
+Release **2.3.10**, checked on **17 November 2026**, provides (later releases are in [CHANGES.md](CHANGES.md); 2.6.0 adds the host memory governor described below):
 
 - Separate agent-session, verification-job and overall run budgets, with expensive checks reserved for completion candidates when configured.
 - Persisted job identity, verified revisions, quota-wait probes and recovery records. Reattach to a running check after observer failure; reconcile interrupted work under the declared replay policy.
@@ -48,6 +48,38 @@ Commit the tools and a bounded plan under `docs/plans/` (or the existing configu
 
 Do not run another orchestrator against the same worktree or shared test resources. Isolate databases and other services across concurrent repositories. Missing executables and invalid contracts fail before a model call; project-specific service/auth readiness still belongs in the plan.
 
+## Host memory governor (2.6.0)
+
+Every JAD run on a PC, in every repository, lane and engine copy, admits its heavy work through one shared host folder (`%LOCALAPPDATA%\Jidoka\host` on Windows, `~/.local/state/jidoka/host` elsewhere). Before 2.6.0 each run limited only itself, so several runs could start agent sessions and PHP or Node test suites together until the machine ran out of memory. Now an agent session or verification job starts only when:
+
+1. no earlier JAD job of its kind is queued on the host (first come, first served);
+2. fewer than `max_agents` agent sessions, or `max_gates` verification and integration jobs, are running across the whole PC;
+3. for an agent session, no verification job is waiting for memory: gates finish slices, so agent sessions give way to them;
+4. available physical memory, minus the job's expected footprint, stays at or above `reserve_mb`, and no other JAD job started in the last `settle_seconds` (a job that has just started has not yet grown to its working size).
+
+Memory alone never holds back a job that would be the only JAD job running, or one that has waited `max_wait_seconds` while no other job of its kind runs, so every run progresses. The check-and-claim step runs under one host-wide lock. A job counts while its runner or its job supervisor holds its marker, so a job reattached after its driver restarted is still counted. A new job waits before its timeout is fixed, so waiting comes out of the run budget, not the job's own time. While it waits, the run shows `WAITING_MEMORY` with the reason (for example "2000 MB available; this job needs about 2560 MB and 1559 MB stays reserved for the desktop; 2 other JAD job(s) running"). STOP and the run budget end the wait with nothing launched. A `git push` never queues.
+
+Running jobs are also contained. Every process a job starts runs at below-normal priority, so the desktop stays responsive. On Windows, a verification job also runs under a job-object memory cap (`gate_limit_mb`). The automatic cap is 8192 MB or twice the repository's largest recorded gate peak, whichever is higher. Parallel tools count in full: PHPStan starts one worker per CPU unless `parallel.maximumNumberOfProcesses` is set. A runaway test suite then fails its own allocations instead of exhausting the PC. The job log gets a `[jidoka]` line naming the cap, and the gate's repair feedback carries it to the next agent. Each job's peak memory is written to its receipt (`peak_memory_mb`) and to the host's `peaks.json`. The next estimate for the same repository and kind is 1.2 x its largest recent peak, so a 60 MB Python check stops reserving the 2.5 GB a PHP suite needs.
+
+Configure it with an optional `memory` object in `config.json`. Every key is optional; the defaults are derived from the machine:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | `false` turns admission off for this repository. `JIDOKA_GOVERNOR=off` turns it off for the process. |
+| `reserve_mb` | max(1024, 10% of RAM) | Memory left for the desktop and OS. |
+| `agent_mb` / `gate_mb` | 1024 / 2560 | Expected footprint before any peak is recorded. |
+| `max_agents` | min(6, usable RAM / `agent_mb`) | Agent sessions at once across the PC. |
+| `max_gates` | min(CPUs / 4, usable RAM / `gate_mb`) | Verification and integration jobs at once across the PC. |
+| `gate_limit_mb` | max(8192, 2 x `gate_mb`, 2 x largest gate peak) | Job-object cap per verification job (Windows); `0` = none. |
+| `agent_limit_mb` | `0` | Cap per agent session. Off by default, because a killed session loses its work. |
+| `priority` | `below_normal` | `normal`, `below_normal` or `idle` for every process in a job. |
+| `settle_seconds` / `poll_seconds` | 20 / 15 | Spacing between launches, and the wait poll. |
+| `max_wait_seconds` | 900 | After this wait, memory no longer blocks a job when no other job of its kind runs. |
+
+Repositories share the host's slots, so host-wide keys (`enabled`, `reserve_mb`, `max_agents`, `max_gates`, `priority`, `settle_seconds`, `poll_seconds`, `max_wait_seconds`) are best set once, in `settings.json` in the host folder. Those values win over every repository's `config.json`. An invalid file is ignored.
+
+`memory` stays out of the run's configuration digest, so it can be tuned during an unfinished run. `driver.py host` (any repository) prints the host's memory and the JAD jobs holding slots; `check` prints a `MEMORY:` line, and `watch` shows the first two lines of the same view. Admission happens when a job is first launched. A job that is already running when its driver restarts is reattached and stays counted through its supervisor's marker. Jobs from runs on older JAD versions are seen only through available memory. A process outside JAD (a browser, an IDE) is seen only through available memory. On Windows 11 (15.2 GB RAM, 29 Nov 2026) the cap, priority class and peak readout pass the checks in `tests/test_governor.py`. A live multi-repository run under memory pressure is `NOT_ASSESSED`.
+
 ## Preserve the approved task definitions
 
 When `plan_contract` is configured, both the Markdown plan and JSON sidecar must
@@ -60,7 +92,10 @@ list ordering alone does not change the definitions.
 The runner rechecks the owner plan and sidecar before each new operation and
 after receiving its result, including before accepting a candidate. Uncommitted
 edits, deletion or a different committed blob block further work. Unrelated
-owner-checkout edits do not block the run. These checks happen at operation
+owner-checkout edits do not block the run. A different blob is accepted when the
+owner checkout only pulled the run's own published slices, or when the owner
+commits the run lacks leave the plan (or sidecar) exactly as it is at their merge
+base with the run, for example a runner upgrade committed after a pull (2.5.8, 2.6.1). These checks happen at operation
 boundaries; they do not cancel an already running job or detect a change that is
 made and restored between checks. Use `cancel` when the current job must stop.
 

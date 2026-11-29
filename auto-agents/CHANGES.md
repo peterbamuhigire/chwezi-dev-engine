@@ -12,6 +12,55 @@ Read this before you update another copy of the runner tools: the community copy
 
 The community copy (`chwezi-engine-agents`) was at 2.2.7 on 19 Nov 2026, so it lacks every entry below.
 
+## 2.6.1 (29 Nov 2026): an owner commit the run lacks no longer blocks when it leaves the plan alone
+
+- **Why:** Garage (29 Nov 2026). The 2.6.0 propagation committed the runner upgrade in Garage's owner checkout and rebased it onto `origin/main`. That pulled 266 of the run's published slices, which edit the plan. The owner plan blob (`85e9273`) differed from the one saved at run start (`621a247`). The owner HEAD now held two runner commits the run lacked, so the 2.5.8 rule (owner HEAD is an ancestor of the worktree HEAD) did not apply. Garage's watchdog recovery then blocked every 5 minutes with "The owner checkout plan changed". Yet the plan at the owner HEAD was byte-identical to the plan at the merge base with the run (`538471e`, slice 382): no owner intent was new.
+- **What:** `Execution.owner_follows_run` also follows the owner checkout when the owner HEAD is not an ancestor of the run, provided the plan (or plan-contract) blob at the owner HEAD equals the blob at `merge-base(owner HEAD, worktree HEAD)` and the observed blob. Owner commits the run lacks that change the plan or contract still block, as before. The same `owner_checkout_followed` event is written.
+- **Tests:** `test_owner_commit_the_run_lacks_that_leaves_the_plan_alone_does_not_block` in `tests/test_contract_authority.py`. On 2.6.0 it fails with "Owner plan or contract changed during this run". `test_owner_plan_commit_the_run_lacks_still_blocks_after_catching_up` still passes. Windows, 29 Nov 2026: 189 tests, 188 passed, 1 skipped.
+- **Files:** `execution.py`, `tests/test_contract_authority.py`, `README.md`, `CHANGES.md`, `manifest.json`.
+- **Porting notes:** no configuration key, spec field or digest change. Propagate while runs are stopped or blocked. Owner checkouts can now take runner upgrades during an unfinished run without blocking it.
+- **Research record:** registered in `chwezi-agentic-research/data/reference/jidoka_releases.csv`.
+
+## 2.6.0 (29 Nov 2026): a host-wide memory governor admits every JAD job on the PC
+
+- **Why:** owner report (29 Nov 2026): with JAD running across several repositories, the PC ran so many processes at once that it nearly overheated. JAD is installed in 18 checkouts on this PC (15.2 GB RAM, 12 logical CPUs; 3.4 GB available before any run). Each run limited only itself: `gate_slots` counted per repository, and nothing limited agent sessions. Concurrent runs, each with lanes, therefore started agent CLIs and PHP/Node suites with no machine-wide limit. The same day the owner raised PHP `memory_limit` to 2 GB, so one test process may now use 2 GB.
+- **What:** new `governor.py`. `Execution.job` asks it for admission before preparing a new agent job (`agent` pool) or verification or integration job (`gate` pool); a git push skips it. Because admission happens before the job identity is fixed, a memory wait comes out of the run budget: the timeout is then the remaining budget, and the 2.5.7/2.5.9 budget-cut checks compare against the job's actual timeout (`job_timeout`). Admission works as follows:
+  - Tickets are FIFO per pool, kernel-locked, in `%LOCALAPPDATA%\Jidoka\host`. The count-check-claim step runs under one host-wide `admission.lock`.
+  - A job is admitted when fewer than `max_agents` / `max_gates` jobs of its kind run and available physical memory minus its expected footprint stays at or above `reserve_mb`. No JAD job may have started within `settle_seconds`. An agent session also gives way while a verification job waits for memory and gate slots are free.
+  - Memory never blocks a job that would be the only JAD job running, or one that has waited `max_wait_seconds` (900) while no job of its kind runs.
+  - A job counts while its runner holds `<id>.runner.mutex` or its supervisor holds `<id>.worker.mutex`. A job reattached after its driver restarted therefore stays counted.
+  - While waiting, the run saves `waiting_memory` with the reason. STOP or the budget ends the wait with a `launch_withheld` event and `Halted`.
+  - Ticket unlinks and probes tolerate Windows sharing violations.
+  - Host-wide keys can be set once in the host's `settings.json`, which wins over each repository.
+
+  Containment and observability:
+  - The grant writes `limits.json` (outside the job identity). The supervisor holds the worker marker and applies a below-normal priority class to the whole job object (`nice` on POSIX).
+  - Gates get a `JobMemoryLimit` cap on Windows, by default max(8192 MB, 2 x the repository's largest gate peak).
+  - The supervisor's heartbeat survives `MemoryError` at the cap. The receipt records `peak_memory_mb` (`PeakJobMemoryUsed`, or `RUSAGE_CHILDREN` on POSIX).
+  - A capped Windows job that fails at the cap, or prints an out-of-memory message (PHP's own `memory_limit` message excluded), records `memory_cap_hit` and gets a `[jidoka]` explanation in its log.
+  - Estimates are 1.2 x the largest of the last 10 peaks (floor 256 MB).
+  - New optional `memory` config object (validated, and out of the config digest), `driver.py host`, a `MEMORY:` line in `check` and host lines in `watch`. `JIDOKA_GOVERNOR=off` and `JIDOKA_HOST_DIR` are available for operators and tests.
+- **Review:** an independent Opus review of the first draft found these defects, all fixed before release:
+  - gate starvation behind agents;
+  - a ticket unlink sharing violation that could block a run;
+  - a slot lost when the runner restarted;
+  - memory wait time not taken out of the job timeout;
+  - a 5 GB cap that could fail parallel PHPStan or PHPUnit gates;
+  - a mislabelled PHP `memory_limit` error;
+  - a race across the two pools.
+- **Tests:** `tests/test_governor.py` (21 tests):
+  - defaults, validation and the memory verdict;
+  - lone-job admission, waiting and stopping, admission once memory frees, and the slot cap;
+  - settle spacing, agents giving way to a gate, the bounded wait, and a job staying counted after its runner lets go;
+  - host settings overriding repository settings, peak-driven estimates and caps, the kill switch, and the digest exclusion;
+  - STOP during a memory wait withholding the launch, and a memory wait shortening the job timeout to the budget;
+  - Windows: the below-normal priority class (0x4000) seen by the child, the peak recorded, a 300 MB cap stopping an 800 MB allocation with the explanation, and a job without `limits.json` running as before.
+
+  Existing suites now use a temporary `JIDOKA_HOST_DIR`.
+- **Files:** `governor.py` (new), `durable.py`, `execution.py`, `driver.py`, `tests/test_governor.py` (new), the existing test modules (host isolation line), `README.md`, `CHANGES.md`, `manifest.json`.
+- **Porting notes:** no spec field or job-identity change; jobs prepared before 2.6.0 reattach unchanged and run without limits. Add `governor.py` and `tests/test_governor.py` with `release.py --add`. Behaviour changes on install: at most `max_gates` verification jobs and `max_agents` sessions run at once across the PC, so concurrent runs may queue where they previously ran together. Per-repository `gate_slots` still applies inside a repository. Propagate while runs are stopped or blocked. Once every copy is on 2.6.0, every run shares one host queue. A run still on an older version is not governed, though its memory use still counts against the free-memory check.
+- **Research record:** pre-registration amendment and `jidoka_releases.csv` row in `chwezi-agentic-research`.
+
 ## 2.5.9 (28 Nov 2026): an agent session cut short by the run budget stops the run instead of blocking it
 
 - **Why:** Garage (27 Nov 2026). Session 127 of run `a2843ca3` was launched with less budget left than its 10,800 s session limit. The deadline cut it off at 21:24 local, and the run blocked with "agent timed_out; inspect job log and reconcile worktree". It had already used its 2 local recovery attempts, so the local-only reconcile path did not apply. Garage's own watchdog recovered it at 21:33. Aqar has no such watchdog. This is the agent-session form of the 2.5.7 gate defect: the session was never allowed its configured time, so the run had not failed.

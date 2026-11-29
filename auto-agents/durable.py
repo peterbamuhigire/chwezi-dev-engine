@@ -151,11 +151,33 @@ def detached(argv, cwd, log):
                                 close_fds=True, **kwargs)
 
 
-def windows_job():
+PRIORITY_CLASSES = {'normal': 0x20, 'below_normal': 0x4000, 'idle': 0x40}
+NICE_LEVELS = {'normal': 0, 'below_normal': 10, 'idle': 19}
+
+
+def read_limits(folder):
+    """Optional host-governor limits for this job (not part of the job's identity)."""
+    try:
+        value = read_json(Path(folder) / 'limits.json')
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(value, dict):
+        return {}
+    memory_mb = value.get('memory_mb')
+    priority = value.get('priority')
+    marker = value.get('host_marker')
+    return {'memory_mb': memory_mb if type(memory_mb) is int and memory_mb > 0 else 0,
+            'priority': priority if priority in PRIORITY_CLASSES else 'normal',
+            'host_marker': marker if isinstance(marker, str) and marker else None}
+
+
+def windows_job(limits=None):
     """Put this dedicated supervisor in a kill-on-close job BEFORE spawning work.
 
     The non-inherited handle lives until this process exits. Descendants cannot
     break away. If nested assignment is unavailable, fail before executing work.
+    `limits` may add a job-wide committed-memory cap (`memory_mb`) and a priority
+    class (`priority`) that every process in the job inherits.
     """
     from ctypes import wintypes as w
     class Basic(ctypes.Structure):
@@ -184,11 +206,46 @@ def windows_job():
     handle = kernel.CreateJobObjectW(None, None)
     info = Extended()
     info.BasicLimitInformation.LimitFlags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    limits = limits or {}
+    if limits.get('memory_mb'):
+        info.BasicLimitInformation.LimitFlags |= 0x200  # JOB_OBJECT_LIMIT_JOB_MEMORY
+        info.JobMemoryLimit = limits['memory_mb'] * 1024 * 1024
+    if limits.get('priority', 'normal') != 'normal':
+        info.BasicLimitInformation.LimitFlags |= 0x20  # JOB_OBJECT_LIMIT_PRIORITY_CLASS
+        info.BasicLimitInformation.PriorityClass = PRIORITY_CLASSES[limits['priority']]
     if not handle or not kernel.SetInformationJobObject(handle, 9, ctypes.byref(info), ctypes.sizeof(info)):
         raise ctypes.WinError(ctypes.get_last_error())
     if not kernel.AssignProcessToJobObject(handle, kernel.GetCurrentProcess()):
         raise ctypes.WinError(ctypes.get_last_error())
     return handle  # Deliberately not closed until supervisor process exit.
+
+
+# PHP's own 'Allowed memory size ... exhausted' is its memory_limit, not the job cap, so it is not listed.
+OUT_OF_MEMORY = ('memoryerror', 'out of memory', 'cannot allocate memory',
+                 'heap out of memory', 'std::bad_alloc', 'outofmemoryerror', 'insufficient memory',
+                 'not enough memory', 'paging file is too small')
+
+
+def out_of_memory(log):
+    """True when the end of a job's output shows a failed memory allocation."""
+    return any(term in tail(log).lower() for term in OUT_OF_MEMORY)
+
+
+def job_peak_mb(handle):
+    """Peak committed memory of the whole job in MB (Windows), or None."""
+    from ctypes import wintypes as w
+    # JOBOBJECT_EXTENDED_LIMIT_INFORMATION: basic (64 bytes on 64-bit), IO (48), then four SIZE_T
+    # fields; the call needs the exact structure size.
+    size = ctypes.sizeof(ctypes.c_size_t)
+    basic = 64 if size == 8 else 48
+    buffer = (ctypes.c_byte * (basic + 48 + 4 * size))()
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.QueryInformationJobObject.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD, ctypes.c_void_p]
+    kernel.QueryInformationJobObject.restype = w.BOOL
+    if not kernel.QueryInformationJobObject(handle, 9, buffer, ctypes.sizeof(buffer), None):
+        return None
+    offset = basic + 48 + 3 * size  # PeakJobMemoryUsed is the fourth SIZE_T
+    return ctypes.c_size_t.from_buffer(buffer, offset).value // (1024 * 1024)
 
 
 SUSPEND_GAP = 30.0  # seconds without a supervisor tick (normally 0.25 s) count as host sleep
@@ -408,7 +465,18 @@ def worker(folder):
             state.update(state='cancelled', exit_code=None, finished_at=time.time())
             write_json(folder / 'result.json', state)
             return 0
-        job_handle = windows_job() if os.name == 'nt' else None
+        limits = read_limits(folder)
+        if os.name != 'nt':
+            limits['memory_mb'] = 0  # the job-object cap exists only on Windows
+        host_hold = None
+        if limits.get('host_marker'):
+            # Keep this job counted by the host memory governor for as long as it runs,
+            # even if the runner that launched it exits. Released with this process.
+            try:
+                host_hold = Lease(limits['host_marker']).__enter__()
+            except (Busy, OSError):
+                host_hold = None
+        job_handle = windows_job(limits) if os.name == 'nt' else None
         env = os.environ.copy()
         if spec['login_mode'] == 'plan':
             for key in ('OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN'):
@@ -419,9 +487,11 @@ def worker(folder):
         with input_path.open('rb') as source, (folder / 'output.log').open('ab', buffering=0) as output:
             command = list(spec['argv'])
             command[0] = shutil.which(command[0]) or command[0]
+            nice = NICE_LEVELS.get(limits.get('priority', 'normal'), 0)
             child = subprocess.Popen(command, cwd=spec['cwd'], stdin=source,
                                      stdout=output, stderr=subprocess.STDOUT, env=env,
-                                     start_new_session=(os.name != 'nt'))
+                                     start_new_session=(os.name != 'nt'),
+                                     preexec_fn=(lambda: os.nice(nice)) if os.name != 'nt' and nice else None)
             state['child_pid'] = child.pid
             state['keep_awake'] = keep_awake()
             clock = ActiveClock()
@@ -438,7 +508,10 @@ def worker(folder):
                     child.kill()
                     break
                 state['heartbeat_at'] = time.time()
-                write_heartbeat(folder / 'result.json', state)
+                try:
+                    write_heartbeat(folder / 'result.json', state)
+                except MemoryError:
+                    pass  # the child is at the job's memory cap; the next tick or the receipt will write
                 time.sleep(0.25)
             code = child.wait()
             if os.name != 'nt':
@@ -446,6 +519,25 @@ def worker(folder):
                     os.killpg(child.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+            peak = None
+            try:
+                if job_handle is not None:
+                    peak = job_peak_mb(job_handle)
+                else:
+                    import resource
+                    rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+                    peak = rss // (1024 * 1024) if sys.platform == 'darwin' else rss // 1024
+            except (OSError, ImportError, ValueError):
+                pass
+            if peak:
+                state['peak_memory_mb'] = peak
+            cap = limits.get('memory_mb')
+            if cap and code != 0 and terminal is None and (
+                    (peak and peak >= cap * 0.9) or out_of_memory(folder / 'output.log')):
+                state['memory_cap_hit'] = cap
+                output.write(('\n[jidoka] This job reached its memory cap of %d MB and its allocations failed. '
+                              'Reduce the memory the checks use (for example run fewer test processes at once), '
+                              'or raise memory.gate_limit_mb in auto-agents/config.json.\n' % cap).encode('utf-8'))
             state.update(state=terminal or ('passed' if code == 0 else 'failed'), exit_code=code,
                          finished_at=time.time(), heartbeat_at=time.time())
             write_json(folder / 'result.json', state)
