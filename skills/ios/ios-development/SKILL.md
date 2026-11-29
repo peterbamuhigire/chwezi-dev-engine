@@ -1,6 +1,6 @@
 ---
 name: ios-development
-description: Use when building, architecting, or reviewing native iOS apps with Swift, SwiftUI, structured concurrency, module boundaries, security, tests, and performance. Own native iPhone navigation, Dynamic Type, VoiceOver focus restoration and other iOS accessibility behavior; use platform-capabilities for Apple integrations and mobile-platform-operations for release.
+description: Use when building or reviewing native iOS apps for iPhone or iPad with Swift, SwiftUI navigation, concurrency, Xcode, VoiceOver focus restoration, Dynamic Type, architecture and tests. Route Apple integrations to platform-capabilities and release to mobile-platform-operations.
 metadata:
   portable: true
   compatible_with:
