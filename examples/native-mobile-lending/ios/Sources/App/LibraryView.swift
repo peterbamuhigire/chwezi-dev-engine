@@ -33,10 +33,26 @@ struct LibraryView: View {
             .task(id: model.query) { [query = model.query] in await model.search(query) }
         }
         .onOpenURL(perform: openLink)
-        .alert("Tool link unavailable", isPresented: $unavailableLink) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Browse the library to find a tool.")
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if unavailableLink {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Tool link unavailable")
+                        .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                        .accessibilityIdentifier("tool-link-unavailable")
+                    Text("Browse the library to find a tool.")
+                    Button {
+                        unavailableLink = false
+                    } label: {
+                        Text("Dismiss")
+                            .frame(minHeight: 44)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
+                .background(.regularMaterial)
+            }
         }
         .task {
             await model.restore()

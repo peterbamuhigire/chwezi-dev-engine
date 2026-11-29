@@ -136,8 +136,14 @@ final class ToolLibraryUITests: XCTestCase {
         app.launchEnvironment.removeValue(forKey: "LENDING_TRIAL_DEEP_LINK")
         app.open(try XCTUnwrap(URL(string: "toollibrary://tool/saw-02")))
         XCTAssertTrue(app.staticTexts["Hand saw"].waitForExistence(timeout: 5))
+        app.terminate()
         app.open(try XCTUnwrap(URL(string: "toollibrary://tool/missing")))
-        XCTAssertTrue(app.alerts["Tool link unavailable"].waitForExistence(timeout: 5))
+        let unavailable = app.staticTexts["tool-link-unavailable"]
+        XCTAssertTrue(unavailable.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.searchFields.firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["Hand saw"].exists)
+        app.buttons["Dismiss"].tap()
+        XCTAssertFalse(unavailable.exists)
     }
 
     func testResponsiveLaunchMetric() {
