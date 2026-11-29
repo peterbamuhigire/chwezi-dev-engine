@@ -73,3 +73,18 @@ The independent reviewer ran the ordinary CLIs against separately frozen inputs 
 - Replay started with zero observed labels and backfilled to eight against unchanged predictions. The known-good rule restored the same decisions. Across three local runs, centroid p95 was .026-.114 ms, rollback was 4.60-7.29 ms, and peak process working set was 21.25-21.32 MiB. The process figure includes the interpreter and differs from traced allocations during inference. Billing remains `NOT_ASSESSED`.
 
 The cohort is synthetic and small. These results support the local fallback decision and the tests for rejecting a candidate. They leave any claim about accuracy at a real repair site unassessed. Reopen the release decision only with representative opening messages, matured dispositions and observed reviewer capacity.
+
+### What happened to the eight adjudicated openings
+
+Rows are observed labels. The four count columns show the actual output. Precision is zero when the method made no prediction for that class. Abstentions remain visible when calculating recall.
+
+| Method | Observed | Routine | Parts | Priority | Abstain | Precision | Recall |
+|---|---|---:|---:|---:|---:|---:|---:|
+| rule | routine | 3 | 0 | 0 | 0 | 0.375 | 1.000 |
+| rule | parts | 3 | 0 | 0 | 0 | 0.000 | 0.000 |
+| rule | priority | 2 | 0 | 0 | 0 | 0.000 | 0.000 |
+| centroid | routine | 2 | 0 | 0 | 1 | 1.000 | 0.667 |
+| centroid | parts | 0 | 1 | 0 | 2 | 1.000 | 0.333 |
+| centroid | priority | 0 | 0 | 0 | 2 | 0.000 | 0.000 |
+
+Five of the eight known outcomes fell in the model’s abstention column. The sixth abstention was on an opening with a pending label. All six used a staff slot at decision time. Neither method raised a false priority alert in this panel. Do not treat zero alerts as evidence that the dispatch policy is effective.
