@@ -106,6 +106,14 @@ class RetrievalTest(unittest.TestCase):
         self.assertEqual(cases["scope-unknown"]["reason"], "unknown_topic")
         self.assertEqual(cases["negation"]["claim"], "Do not unclip the orange tag.")
 
+    def test_non_calendar_date_cannot_select_the_wrong_revision(self):
+        queries = [{**self.queries[0], "as_of": "2026-W31-1"}]
+        with self.assertRaisesRegex(ValueError, "expected calendar date"):
+            retrieval.compare(self.manual, queries)
+        self.manual[0]["valid_until"] = "2026-W31-1"
+        with self.assertRaisesRegex(ValueError, "expected calendar date"):
+            retrieval.compare(self.manual, self.queries)
+
     def test_existing_topic_does_not_answer_warranty_question(self):
         queries = [{"id": "warranty", "text": "Does the drive lock have a warranty?",
                     "as_of": "2026-10-15", "expected_ids": [], "expected_claim": None}]

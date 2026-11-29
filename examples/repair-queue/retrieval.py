@@ -21,7 +21,10 @@ RANK_DEPTH = 3
 def require_date(value):
     if not isinstance(value, str) or len(value) != 10:
         raise ValueError("expected calendar date YYYY-MM-DD")
-    return date.fromisoformat(value)
+    parsed = date.fromisoformat(value)
+    if parsed.isoformat() != value:
+        raise ValueError("expected calendar date YYYY-MM-DD")
+    return parsed
 
 
 def validate_manual(manual):
