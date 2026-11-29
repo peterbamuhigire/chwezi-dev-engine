@@ -1,0 +1,23 @@
+{
+  "api": 36,
+  "serial": "emulator-5580",
+  "apkSha256": "953bae858719be337c8fcf25379e4d6567a9d4ca92e4def5c06791b7903e4fc2",
+  "before": {
+    "window_animation_scale": "0",
+    "transition_animation_scale": "0",
+    "animator_duration_scale": "0"
+  },
+  "tested": {
+    "window_animation_scale": "0",
+    "transition_animation_scale": "0",
+    "animator_duration_scale": "0"
+  },
+  "receipt": "TL-12B007C7",
+  "serviceRecordCount": 1,
+  "passed": true,
+  "after": {
+    "window_animation_scale": "0",
+    "transition_animation_scale": "0",
+    "animator_duration_scale": "0"
+  }
+}

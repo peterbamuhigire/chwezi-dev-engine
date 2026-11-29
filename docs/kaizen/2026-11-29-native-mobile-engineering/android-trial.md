@@ -58,6 +58,10 @@ For the ten receipt reopenings the callback occurred `[531.78, 370.87, 422.26, 2
 
 The successful clean hosted Android build observed Kotlin sample times `[26.601654, 7.859637, 5.053155, 2.765761, 3.421195, 6.594649, 3.741737, 0.635644, 0.658558, 3.3512]` ms. JVM assertion-loop timing does not measure Swift interoperability or app launch.
 
+## Recovery with Android system animations disabled
+
+On a fresh read-only Pixel 9 Pro API 36 emulator, the window, transition and animator duration scales each read zero before, during and after the trial. With the debug APK installed, open the drill, reserve it with the dropped-reply fixture enabled, then choose **Check reservation**. The visible reference matched the service record and the service held exactly one entry. The first attempt was interrupted by Android's System UI timeout dialog. A second boot and a harness that waited for the application controls completed the task. This observation covers this screen flow with animations disabled. Vestibular comfort and participant task completion require a person. [Settings and result](android-motion-off.json) · [Rendered receipt](android-motion-off.png).
+
 ## Primary references checked 29 November 2026
 
 - Use saved UI arguments for search and selection and durable storage for the attempt. Recheck on a platform API or process restoration change. [Save UI states](https://developer.android.com/topic/libraries/architecture/saving-states)
