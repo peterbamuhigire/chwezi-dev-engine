@@ -1,6 +1,6 @@
 ---
 name: python-data-analytics
-description: Compare outcomes by site and period, reconcile missing observations and subgroup rates, or compute complex analytics, KPIs, cohort/funnel/retention metrics, financial math (IRR/NPV/amortization), statistical tests, anomaly detection, or geospatial analytics in Python and pandas (including the pandas 3 copy-on-write upgrade) — for cases where SQL alone gets unwieldy.
+description: Compare outcomes by site and period, subgroup rates and missing observations. Use Python/pandas for cohort, funnel, retention and KPI analysis, IRR/NPV/amortization, statistical tests, anomalies, geospatial analysis and pandas 3 copy-on-write when SQL gets unwieldy.
 metadata:
   portable: true
   compatible_with:
