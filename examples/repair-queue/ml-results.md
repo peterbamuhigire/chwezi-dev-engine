@@ -1,0 +1,50 @@
+# Repair queue triage, manual and replay evidence
+
+Run these from the repository root with Python 3.13.7. The examples use the standard library and original synthetic inputs. See the [frozen study](ml-preregistration.md) for assumed review costs, stop conditions and sample design. Ticket events follow the repair-network field names used by ingestion. This benchmark has a purpose-built labelled cohort and does not assert a join to the separate ingest reconciliation ledger.
+
+```sh
+python -B examples/repair-queue/triage.py
+python -B examples/repair-queue/triage.py --leaky-control
+python -B examples/repair-queue/retrieval.py
+python -B examples/repair-queue/production.py
+python -B -m unittest discover -s examples/repair-queue -p test_ml.py -v
+```
+
+Use `--tickets` and `--labels` together to replay JSON arrays. The ticket array requires `ticket_id, group_id, site, revision, opened_at, effective_at, observed_at, text`. The disposition array requires `ticket_id, label, observed_at`. Only opening text reaches the scorer. Use `--manual` and `--queries` for replacements matching the supplied [passages](fixtures/manual-passages.json) and [queries](fixtures/manual-queries.json). Use `production.py --output PATH` to retain bundles and evidence in a new isolated directory under that path.
+
+## Original route
+
+At `bfe2f172` the Python ML reference ran a multinomial Naive Bayes example with 18 training and six test tickets. It learned 203 terms. Held-out recall was 2/3 urgent and 3/3 routine. That separate fixture had no development policy, group or site and time holdout and no replay of delayed labels. The adaptation metadata example reported inference `NOT_ASSESSED`. The original curated retrieval example ranked the expected passage first in both relevant cases and caught one unsupported claim. Its negation ablation demonstrated the false acceptance produced by judging against normalised text alone. These routes used different cases and remain available.
+
+## Triage
+
+The default run evaluates 63 input versions consolidated to 30 train, 12 development and 12 holdout groups. The learned model fits cosine centroids from the 118-term TF-IDF vocabulary of training openings. Development threshold costs for 0, .05, .10, .15, .20 and .30 were 0, 0, 3, 3, 6 and 12 assumed staff-minutes. Each sent two priority notifications. The frozen tie-break selected 0. A zero margin or no vocabulary match still abstains. The margin is the difference between the nearest and next-nearest centroids and has no probability interpretation.
+
+| Slice and method | Macro-F1 | Coverage | Priority alerts | False priority alerts | Missed priority | Assumed staff-minutes |
+|---|---:|---:|---:|---:|---:|---:|
+| Development rule | .638 | 12/12 | 3 | 2 | 1/2 | 45 |
+| Development centroid | 1.000 | 12/12 | 2 | 0 | 0/2 | 0 |
+| Cedar rule | .700 | 12/12 | 2 | 1 | 1/2 | 37 |
+| Cedar centroid | .867 | 12/12 | 1 | 0 | 1/2 | 25 |
+
+Cedar class sizes were seven routine, three parts and two priority. With columns routine, parts, priority, abstain, the rule's confusion rows were `6,0,1,0`, `1,2,0,0`, `1,0,1,0`. Centroid rows were `7,0,0,0`, `0,3,0,0`, `1,0,1,0`. The CLI emits unrounded per-class precision, recall and F1. Cedar priority precision improved from 1/2 to 1/1. Both methods sent the sizzling loom ticket to routine when the dispatcher needed immediate review. Retain the rule and staffed review. Lower fixture cost does not meet the zero missed-priority gate.
+
+The deliberately leaky CLI exits 2 with `inference accepts only the opening text field`. The tests also alter a later ticket note and a held-out label and confirm that fitting and threshold selection remain unchanged. They reject group or normalised duplicate text crossing the partition and reject a label predating prediction.
+
+## Manual
+
+Both rankers returned Recall@3 1.000 and MRR@3 .917 over six queries with relevant current passages. Five claims had valid supporting spans and all three required abstentions succeeded. Retain plain overlap.
+
+- The local shift card ranked first for `current-authority`. The answer cited the governing 90-second instruction at rank two. The same manual returned 30 seconds on 31 August and excluded that passage on its 1 September expiration date.
+- For `conflicting-peers`, both applicable passages were retrieved. Their disagreement prevented an answer. `obsolete-only` had no current passage. `scope-unknown` abstained even with lexical hits. The tray tag answer preserved the original negation.
+- The query oracle is evaluated after answering. Changing its expected claim leaves the retrieved passages and returned extract unchanged. This deterministic extraction example has no generated answer quality measurement.
+
+## Production replay
+
+The genuine centroid model runs on saved synthetic opening text. Fault injection alters a bundle on disk, removes it from the active path and sends invalid request input. A fresh active load rejects the altered artifact, a missing model returns an abstention, and rollback reloads the identified rule. All 12 rule decisions after rollback matched their saved baseline. The training data, model, configuration, feature contract and code each have a distinct manifest ID.
+
+The first assessment had eight observed labels and four pending. It could establish no matured priority outcome. When the final four labels arrived, the same decision log exposed one missed priority. Replaying duplicate decisions produced identical scores. The replay saw 44 unseen token occurrences out of 84 at Cedar. The operational verdict was to retain the staffed rule.
+
+One Windows run yielded 300 warm observations per route. Rule p50/p95/p99 were 0.0160/0.0403/0.0508 ms. Centroid was 0.0379/0.0814/0.1026 ms. Peak traced inference allocation was 1,778/1,962 bytes, rule/centroid. The bundle files were 679/9,808 bytes and rollback took 6.6733 ms. These are local measurements and vary across runs. Memory tracing was a separate pass and reports Python allocations during warm serving. Production throughput, end-to-end latency, staffing costs and billing remain `NOT_ASSESSED`.
+
+The Python Software Foundation 3.13 reference was checked on 29 November 2026 for the scoped contracts of [perf_counter_ns and process_time_ns](https://docs.python.org/3.13/library/time.html), [allocation tracing](https://docs.python.org/3.13/library/tracemalloc.html) and [SHA-256](https://docs.python.org/3.13/library/hashlib.html). These APIs were exercised on the installed patch version above. Recheck on interpreter or measurement changes. Content hashes detect drift against the expected ID. An authenticated release registry and protection against malicious replacement of both the pointer and the bundle are outside this local exercise.

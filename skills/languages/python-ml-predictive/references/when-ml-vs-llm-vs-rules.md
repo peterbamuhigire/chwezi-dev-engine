@@ -46,3 +46,7 @@ Record the population, time window, action threshold, error counts, review capac
 - When labels, permissions, representative evaluation data, or a safe correction path are missing, keep the decision open and record what must be measured.
 
 For current scikit-learn APIs, check the [official documentation](https://scikit-learn.org/stable/) for the installed version. This example intentionally uses no third-party package and makes no scikit-learn compatibility claim.
+
+## Test an unfamiliar site
+
+The [repair queue trial](../../../../examples/repair-queue/ml-results.md#triage) adds grouping across duplicate tickets and later revisions, label availability cutoffs, a development-only threshold and a same-period comparison at an unseen site. It fits a TF-IDF class-centroid model and retains the rule and staffed review when both candidates miss a rare priority case.
