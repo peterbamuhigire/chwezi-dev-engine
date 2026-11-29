@@ -112,6 +112,7 @@ architecture review.
 
 ## References
 
+- [Run the workshop planner](examples/workshop/README.md) for precedence and cycle witnesses, constrained travel, weighted jobs, event windows, label offsets, numerical cancellation and bounded field schedules.
 - [Algorithm selection matrix](references/algorithm-selection-matrix.md)
 
 ## Capability Contract
