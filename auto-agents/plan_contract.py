@@ -64,6 +64,9 @@ def _rebased_into_head(root: Path, revision: str) -> bool:
 
 
 TASK_STATES = {"pending", "running", "blocked", "complete"}
+# Optional task labels (2.7.0, R14) so runner and interactive work can be compared on matched tasks.
+TASK_LABELS = {"class": {"feature", "fix", "refactor", "test", "docs", "chore", "infra"},
+               "size": {"S", "M", "L"}, "risk": {"low", "medium", "high"}}
 RESULTS = {"PASS", "FAIL", "NOT_ASSESSED"}
 ID_RE = re.compile(r"^[A-Z][A-Z0-9_-]{1,31}$")
 SHA_RE = re.compile(r"^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$")
@@ -163,7 +166,13 @@ def validate_contract(data: Any, root: str | Path) -> dict[str, Any]:
     root_path = Path(root).resolve()
     errors: list[str] = []
     try:
-        contract = _object(data, "contract", {"schema_version", "tasks"})
+        contract = _object(data, "contract", {"schema_version", "tasks"}, {"approval"})
+        if "approval" in contract:
+            approval = _object(contract["approval"], "approval", {"by", "at", "acceptance_digest"})
+            _text(approval["by"], "approval.by")
+            _text(approval["at"], "approval.at")
+            if not isinstance(approval["acceptance_digest"], str) or not re.fullmatch(r"[a-f0-9]{64}", approval["acceptance_digest"]):
+                raise ContractError("approval.acceptance_digest must be a 64-character SHA-256 digest")
         if type(contract["schema_version"]) is not int or contract["schema_version"] != 1:
             raise ContractError("schema_version must be 1")
         if not isinstance(contract["tasks"], list) or not contract["tasks"]:
@@ -174,7 +183,11 @@ def validate_contract(data: Any, root: str | Path) -> dict[str, Any]:
         criterion_specs: dict[str, dict] = {}
         for index, raw_task in enumerate(contract["tasks"]):
             where = f"tasks[{index}]"
-            task = _object(raw_task, where, {"id", "title", "depends_on", "scope", "acceptance", "state", "evidence"})
+            task = _object(raw_task, where, {"id", "title", "depends_on", "scope", "acceptance", "state", "evidence"},
+                           set(TASK_LABELS))
+            for label, allowed in TASK_LABELS.items():
+                if label in task and task[label] not in allowed:
+                    raise ContractError(f"{where}.{label} must be one of {sorted(allowed)}")
             task_id = _id(task["id"], f"{where}.id")
             if task_id in tasks:
                 raise ContractError(f"duplicate task ID: {task_id}")
@@ -370,6 +383,65 @@ def definition_digest(data: dict) -> str:
                           'tasks': sorted(definitions, key=lambda item: item['id'])},
                          sort_keys=True, separators=(',', ':'), ensure_ascii=True)
     return hashlib.sha256(encoded.encode('utf-8')).hexdigest()
+
+
+def acceptance_digest(data: dict) -> str:
+    """What the owner approves (2.7.0, R3): every acceptance criterion, independent of order and progress."""
+    items = []
+    for task in data.get('tasks', []):
+        for criterion in task.get('acceptance', []):
+            items.append([task.get('id'), criterion.get('id'), criterion.get('description'),
+                          criterion.get('commands'), criterion.get('cwd'), criterion.get('evidence_oracle')])
+    encoded = json.dumps(sorted(items, key=lambda item: (str(item[0]), str(item[1]))),
+                         sort_keys=True, separators=(',', ':'), ensure_ascii=True)
+    return hashlib.sha256(encoded.encode('utf-8')).hexdigest()
+
+
+def approval_error(data: dict) -> str | None:
+    """None when the owner's recorded approval matches the current acceptance criteria."""
+    approval = data.get('approval') if isinstance(data, dict) else None
+    if not approval:
+        return 'Acceptance checks are not approved by the owner; run driver.py approve --by NAME and commit the contract'
+    if approval.get('acceptance_digest') != acceptance_digest(data):
+        return ('Acceptance checks are not approved by the owner in their current form (changed since ' +
+                str(approval.get('at')) + '); run driver.py approve --by NAME again and commit the contract')
+    return None
+
+
+def cross_check(data: dict, plan_text: str | None, require_class: bool = False) -> list[str]:
+    """R2 mechanical cross-checks between the Markdown plan and its contract (R14 labels when required).
+
+    plan_text None skips the plan-name check."""
+    errors = []
+    for task in data.get('tasks', []):
+        task_id = task.get('id', '')
+        if task_id and plan_text is not None and not re.search(r'(?<![A-Za-z0-9_-])' + re.escape(task_id) + r'(?![A-Za-z0-9_-])', plan_text):
+            errors.append(f'contract task {task_id} is not named in the plan')
+        if require_class:
+            missing = [key for key in TASK_LABELS if key not in task]
+            if missing:
+                errors.append(f'contract task {task_id} lacks {", ".join(missing)}')
+    return errors
+
+
+def _covers(a: str, b: str) -> bool:
+    a, b = a.strip('/').replace('\\', '/'), b.strip('/').replace('\\', '/')
+    return a == b or b.startswith(a + '/') or a.startswith(b + '/')
+
+
+def lane_overlaps(contracts: dict[str, dict]) -> list[str]:
+    """R2: paths that two lanes' unfinished tasks both own (equal, or one inside the other)."""
+    owned = []
+    for lane, data in contracts.items():
+        for task in data.get('tasks', []):
+            if task.get('state') != 'complete':
+                owned += [(lane, task.get('id'), path) for path in task.get('scope', [])]
+    found = []
+    for i, (lane_a, task_a, path_a) in enumerate(owned):
+        for lane_b, task_b, path_b in owned[i + 1:]:
+            if lane_a != lane_b and _covers(path_a, path_b):
+                found.append(f'lanes {lane_a} ({task_a}) and {lane_b} ({task_b}) both write {min(path_a, path_b, key=len)}')
+    return found
 
 
 def load_contract(path: str | Path) -> Any:

@@ -12,6 +12,57 @@ Read this before you update another copy of the runner tools: the community copy
 
 The community copy (`chwezi-engine-agents`) was at 2.2.7 on 19 Nov 2026, so it lacks every entry below.
 
+## 2.7.1 (12 Dec 2026): default Codex runs to GPT-6.3 Astra
+
+- **Why:** Peter selected Astra 6.3 for Codex. Unpinned projects previously inherited different host defaults.
+- **What:** The Codex adapter supplies `--model gpt-6.3-astra` when the runner arguments supply neither a model nor a profile. Explicit selections, Claude, permissions and effort stay under owner control.
+- **Tests:** The adapter regression in `tests/test_recovery.py` covers both skill modes, explicit model flags, configuration overrides, profiles and Claude isolation.
+- **Files:** `driver.py`, `tests/test_recovery.py`, `README.md`, `CHANGES.md`, `manifest.json`.
+- **Porting notes:** Propagate with drivers stopped. Review project-owned Codex pins separately because they override this default.
+
+## 2.7.0 (10 Dec 2026): field changes R1–R14 from the token-economy study
+
+- **Why:** the study *Token economy of agentic delivery* (paper v2.0, 6 Dec 2026, Table R1) measured 22 days of Jidoka and Kaizen runs on five PCs and proposed fourteen changes, each with its field evidence and the measure that would show it worked:
+  - R1: 92 of 198 blocks came from the plan (Table F4), many from owner edits made during a run.
+  - R2: 14 invalid contracts; 4 blocks waiting for other lanes.
+  - R3: 211 of 1,211 AI reviews failed work that had passed its checks.
+  - R4: 74 failed agent sessions; one lane passed six full gates without publishing (Table F7).
+  - R5: cost per accepted slice ranged from $0.54 to $5.88 (Table F3); run-budget blocks (2.5.7, 2.5.9).
+  - R8: 110 recoveries, operator minutes NOT_ASSESSED.
+  - R9: two gates never failed in 48 runs and used 1.78 hours (Table F6).
+  - R10: 27.3% and 14.0% of read calls repeated a file (Table F5); one plan reached 272 KB.
+  - R11: Opus and Sonnet arms differed in cost and first-pass yield, on different work.
+  - R12: usage limits on three days; a host nearly overheated (2.6.0).
+  - R13: results could not be split by release; commit-subject proxies only.
+  - R14: the runner/interactive comparison rests on 10 interactive sessions (Table F2).
+
+  R6 and R7 (review receipts and review rounds) belong to the Kaizen phase runner and the site driver, which have a review stage; Jidoka has none.
+- **What:**
+  - R13 (`evidence.py`, new): every event carries `release`; `started` carries `config_digest`; `blocked` carries `block_class` (repeated_failure, approval_missing, plan_invalid, plan_amended, agent_failed, verification_limit, stop_or_budget, infrastructure, waiting_lanes); `accepted` carries the slice range (`from`, `commits`, `slice`, `task_ids`, `trailer_share`). The prompt asks for `Jidoka-Run/Task/Kind/Attempt` commit trailers.
+  - R1 (`amend.py`, new): a committed owner change to the plan or contract is recorded (`owner_amendment_seen`) and merged into the worktree at the next slice boundary (`owner_amendment_adopted`), after `fetch` shows it on the remote target when publishing. A conflict or an unpushed owner commit stops the run with `owner_amendment_waiting`. A new run inherits a waiting amendment. Uncommitted owner edits still block.
+  - R2, R3, R14 (`plan_contract.py`, `driver.py`): optional task `class`, `size`, `risk`; optional `approval` with an acceptance digest; `cross_check` (contract tasks the plan does not name; missing labels when required) and `lane_overlaps`; new actions `check-plan`, `approve --by`, `install-hook`; keys `require_approval`, `require_task_class`.
+  - R4: a gate failure signature (volatile text removed, sha256) and a patch signature (`git patch-id --stable`) per slice; the slice stops with a `repeated_failure` event when either recurs `max_same_failure` times (default 2).
+  - R5: `slice_seconds`, `slice_tokens` (Claude transcripts; null when absent or Codex) and `within_budget` on `accepted`; optional `slice_budget`, enforced only before repair sessions.
+  - R8: `recover --cause --minutes --note` logs `deliberate_recovery` with the block it ends; `stop`/`cancel` log operator acts; each block writes `BLOCK.md`.
+  - R9: every gate is timed (`key`, `seconds`); `gate-stats.json`; optional `gate_order: adaptive` and `gate_skip`.
+  - R10: the prompt names files the last three accepted slices changed (`CONTEXT:`) and, above `plan_split_bytes`, asks for completed phases to be archived (`PLAN SIZE:`, event `plan_size`).
+  - R11: optional `model_assignment` (Claude): arms alternate by slice number, stay with a slice through repairs and restarts, and are recorded on `agent_receipt` and `accepted`.
+  - R12: the host governor appends each admission decision to `admissions.jsonl`; provider limits write `usage_limit` (`kind`, `reset_in`, `job_id`).
+  - `config()` now validates every key through `validate_config`.
+- **Review (9 Dec 2026):** an independent Opus review of the whole branch, and a second review by a parallel session, found these defects. All were fixed before release, each with a test that failed first:
+  - an amendment adopted after the completion gate became the verified checkpoint with no gate, so the run ended `done` without acting on it. The merge is now a pending candidate that is gated, and a plan already marked DONE gets one reassessment session (`OWNER AMENDMENT:` prompt);
+  - adoption could absorb an unverified worktree commit. It now waits (`unverified`);
+  - the owner contract was validated after the merge. It is now validated before;
+  - the wait messages said "resume", which does nothing for a stopped run. They now say `driver.py start`;
+  - the pre-commit hook also ran inside run worktrees. It now exits in linked worktrees;
+  - `check-plan` failed when lanes share one contract. Contracts are now checked once against all their plans;
+  - `recover` kept the repeated-failure records and the slice clock, so it blocked or stopped again at once. It now clears both;
+  - Slice and Final gates shared one statistics key. The key now carries a hash of the whole command.
+- **Tests:** `tests/test_field_changes.py` (new, 62 tests) and a new governor test. Changed expectations under R1: four tests in `tests/test_contract_authority.py` (`test_live_owner_plan_change_blocks_next_worker_for_both_hosts` now expects the merged owner change to be gated before it is obeyed; an owner plan commit the run lacks is now recorded as an amendment, not a block; `test_owner_plan_commit_the_run_lacks_still_blocks_after_catching_up` is renamed `test_owner_plan_commit_the_run_lacks_is_recorded_as_amendment`) and `test_owner_plan_change_does_not_reinterpret_saved_operation` in `tests/test_recovery.py`. Windows, 9 Dec 2026, after the review fixes: 252 tests, 251 passed, 1 skipped (2.6.1: 189). `scripts/test_engine.py`: 560 passed, 14 skipped, 1 failed (`test_no_banned_family_in_engine` on three 28 Nov art-trial HTML files under `docs/kaizen/`, present on `main` before this release); `tests.maintenance.test_maintenance`: 7 OK.
+- **Files:** `evidence.py` (new), `amend.py` (new), `execution.py`, `driver.py`, `plan_contract.py`, `governor.py`, `PLAN-TEMPLATE.md`, `tests/test_field_changes.py` (new), `tests/test_contract_authority.py`, `tests/test_recovery.py`, `tests/test_governor.py`, `README.md`, `CHANGES.md`, `manifest.json`.
+- **Porting notes:** no digest change while the new keys are absent, so an unfinished 2.6.1 run resumes after propagation. `slice_budget` and `plan_split_bytes` stay out of the digest; the other new keys enter it. R1 changes behaviour: an owner plan commit no longer blocks; push it to the target so the run can adopt it. Propagate while runs are stopped or blocked, then run `install-hook` in each owner checkout that has a contract.
+- **Research record:** registered in `chwezi-agentic-research/data/reference/jidoka_releases.csv`; the pre-registration amendment for the new measures is in `studies/jidoka-kaizen/PREREGISTRATION.md`.
+
 ## 2.6.1 (29 Nov 2026): an owner commit the run lacks no longer blocks when it leaves the plan alone
 
 - **Why:** Garage (29 Nov 2026). The 2.6.0 propagation committed the runner upgrade in Garage's owner checkout and rebased it onto `origin/main`. That pulled 266 of the run's published slices, which edit the plan. The owner plan blob (`85e9273`) differed from the one saved at run start (`621a247`). The owner HEAD now held two runner commits the run lacked, so the 2.5.8 rule (owner HEAD is an ancestor of the worktree HEAD) did not apply. Garage's watchdog recovery then blocked every 5 minutes with "The owner checkout plan changed". Yet the plan at the owner HEAD was byte-identical to the plan at the merge base with the run (`538471e`, slice 382): no owner intent was new.

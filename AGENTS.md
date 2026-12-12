@@ -29,7 +29,9 @@ If it reports configuration drift, Peter authorises the bounded
 `--runtime codex --apply` repair, followed by `--check`. The helper backs up
 changes and preserves unrelated settings. If Python or configuration access is
 unavailable, report the limitation; do not replace the user's config wholesale.
-Read `.codex/model-policy.md` for the full contract. Prefer catalogue-confirmed GPT-6.2 Sol/medium, with GPT-6.1 Terra/medium as the reported fallback. Reserve Astra/high for explicit owner selection.
+Read `.codex/model-policy.md` for the full contract. Default Codex root, review
+and execution roles to `gpt-6.3-astra`/medium. Preserve explicit owner selections.
+Check the catalogue and report unavailable models. Use the approved Terra/medium fallback only when Astra 6.3 is unavailable.
 
 Every Kaizen cycle MUST check latest official model releases and actual
 runtime availability, record dated evidence and a retain/change decision,

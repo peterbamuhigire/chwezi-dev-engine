@@ -18,7 +18,7 @@ class CodexPolicyTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.home = Path(self.temp.name)
-        self.catalogue('gpt-6.2-sol', 'gpt-6.1-terra')
+        self.catalogue('gpt-6.3-astra', 'gpt-6.1-terra')
 
     def catalogue(self, *models, age=0, effort='medium'):
         data = {'fetched_at': (dt.datetime.now(dt.timezone.utc)-dt.timedelta(hours=age)).isoformat(),
@@ -35,23 +35,23 @@ class CodexPolicyTests(unittest.TestCase):
         before = {p.relative_to(self.home): p.read_bytes() for p in self.home.rglob('*') if p.is_file()}
         policy.apply(self.home, ROOT)
         self.assertEqual(before, {p.relative_to(self.home): p.read_bytes() for p in self.home.rglob('*') if p.is_file()})
-        self.assertEqual(self.config()['model'], 'gpt-6.2-sol')
+        self.assertEqual(self.config()['model'], 'gpt-6.3-astra')
         for role in (self.home/'agents').glob('*.toml'):
-            self.assertEqual(tomllib.loads(role.read_text())['model'], 'gpt-6.2-sol')
+            self.assertEqual(tomllib.loads(role.read_text())['model'], 'gpt-6.3-astra')
 
-    def test_fallback_and_upgrade_when_sol_appears(self):
+    def test_fallback_and_upgrade_when_astra_appears(self):
         self.catalogue('gpt-6.1-terra')
         policy.apply(self.home, ROOT)
         policy.check(self.home, ROOT)
         self.assertEqual(self.config()['model'], 'gpt-6.1-terra')
-        self.catalogue('gpt-6.2-sol', 'gpt-6.1-terra')
+        self.catalogue('gpt-6.3-astra', 'gpt-6.1-terra')
         policy.apply(self.home, ROOT)
         policy.check(self.home, ROOT)
-        self.assertEqual(self.config()['model'], 'gpt-6.2-sol')
+        self.assertEqual(self.config()['model'], 'gpt-6.3-astra')
 
     def test_unavailable_or_stale_catalogue_writes_nothing(self):
-        cases = [([], 0, 'medium'), (['gpt-6.2-sol'], 25, 'medium'),
-                 (['gpt-6.2-sol'], -1, 'medium'), (['gpt-6.2-sol'], 0, 'low')]
+        cases = [([], 0, 'medium'), (['gpt-6.3-astra'], 25, 'medium'),
+                 (['gpt-6.3-astra'], -1, 'medium'), (['gpt-6.3-astra'], 0, 'low')]
         for models, age, effort in cases:
             with self.subTest(models=models, age=age, effort=effort):
                 self.catalogue(*models, age=age, effort=effort)
@@ -70,7 +70,7 @@ class CodexPolicyTests(unittest.TestCase):
         self.assertFalse((self.home/'config.toml').exists())
 
     def test_explicit_astra_is_preserved(self):
-        for model in ('gpt-6-astra', 'gpt-6.2-astra'):
+        for model in ('gpt-6-astra', 'gpt-6.2-astra', 'gpt-6.3-astra'):
             for effort in ('medium', 'high'):
                 with self.subTest(model=model, effort=effort):
                     (self.home/'config.toml').write_text(
@@ -79,7 +79,7 @@ class CodexPolicyTests(unittest.TestCase):
                     policy.check(self.home, ROOT)
                     self.assertEqual(self.config()['model'], model)
                     self.assertEqual(self.config()['model_reasoning_effort'], effort)
-                    self.assertEqual(self.config()['review_model'], 'gpt-6.2-sol')
+                    self.assertEqual(self.config()['review_model'], 'gpt-6.3-astra')
 
     def test_unrelated_settings_and_custom_role_preserved(self):
         (self.home/'config.toml').write_text('approval_policy = "never"\n[agents.specialist]\nconfig_file = "custom.toml"\n')
@@ -92,7 +92,7 @@ class CodexPolicyTests(unittest.TestCase):
     def test_known_terra_template_migrates(self):
         policy.apply(self.home, ROOT)
         for p in (self.home/'agents').glob('*.toml'):
-            p.write_text(p.read_text().replace('gpt-6.2-sol', 'gpt-6.1-terra'))
+            p.write_text(p.read_text().replace('gpt-6.3-astra', 'gpt-6.1-terra'))
         policy.apply(self.home, ROOT)
         policy.check(self.home, ROOT)
 

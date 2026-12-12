@@ -330,6 +330,13 @@ def _admission_lock(host, sleep):
         lease.__exit__(None, None, None)
 
 
+def _log_admission(host, record):
+    """R12: one content-free line per admission decision; a sharing violation never blocks a job."""
+    with contextlib.suppress(OSError):
+        with (host / 'admissions.jsonl').open('a', encoding='utf-8') as stream:
+            stream.write(json.dumps(record, sort_keys=True) + '\n')
+
+
 def admit(kind, cfg, repo, on_wait=None, should_stop=None, reader=None, sleep=time.sleep, now=time.time,
           host=None, job_id=None):
     """Block until the host can take this job; return a Grant, or None when `should_stop()` ends the wait."""
@@ -352,6 +359,12 @@ def admit(kind, cfg, repo, on_wait=None, should_stop=None, reader=None, sleep=ti
     holder = durable.Lease(ticket)
     holder.__enter__()
     started, last_reason = now(), None
+    available, mine = None, None
+
+    def log(outcome):
+        _log_admission(host, {'at': now(), 'kind': kind, 'repo': Path(repo).name, 'job_id': job_id,
+                              'waited': round(now() - started, 1), 'available_mb': available,
+                              'expected_mb': expected, 'running_same_kind': mine, 'outcome': outcome})
     try:
         while True:
             reason = 'waiting behind earlier JAD %s jobs on this host' % kind
@@ -370,7 +383,8 @@ def admit(kind, cfg, repo, on_wait=None, should_stop=None, reader=None, sleep=ti
                             last = float(stamp_path.read_text(encoding='utf-8'))
                         except (OSError, ValueError):
                             last = 0.0
-                        ok, why = memory_verdict(m, expected, others, last, now(), reader()[1],
+                        available = reader()[1]
+                        ok, why = memory_verdict(m, expected, others, last, now(), available,
                                                  waited=now() - started, same_kind=mine)
                         reason = why
                         if ok:
@@ -380,11 +394,14 @@ def admit(kind, cfg, repo, on_wait=None, should_stop=None, reader=None, sleep=ti
                                 'repo': str(repo), 'kind': kind, 'job_id': job_id, 'pid': os.getpid(),
                                 'expected_mb': expected, 'admitted_at': now(), 'reason': why})
                             stamp_path.write_text(repr(now()), encoding='utf-8')
+                            log('admitted')
                             job_limits = {**limits(m, kind, repo, host),
                                           'host_marker': str(jobs / (job_id + '.worker.mutex'))}
                             return Grant(kind, lease, expected, job_limits, waited=now() - started,
                                          override=why.startswith(('no other', 'waited')))
             if should_stop and should_stop():
+                with _admission_lock(host, sleep):
+                    log('withheld')
                 return None
             if on_wait and reason != last_reason:
                 on_wait('Host memory governor: ' + reason)

@@ -194,8 +194,19 @@ subprocess.run(['git','commit','-qm','record completion'],check=True)
         fixtures.git(self.root, 'add', self.cfg['plan_contract'])
         fixtures.git(self.root, 'commit', '-qm', 'change owner intent')
         with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(self.d.run(self.cfg, self.base, resume_only=True), 2)
-        self.assertEqual(journal.read_bytes(), saved)
+            self.d.run(self.cfg, self.base, resume_only=True)
+        # 2.7.0 (R1): the committed change is recorded as an amendment; the saved operation keeps the
+        # approved definitions it was launched under until the amendment is adopted at a slice boundary.
+        before, after = json.loads(saved), json.loads(journal.read_bytes())
+        self.assertEqual(after['run_id'], before['run_id'])
+        self.assertIn('"owner_amendment_seen"', (self.base / 'events.jsonl').read_text())
+        launched_under = [json.loads(line) for line in (self.base / 'events.jsonl').read_text().splitlines()]
+        adopted = [e for e in launched_under if e['event'] == 'owner_amendment_adopted']
+        receipts = [e for e in launched_under if e['event'] == 'agent_receipt']
+        if adopted and receipts:
+            self.assertLess(launched_under.index(receipts[0]), launched_under.index(adopted[0]))
+        if not adopted:
+            self.assertEqual(after['contract_definition_digest'], before['contract_definition_digest'])
 
     def test_reordering_preserves_definition_but_changed_scope_does_not(self):
         import copy
@@ -253,10 +264,19 @@ subprocess.run(['git','commit','-qm','record completion'],check=True)
                         if committed:
                             fixtures.git(fixture.root, 'add', fixture.cfg['plan'])
                             fixtures.git(fixture.root, 'commit', '-qm', 'withdraw task')
-                        with patch.object(runner, 'job') as job:
-                            with self.assertRaisesRegex(fixture.d.Stop, 'Owner plan or contract changed'):
+                        # 2.7.0 (R1): a committed edit is adopted at the boundary and then obeyed;
+                        # an uncommitted edit still blocks. Either way no worker starts.
+                        # The merge is gated before anything else (review I1, 9 Dec 2026).
+                        kinds = []
+
+                        def stub(kind, *args, **kwargs):
+                            kinds.append(kind)
+                            raise fixture.d.Stop('gate stub')
+                        expected = 'gate stub' if committed else 'Owner plan or contract changed'
+                        with patch.object(runner, 'job', side_effect=stub):
+                            with self.assertRaisesRegex(fixture.d.Stop, expected):
                                 runner.loop()
-                            job.assert_not_called()
+                        self.assertEqual(kinds, ['verifying'] if committed else [])
                     finally:
                         fixture.tearDown()
 
@@ -331,7 +351,8 @@ subprocess.run(['git','commit','-qm','record completion'],check=True)
         again.setup()
         self.assertEqual(again.state['root_plan_blob'], blob)
 
-    def test_owner_plan_commit_the_run_lacks_still_blocks_after_catching_up(self):
+    def test_owner_plan_commit_the_run_lacks_is_recorded_as_amendment(self):
+        # Until 2.6.1 this blocked. 2.7.0 (R1) records it and adopts it at the next slice boundary.
         import execution
         self.base.mkdir(parents=True)
         runner = execution.Execution(self.d, self.cfg, self.base, False)
@@ -339,8 +360,11 @@ subprocess.run(['git','commit','-qm','record completion'],check=True)
         fixtures.git(self.root, 'merge', '-q', '--ff-only', runner.branch)
         (self.root / self.cfg['plan']).write_text('STATUS: BLOCKED - owner withdrew task\n')
         fixtures.git(self.root, 'commit', '-qam', 'owner changes intent')
-        with self.assertRaisesRegex(self.d.Stop, 'Owner plan or contract changed'):
-            runner.owner_intent()
+        saved = runner.state['root_plan_blob']
+        runner.owner_intent()
+        blob = fixtures.git(self.root, 'rev-parse', 'HEAD:' + self.cfg['plan'])
+        self.assertEqual(runner.state['amendment']['root_plan_blob'], blob)
+        self.assertEqual(runner.state['root_plan_blob'], saved)
 
     def test_unrelated_owner_changes_do_not_block_progress(self):
         import execution

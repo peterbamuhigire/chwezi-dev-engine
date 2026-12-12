@@ -108,6 +108,26 @@ class GovernorTests(unittest.TestCase):
         self.assertIsNotNone(grant.lease)
         self.assertGreaterEqual(grant.waited, 2)
 
+    def test_admission_logged_with_wait(self):
+        self.hold('agent', self.cfg())
+        free = iter([2000, 2000, 9000])
+        clock = Clock()
+        grant = governor.admit('agent', self.cfg(reserve_mb=1000), self.repo, job_id='j2',
+                               reader=lambda: (16 * GB, next(free)), sleep=clock.sleep, now=clock)
+        self.grants.append(grant)
+        stops = iter([True])
+        self.assertIsNone(governor.admit('gate', self.cfg(reserve_mb=1000), self.repo, job_id='j3',
+                                         should_stop=lambda: next(stops), reader=lambda: (8 * GB, 10)))
+        lines = [json.loads(x) for x in (self.host / 'admissions.jsonl').read_text(encoding='utf-8').splitlines()]
+        mine = {x['job_id']: x for x in lines}
+        self.assertEqual(mine['j2']['outcome'], 'admitted')
+        self.assertGreaterEqual(mine['j2']['waited'], 2)
+        self.assertEqual(mine['j2']['repo'], self.repo.name)
+        self.assertEqual(mine['j2']['running_same_kind'], 1)
+        for key in ('at', 'kind', 'available_mb', 'expected_mb'):
+            self.assertIn(key, mine['j2'])
+        self.assertEqual(mine['j3']['outcome'], 'withheld')
+
     def test_slot_cap_holds_back_jobs_even_with_free_memory(self):
         cfg = self.cfg(max_gates=1)
         first = self.hold('gate', cfg)

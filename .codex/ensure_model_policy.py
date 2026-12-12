@@ -21,7 +21,7 @@ from pathlib import Path
 
 START = "<!-- chwezi-codex-model-policy:start -->"
 END = "<!-- chwezi-codex-model-policy:end -->"
-ASTRA_MODELS = {"gpt-6-astra", "gpt-6.2-astra"}
+ASTRA_MODELS = {"gpt-6-astra", "gpt-6.2-astra", "gpt-6.3-astra"}
 ROOT_KEYS = ("model", "review_model", "model_reasoning_effort")
 POLICY_KEYS = {
     "model": "root_model",
@@ -50,8 +50,8 @@ def load_policy(root: Path) -> tuple[dict, str, dict[str, bytes]]:
         raise PolicyError(f"cannot read shipped policy: {exc}") from exc
     if not isinstance(policy, dict) or any(not isinstance(policy.get(k), str) or not policy[k] for k in ("root_model", "review_model")):
         raise PolicyError("policy root_model/review_model must be non-empty strings")
-    if any(policy.get(key) != "gpt-6.2-sol" for key in ("root_model", "review_model", "execution_model")):
-        raise PolicyError("the preferred Codex root, review, and execution model must be gpt-6.2-sol")
+    if any(policy.get(key) != "gpt-6.3-astra" for key in ("root_model", "review_model", "execution_model")):
+        raise PolicyError("the preferred Codex root, review, and execution model must be gpt-6.3-astra")
     if policy.get("fallback_model") != "gpt-6.1-terra" or policy.get("optional_model") != "gpt-6.2-astra":
         raise PolicyError("unapproved fallback or optional model")
     if policy.get("catalogue_max_age_hours") != 24:
@@ -252,7 +252,7 @@ def expected(home: Path, policy: dict, policy_text: str, templates: dict[str, by
             # Accept only the known model-name migration in otherwise identical
             # shipped instructions. Preserve every unrelated user restriction.
             def normalise_model(value: str) -> str:
-                return value.replace("pinned to gpt-6.1-terra.", "pinned to gpt-6.2-sol.")
+                return re.sub(r"pinned to gpt-6\.(?:1-terra|2-sol|3-astra)\.", "pinned to gpt-6.3-astra.", value)
             if set(existing) - set(shipped) or ("developer_instructions" in existing and normalise_model(existing.get("developer_instructions", "")) != normalise_model(shipped.get("developer_instructions", ""))):
                 raise PolicyError(f"existing role file {role} contains user restrictions; adoption required")
         out[role_path] = data

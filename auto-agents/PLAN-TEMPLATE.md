@@ -119,6 +119,9 @@ oracle; start new work as `pending`):
       "title": "Verify export denial",
       "depends_on": [],
       "scope": ["tests/export/denied_export_test.py"],
+      "class": "test",
+      "size": "S",
+      "risk": "high",
       "acceptance": [
         {
           "id": "AC-001",
@@ -138,6 +141,18 @@ oracle or command and environment. Evidence objects use `criterion_id`, `path`,
 `tested_revision`, `sha256`, `command`, and `result`. The digest binds the
 referenced evidence file; `tested_revision` names the source revision checked.
 These are structural metadata, not proof that the criterion is true.
+
+From 2.7.0 a task may carry `class` (feature, fix, refactor, test, docs, chore,
+infra), `size` (S, M, L) and `risk` (low, medium, high), so runner work can be
+compared with interactive work on matched tasks; `require_task_class: true`
+makes them mandatory. State each acceptance criterion as behaviour a person
+could observe. With `require_approval: true` the run starts only after the
+owner runs `python auto-agents/driver.py approve --by NAME`, which records an
+`approval` object (who, when, and a digest of every criterion) in the contract,
+and commits it. Changing any criterion afterwards needs a new approval.
+`python auto-agents/driver.py check-plan` checks that every contract task is
+named in its plan and that no two lanes own the same files;
+`install-hook` runs that check whenever a plan or contract is committed.
 
 Do not put secrets, raw credentials, or private data in plans or logs. A
 passing command proves only the checks it ran, not complete product correctness.

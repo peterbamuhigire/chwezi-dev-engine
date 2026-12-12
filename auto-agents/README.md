@@ -6,7 +6,7 @@ This is a project-local runner for Codex and Claude Code, sequential by default 
 
 ## Current capabilities and evidence
 
-Release **2.3.10**, checked on **17 November 2026**, provides (later releases are in [CHANGES.md](CHANGES.md); 2.6.0 adds the host memory governor described below):
+Release **2.3.10**, checked on **17 November 2026**, provides (later releases are in [CHANGES.md](CHANGES.md); 2.6.0 adds the host memory governor and 2.7.0 the owner actions and evidence fields described below):
 
 - Separate agent-session, verification-job and overall run budgets, with expensive checks reserved for completion candidates when configured.
 - Persisted job identity, verified revisions, quota-wait probes and recovery records. Reattach to a running check after observer failure; reconcile interrupted work under the declared replay policy.
@@ -28,7 +28,7 @@ From this `auto-agents` directory, run `./run.ps1` in PowerShell or `run.cmd` in
 
 Commit the tools and a bounded plan under `docs/plans/` (or the existing configured plan path). Use [PLAN-TEMPLATE.md](PLAN-TEMPLATE.md) for stable tasks, dependencies, acceptance criteria and a compact handoff. Configure `auto-agents/config.json`; a generic installation must configure meaningful `verify` commands. These four engine copies include baseline verification profiles and a deliberately blocked setup plan; select a real owner-authorised plan before starting.
 
-- `runner`: `codex` or `claude`; `runner_args`: fallback CLI arguments. Optional `runner_args_by_runner` selects separate argument lists for each provider, so Codex-specific flags never leak into Claude. Before launching Codex, check the model in the project profile against the active catalogue. The runtime passes the configured arguments to the CLI.
+- `runner` selects `codex` or `claude`. Use `runner_args_by_runner` for provider-specific arguments and `runner_args` for shared defaults. Codex uses `gpt-6.3-astra` unless the owner supplies a model or profile in the runner arguments. Check the active catalogue before launch. Claude keeps its own settings.
 - `plan`: committed relative Markdown path. First line `STATUS: DONE` requests completion verification; `STATUS: BLOCKED - reason` records a blocker.
 - `verify`: nonempty command argument arrays for checks appropriate to each slice.
 - `final_verify`: optional command arrays run on completion candidates. Put an expensive full gate here when it is only needed at completion. For example, `["composer", "check"]` is one command array; confirm the actual project's command and safe test environment first.
@@ -80,6 +80,42 @@ Repositories share the host's slots, so host-wide keys (`enabled`, `reserve_mb`,
 
 `memory` stays out of the run's configuration digest, so it can be tuned during an unfinished run. `driver.py host` (any repository) prints the host's memory and the JAD jobs holding slots; `check` prints a `MEMORY:` line, and `watch` shows the first two lines of the same view. Admission happens when a job is first launched. A job that is already running when its driver restarts is reattached and stays counted through its supervisor's marker. Jobs from runs on older JAD versions are seen only through available memory. A process outside JAD (a browser, an IDE) is seen only through available memory. On Windows 11 (15.2 GB RAM, 29 Nov 2026) the cap, priority class and peak readout pass the checks in `tests/test_governor.py`. A live multi-repository run under memory pressure is `NOT_ASSESSED`.
 
+## Owner actions and evidence fields (2.7.0)
+
+2.7.0 applies the fourteen changes of Table R1 in the token-economy study. Every
+new key is optional; when it is absent, a run behaves as 2.6.1 apart from the
+extra journal fields, and the configuration digest is unchanged.
+
+Owner commands:
+
+- `python auto-agents/driver.py check-plan`: run the plan cross-checks (every contract task is named in the plan, tasks carry `class`/`size`/`risk` when required, and no two lanes' unfinished tasks write the same paths) without starting a run. `preflight` prints the same warnings.
+- `python auto-agents/driver.py approve --by <name>`: record your approval of the contract's acceptance checks (`approval {by, at, acceptance_digest}` in the sidecar). Commit the sidecar. With `"require_approval": true`, a run will not start, or adopt an amendment, whose acceptance checks changed after approval.
+- `python auto-agents/driver.py install-hook`: install a pre-commit hook that runs `check-plan` when the plan or sidecar is committed.
+- `python auto-agents/driver.py recover --cause <cause> --minutes <n> [--note <text>]`: resume a blocked or stopped run and log why and how long it took you. Causes: `plan`, `agent`, `gate`, `infra`, `budget`, `review`, `other`. Each block also writes `BLOCK.md` beside the journal: reason, class, last accepted revision, failing output tail and a suggested next step.
+- `stop` and `cancel` are logged as operator acts.
+
+New keys (defaults keep 2.6.1 behaviour):
+
+| Key | Default | Effect | In digest |
+|---|---|---|---|
+| `require_approval` | `false` | needs `plan_contract`; refuse unapproved acceptance checks | yes |
+| `require_task_class` | `false` | needs `plan_contract`; every task names `class`, `size` and `risk` | yes |
+| `max_same_failure` | `2` | stop the slice when the same gate failure signature, or the same patch, recurs this many times | yes |
+| `slice_budget` | none | `{"tokens": n, "seconds": n, "enforce": false}`; receipts report `within_budget`; with `enforce`, no repair session starts on an over-budget slice | no |
+| `gate_order` | `fixed` | `adaptive` runs the gates that failed most often first (order frozen per candidate) | yes |
+| `gate_skip` | none | `{"after_passes": >=10, "every_slices": >=2}`: a gate that has not failed in its last N runs runs only every M slices, and always on a completion candidate | yes |
+| `plan_split_bytes` | `65536` | above this, the prompt asks the agent to archive completed phases | no |
+| `model_assignment` | none | Claude only: `{"rule": "alternate", "arms": {"A": [args], "B": [args]}}`; the arm of slice n is fixed by rule and kept through its repairs | yes |
+
+Evidence fields: every journal line carries `release`; `started` carries
+`config_digest`; `blocked` carries `block_class`; `accepted` carries `from`,
+`commits`, `task_ids`, `trailer_share`, `slice_seconds`, `slice_tokens`,
+`within_budget` and `arm`; gates write `verification` and `verification_failed`
+with `key` and `seconds` (statistics in `gate-stats.json`); the host writes
+`admissions.jsonl`; provider limits write `usage_limit`. The agent is asked to add
+`Jidoka-Run`, `Jidoka-Task`, `Jidoka-Kind` and `Jidoka-Attempt` trailers to its
+commits. Journals stay content-free: signatures are hashes.
+
 ## Preserve the approved task definitions
 
 When `plan_contract` is configured, both the Markdown plan and JSON sidecar must
@@ -98,6 +134,14 @@ commits the run lacks leave the plan (or sidecar) exactly as it is at their merg
 base with the run, for example a runner upgrade committed after a pull (2.5.8, 2.6.1). These checks happen at operation
 boundaries; they do not cancel an already running job or detect a change that is
 made and restored between checks. Use `cancel` when the current job must stop.
+
+From 2.7.0 a **committed** owner amendment no longer blocks the run. The run
+records it (`owner_amendment_seen`), finishes the current operation, and at the
+next slice boundary merges the owner commit into its worktree
+(`owner_amendment_adopted`). With `publish`, the owner commit must first be on
+`<remote>/<target_branch>`; until it is pushed, or when the merge conflicts, the
+run stops with `owner_amendment_waiting` and says which. Uncommitted owner edits
+still block.
 
 Changing the owner sidecar during an unfinished run also blocks and preserves
 recovery evidence. Reconcile the existing operation, record the owner's decision and

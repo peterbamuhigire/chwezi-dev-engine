@@ -49,6 +49,11 @@ def config(lane=None):
         if not isinstance(overlay,dict) or 'lane' in overlay: raise Stop('Lane configuration must be a JSON object without a lane key')
         d.update(overlay)
         d['lane'] = lane
+    return validate_config(d)
+
+
+def validate_config(d):
+    """Check a merged configuration dict; returns it unchanged."""
     required = ('runner','plan','verify','session_timeout_seconds','max_hours','max_sessions','publish','remote','target_branch')
     missing = [x for x in required if x not in d]
     if missing: raise Stop('Missing config: ' + ', '.join(missing))
@@ -64,12 +69,37 @@ def config(lane=None):
         raise Stop('runner_args_by_runner must map codex/claude to string argument lists')
     if type(d.get('max_rate_retries',3)) is not int or d.get('max_rate_retries',3)<0: raise Stop('max_rate_retries must be a nonnegative integer')
     if type(d.get('max_gate_failures',3)) is not int or d.get('max_gate_failures',3)<1: raise Stop('max_gate_failures must be a positive integer')
+    budget=d.get('slice_budget')
+    if budget is not None:
+        if not isinstance(budget,dict) or set(budget)-{'tokens','seconds','enforce'}: raise Stop('slice_budget must be an object with tokens, seconds and enforce')
+        if 'tokens' in budget and (type(budget['tokens']) is not int or budget['tokens']<=0): raise Stop('slice_budget.tokens must be a positive integer')
+        if 'seconds' in budget and (type(budget['seconds']) not in (int,float) or not math.isfinite(budget['seconds']) or budget['seconds']<=0): raise Stop('slice_budget.seconds must be finite and positive')
+        if type(budget.get('enforce',False)) is not bool: raise Stop('slice_budget.enforce must be true or false')
+    if d.get('gate_order','fixed') not in ('fixed','adaptive'): raise Stop('gate_order must be fixed or adaptive')
+    skip=d.get('gate_skip')
+    if skip is not None:
+        if not isinstance(skip,dict) or set(skip)!={'after_passes','every_slices'}: raise Stop('gate_skip must name after_passes and every_slices')
+        if type(skip['after_passes']) is not int or skip['after_passes']<10: raise Stop('gate_skip.after_passes must be an integer of at least 10')
+        if type(skip['every_slices']) is not int or skip['every_slices']<2: raise Stop('gate_skip.every_slices must be an integer of at least 2')
+    assignment=d.get('model_assignment')
+    if assignment is not None:
+        if d['runner']!='claude': raise Stop('model_assignment needs the claude runner')
+        arms=assignment.get('arms') if isinstance(assignment,dict) else None
+        if not isinstance(assignment,dict) or set(assignment)!={'rule','arms'} or assignment['rule']!='alternate':
+            raise Stop('model_assignment must be {"rule":"alternate","arms":{...}}')
+        if not isinstance(arms,dict) or len(arms)<2 or any(not isinstance(k,str) or not k or not isinstance(v,list) or not v or any(not isinstance(x,str) for x in v) for k,v in arms.items()):
+            raise Stop('model_assignment.arms must name at least two arms, each a list of argument strings')
+    if 'plan_split_bytes' in d and (type(d['plan_split_bytes']) is not int or d['plan_split_bytes']<4096): raise Stop('plan_split_bytes must be an integer of at least 4096')
+    if type(d.get('max_same_failure',2)) is not int or d.get('max_same_failure',2)<2: raise Stop('max_same_failure must be an integer of at least 2')
     for k in ('initial_backoff_seconds','max_backoff_seconds','usage_wait_seconds','verification_timeout_seconds'):
         if type(d.get(k,1)) not in (int,float) or not math.isfinite(d.get(k,1)) or d.get(k,1)<=0: raise Stop(k+' must be finite and positive')
     if d.get('skills','on-demand') not in ('on-demand','preload'): raise Stop('skills must be on-demand or preload')
     if d.get('subagents','economy') not in ('economy','inherit'): raise Stop('subagents must be economy or inherit')
     if d.get('recovery_policy','manual') not in ('manual','local-only'): raise Stop('recovery_policy must be manual or local-only')
     if type(d.get('verification_replay_safe',False)) is not bool: raise Stop('verification_replay_safe must be true or false')
+    for k in ('require_approval','require_task_class'):
+        if type(d.get(k,False)) is not bool: raise Stop(k+' must be true or false')
+        if d.get(k) and not d.get('plan_contract'): raise Stop(k+' needs plan_contract')
     if type(d.get('max_recovery_attempts',2)) is not int or d.get('max_recovery_attempts',2)<0: raise Stop('max_recovery_attempts must be a nonnegative integer')
     if type(d['publish']) is not bool: raise Stop('publish must be true or false')
     if type(d.get('integrate',False)) is not bool: raise Stop('integrate must be true or false')
@@ -175,12 +205,25 @@ def managed_args(cfg, write=False):
     """Arguments the runner inserts before the owner's own (skills, then subagents)."""
     return [*skill_args(cfg,write),*subagent_args(cfg,write)]
 
+def codex_model_args(args):
+    """Leave explicit model selections and owner profiles in control."""
+    for i, arg in enumerate(args):
+        if arg in ('--model', '--profile') or arg.startswith(('--model=', '--profile=', '-m', '-p')):
+            return []
+        if arg in ('-c', '--config'):
+            value = args[i+1] if i+1 < len(args) else ''
+        elif arg.startswith(('-c', '--config=')):
+            value = arg.removeprefix('--config=').removeprefix('-c').lstrip('=')
+        else:
+            continue
+        if value.partition('=')[0].strip() == 'model':
+            return []
+    return ['--model', 'gpt-6.3-astra']
+
 def agent_command(cfg):
-    # No permission, sandbox, main-model or billing settings are overridden here; subagents=economy
-    # only defines the Explore subagent's model (opt out with "subagents": "inherit").
     args=cfg.get('runner_args_by_runner',{}).get(cfg['runner'],cfg.get('runner_args',[]))
     # Owner arguments come last so an explicit --settings/--profile/--agents still wins.
-    if cfg['runner']=='codex': return [executable('codex'),'exec',*managed_args(cfg),*args,'-']
+    if cfg['runner']=='codex': return [executable('codex'),'exec',*managed_args(cfg),*codex_model_args(args),*args,'-']
     return [executable('claude'),'-p',*managed_args(cfg),*args]
 
 def status_path(lane=None):
@@ -220,8 +263,13 @@ def preflight(cfg):
                 or not git(ROOT,'ls-files','--',cfg['plan_contract'])
                 or git(ROOT,'status','--porcelain','--',cfg['plan_contract'])):
             raise Stop('Commit the plan contract inside the repository.')
-        result=plan_contract.validate_contract(plan_contract.load_contract(path),ROOT)
+        data=plan_contract.load_contract(path)
+        result=plan_contract.validate_contract(data,ROOT)
         if not result['valid']: raise Stop('; '.join(result['errors']))
+        for problem in plan_contract.cross_check(data,plan.read_text(encoding='utf-8',errors='replace'),cfg.get('require_task_class',False)):
+            print('WARNING: '+problem+' (driver.py check-plan)')
+        if cfg.get('require_approval') and plan_contract.approval_error(data):
+            raise Stop(plan_contract.approval_error(data))
     from execution import worktree_path
     work=worktree_path(ROOT,cfg,status_path(cfg.get('lane')))
     common=Path(git(ROOT,'rev-parse','--git-common-dir'))
@@ -238,6 +286,102 @@ def preflight(cfg):
     print('READY: '+('lane '+cfg['lane']+'; ' if cfg.get('lane') else '')+cfg['runner']+'; plan '+cfg['plan']+'; '+str(len(cfg['verify']))+' slice checks and '+str(len(cfg.get('final_verify',[])))+' final checks.')
     print('Authentication, test services and semantic acceptance remain project-specific checks. Publication: '+str(cfg['publish']).lower())
     return 0
+
+
+HOOK_MARK = 'jidoka-check-plan'
+
+
+def plan_configs(cfg):
+    """The given configuration and every lane overlay of this repository (lanes share the plan rules)."""
+    found = {'default': cfg}
+    folder = ROOT / 'auto-agents' / 'lanes'
+    for overlay in sorted(folder.glob('*.json')) if folder.is_dir() else []:
+        try:
+            data = json.loads(overlay.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and 'lane' not in data:
+            found[overlay.stem] = {**cfg, **data}
+    return found
+
+
+def check_plan(cfg):
+    """R2: validate every plan contract, cross-check it with its plan, and look for lanes writing the same files."""
+    import plan_contract
+    errors, contracts, groups = [], {}, {}
+    # Lanes that inherit one contract share it: check each contract file once, against all of its plans
+    # together (review I5), and compare only distinct contracts for overlapping write scopes.
+    for lane, conf in plan_configs(cfg).items():
+        if conf.get('plan_contract'):
+            groups.setdefault(conf['plan_contract'], []).append((lane, conf))
+    for name, members in groups.items():
+        label = '/'.join(lane for lane, _ in members)
+        try:
+            data = plan_contract.load_contract(ROOT / name)
+        except plan_contract.ContractError as e:
+            errors.append(label + ': ' + str(e))
+            continue
+        result = plan_contract.validate_contract(data, ROOT)
+        errors += [label + ': ' + e for e in result['errors']]
+        text = ''
+        for _, conf in members:
+            plan = ROOT / conf['plan']
+            text += (plan.read_text(encoding='utf-8', errors='replace') if plan.is_file() else '') + '\n'
+        strict = any(conf.get('require_task_class', False) for _, conf in members)
+        errors += [label + ': ' + e for e in plan_contract.cross_check(data, text, strict)]
+        if any(conf.get('require_approval') for _, conf in members) and plan_contract.approval_error(data):
+            errors.append(label + ': ' + plan_contract.approval_error(data))
+        contracts[label] = data
+    errors += plan_contract.lane_overlaps(contracts)
+    for e in errors:
+        print('PLAN CHECK:', e)
+    print('PLAN CHECK: ' + ('OK' if not errors else str(len(errors)) + ' problem(s)'))
+    return 2 if errors else 0
+
+
+def approve(cfg, by):
+    """R3: record the owner's approval of the current acceptance criteria in the owner contract (not committed)."""
+    import plan_contract
+    name = cfg.get('plan_contract')
+    if not name:
+        raise Stop('approve needs plan_contract in the configuration')
+    path = ROOT / name
+    data = plan_contract.load_contract(path)
+    result = plan_contract.validate_contract(data, ROOT)
+    if not result['valid']:
+        raise Stop('Invalid plan contract: ' + '; '.join(result['errors']))
+    data['approval'] = {'by': by, 'at': dt.date.today().isoformat(), 'acceptance_digest': plan_contract.acceptance_digest(data)}
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+    print('APPROVED: ' + str(sum(len(t['acceptance']) for t in data['tasks'])) + ' acceptance criteria by ' + by +
+          '. Commit it: git add ' + name + ' && git commit -m "Approve acceptance checks"')
+    return data
+
+
+def install_hook(cfg):
+    """R1/R2: a pre-commit hook in the owner checkout that runs check-plan when a plan or contract is staged."""
+    hooks = Path(git(ROOT, 'rev-parse', '--git-path', 'hooks'))
+    hooks = hooks if hooks.is_absolute() else ROOT / hooks
+    hook = hooks / 'pre-commit'
+    if hook.exists() and HOOK_MARK not in hook.read_text(encoding='utf-8', errors='replace'):
+        raise Stop('A pre-commit hook already exists at ' + str(hook) + '. To chain it, add this line to it: '
+                   '"' + Path(sys.executable).as_posix() + '" -B auto-agents/driver.py check-plan || exit 1')
+    watched = sorted({p for conf in plan_configs(cfg).values() for p in (conf.get('plan'), conf.get('plan_contract')) if p})
+    lines = ['#!/bin/sh', '# ' + HOOK_MARK + ': installed by auto-agents/driver.py install-hook (Jidoka 2.7.0)',
+             '# A linked worktree (a Jidoka run) shares this hook; its gates, not this hook, judge the agent.',
+             '[ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ] && exit 0',
+             'staged=$(git diff --cached --name-only)']
+    for path in watched:
+        lines.append('if printf "%s\\n" "$staged" | grep -qx "' + path + '"; then "' + Path(sys.executable).as_posix() +
+                     '" -B auto-agents/driver.py check-plan || exit 1; exit 0; fi')
+    lines.append('exit 0')
+    hooks.mkdir(parents=True, exist_ok=True)
+    hook.write_text('\n'.join(lines) + '\n', encoding='utf-8', newline='\n')
+    try:
+        hook.chmod(0o755)
+    except OSError:
+        pass
+    print('HOOK: ' + str(hook) + ' checks ' + ', '.join(watched))
+    return hook
 
 RESEARCH_REPO='chwezi-agentic-research'
 RESEARCH_REMOTE='https://github.com/peterbamuhigire/'+RESEARCH_REPO
@@ -264,15 +408,38 @@ def research_status():
         except (OSError,subprocess.TimeoutExpired): pass
     return ('RESEARCH: '+str(repo)+'; remote '+(remote or 'NONE (data stays on this PC)')+'; nightly task '+task+'.')
 
-def run(cfg, base, resume_only=False, recover=False):
+def run(cfg, base, resume_only=False, recover=False, operator=None):
     from execution import execute
     from types import SimpleNamespace
-    return execute(SimpleNamespace(**globals()), cfg, base, resume_only, recover)
+    return execute(SimpleNamespace(**globals()), cfg, base, resume_only, recover, operator)
+
+
+def operator_stop(base, cancel=False):
+    """Write STOP (and CANCEL) and journal the operator act (R8)."""
+    base.mkdir(parents=True,exist_ok=True)
+    (base/'STOP').write_text('stop requested\n',encoding='utf-8')
+    if cancel: (base/'CANCEL').touch()
+    run_id=None
+    for name in ('run-claude.json','run-codex.json'):
+        p=base/name
+        if p.exists():
+            try: run_id=json.loads(p.read_text(encoding='utf-8')).get('run_id') or run_id
+            except ValueError: pass
+    import evidence
+    with (base/'events.jsonl').open('a',encoding='utf-8') as stream:
+        stream.write(json.dumps({'at':timestamp(),'run_id':run_id,'release':evidence.release(),
+                                 'event':'operator_cancel' if cancel else 'operator_stop'})+'\n')
+    print('Stop requested:',base/'STOP')
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=('check','run','resume','recover','start','status','watch','stop','cancel','host'))
+    p.add_argument('action',choices=('check','run','resume','recover','start','status','watch','stop','cancel','host',
+                                     'approve','check-plan','install-hook'))
+    p.add_argument('--by',help='approve: the owner who approves the acceptance checks')
+    p.add_argument('--cause',help='recover: why the run needed you (plan, agent, gate, infra, budget, review, other)')
+    p.add_argument('--minutes',type=float,help='recover: minutes you spent on this block')
+    p.add_argument('--note',help='recover: a short note, at most 200 characters')
     p.add_argument('--interval',type=float,default=5)
     p.add_argument('--once',action='store_true')
     p.add_argument('--lane',help='run, inspect or stop one lane (auto-agents/lanes/LANE.json)')
@@ -290,13 +457,18 @@ def main():
             from execution import watch
             return watch(base, args.action=='watch' and not args.once, args.interval)
         if args.action in ('stop','cancel'):
-            base.mkdir(parents=True,exist_ok=True)
-            (base/'STOP').write_text('stop requested\n',encoding='utf-8')
-            if args.action=='cancel': (base/'CANCEL').touch()
-            print('Stop requested:',base/'STOP')
+            operator_stop(base,args.action=='cancel')
             return 0
         cfg=config(args.lane)
         if args.action=='check': return preflight(cfg)
+        if args.action=='check-plan': return check_plan(cfg)
+        if args.action=='install-hook':
+            install_hook(cfg)
+            return 0
+        if args.action=='approve':
+            if not args.by: raise Stop('approve needs --by NAME')
+            approve(cfg,args.by)
+            return 0
         if args.action=='start':
             preflight(cfg)
             from durable import detached
@@ -304,7 +476,10 @@ def main():
             child=detached([sys.executable,'-B',str(Path(__file__).resolve()),'run',*(['--lane',args.lane] if args.lane else [])],ROOT,base/'launcher.log')
             print('Started supervisor PID',child.pid,'; inspect with watch. Log:',base/'launcher.log')
             return 0
-        return run(cfg,base,args.action=='resume',args.action=='recover')
+        if args.action=='recover' and args.cause is None:
+            print('Tip: record why with --cause (plan, agent, gate, infra, budget, review, other) and --minutes.')
+        operator={'cause':args.cause,'minutes':args.minutes,'note':args.note} if args.action=='recover' else None
+        return run(cfg,base,args.action=='resume',args.action=='recover',operator)
     except (Stop,OSError,ValueError,RuntimeError,json.JSONDecodeError) as e:
         print('BLOCKED:',e,file=sys.stderr)
         return 2

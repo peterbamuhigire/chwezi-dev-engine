@@ -11,7 +11,9 @@ from pathlib import Path
 import time
 import uuid
 
+import amend
 import durable
+import evidence
 import governor
 
 
@@ -62,14 +64,27 @@ TERMINAL = {'done', 'stopped', 'blocked'}
 # means, so they stay out of the configuration digest: an unfinished run can be
 # moved, and its memory settings tuned, without invalidating verified work.
 LOCATION_KEYS = {'worktree_root', 'memory'}
+# Keys that only record or advise (2.7.0) are tunable mid-run for the same reason.
+TUNING_KEYS = {'slice_budget', 'plan_split_bytes', 'block_packet'}
 # Transport failures reported by the agent CLI when the model API is unreachable.
 NETWORK_TERMS = ("can't reach the api server", 'enotfound', 'eai_again', 'econnreset', 'econnrefused',
                  'etimedout', 'network error', 'connection error', 'socket hang up')
 PUSH_REJECTED = ('non-fast-forward', 'fetch first', '[rejected]')
+# Pending-record fields that survive a repair session for the same slice (signatures: R4, 2.7.0).
+CARRIED = ('integrations', 'rejections', 'signatures', 'patches')
+AMENDMENT_WAITS = {
+    'conflict': ('Owner amendment waits: conflict between the owner commit and the run branch; merge the run into '
+                 'the owner branch (or resolve the conflict in the owner plan), then run driver.py start '
+                 '(add --lane LANE for a lane)'),
+    'unpublished': ('Owner amendment waits: unpublished; push the owner commit to {remote}/{target_branch}, '
+                    'then run driver.py start (add --lane LANE for a lane)'),
+    'unverified': ('Owner amendment waits: unverified worktree commits; the run worktree holds commits no gate '
+                   'accepted. Inspect them, then run driver.py start (add --lane LANE for a lane)'),
+}
 
 
 def config_digest(cfg):
-    material = {k: v for k, v in cfg.items() if k not in LOCATION_KEYS}
+    material = {k: v for k, v in cfg.items() if k not in LOCATION_KEYS | TUNING_KEYS}
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
 
 
@@ -134,7 +149,7 @@ class Execution:
 
     def event(self, event, **fields):
         with (self.base / 'events.jsonl').open('a', encoding='utf-8') as stream:
-            stream.write(json.dumps({'at': stamp(), 'run_id': self.state['run_id'],
+            stream.write(json.dumps({'at': stamp(), 'run_id': self.state['run_id'], 'release': evidence.release(),
                                      'event': event, **fields}) + '\n')
             stream.flush()
 
@@ -232,6 +247,8 @@ class Execution:
                           'session': 0, 'accepted_slices': 0, 'rate_retries': 0,
                           'recovery_attempts': 0, 'state': 'starting', 'reason': '',
                           'operation': None, 'retry_at': None}
+            if previous and previous.get('amendment'):
+                self.state['amendment'] = previous['amendment']
         if (self.base / 'STOP').exists():
             self.fail('STOP file is present; remove it deliberately to resume')
         self.agent = a.agent_command(cfg)
@@ -250,9 +267,9 @@ class Execution:
         root_plan_blob = a.git(a.ROOT, 'rev-parse', 'HEAD:' + cfg['plan'])
         if (self.state.get('root_plan_blob', root_plan_blob) != root_plan_blob
                 and not self.owner_follows_run('root_plan_blob', root_plan_blob)):
-            self.preserve_journal = True
-            self.fail('The owner checkout plan changed; reconcile its new intent with the saved run before resuming.')
-        self.state['root_plan_blob'] = root_plan_blob
+            amend.note(self, 'root_plan_blob', root_plan_blob)  # adopted at the next slice boundary (R1)
+        else:
+            self.state['root_plan_blob'] = root_plan_blob
         if cfg.get('plan_contract'):
             import plan_contract
             name = cfg['plan_contract']
@@ -262,16 +279,17 @@ class Execution:
                     or a.git(a.ROOT, 'status', '--porcelain', '--', name)):
                 self.fail('Commit the plan contract inside the owner repository before starting.')
             owner_blob = a.git(a.ROOT, 'rev-parse', 'HEAD:' + name)
-            if (self.state.get('root_contract_blob', owner_blob) != owner_blob
-                    and not self.owner_follows_run('root_contract_blob', owner_blob)):
-                self.preserve_journal = True
-                self.fail('The owner plan contract changed; reconcile its new intent with the saved run before resuming.')
             owner_data = plan_contract.load_contract(owner_path)
             owner_result = plan_contract.validate_contract(owner_data, a.ROOT)
             if not owner_result['valid']:
                 self.fail('Invalid owner plan contract: ' + '; '.join(owner_result['errors']))
-            self.state['root_contract_blob'] = owner_blob
-            self.state['contract_definition_digest'] = plan_contract.definition_digest(owner_data)
+            if (self.state.get('root_contract_blob', owner_blob) != owner_blob
+                    and not self.owner_follows_run('root_contract_blob', owner_blob)):
+                amend.note(self, 'root_contract_blob', owner_blob)  # adopted at the next slice boundary (R1)
+            else:
+                self.check_approval(owner_data)
+                self.state['root_contract_blob'] = owner_blob
+                self.state['contract_definition_digest'] = plan_contract.definition_digest(owner_data)
         boot = durable.boot_identity()
         previous_boot = self.state.get('boot_identity')
         if previous and (not boot or not previous_boot or boot != previous_boot) and self.pending_path.exists():
@@ -321,7 +339,7 @@ class Execution:
             self.fail('Driver worktree has uncommitted changes without a recovery record.')
         self.save(worktree=str(self.work), branch=self.branch, lane=cfg.get('lane'),
                   verified_head=durable.read_json(self.checkpoint)['head'])
-        self.event('started', resumed=bool(previous), runner=cfg['runner'], lane=cfg.get('lane'))
+        self.event('started', resumed=bool(previous), runner=cfg['runner'], lane=cfg.get('lane'), config_digest=digest)
         return True
 
     def close_completed(self, previous):
@@ -391,6 +409,23 @@ class Execution:
             self.fail('STATUS: DONE conflicts with incomplete plan-contract tasks or evidence.')
         self.state['plan_contract'] = name
 
+    def repeated(self, kind, detail, **fields):
+        """R4: a slice whose gate failure or candidate repeats stops here instead of spending more sessions."""
+        self.event('repeated_failure', kind=kind, **fields)
+        self.fail('Repeated gate failure on this slice (' + detail + '); inspect before resuming')
+
+    def check_approval(self, owner_data):
+        """R3/R14: the owner approved these acceptance checks, and every task carries its labels when required."""
+        import plan_contract
+        if self.cfg.get('require_approval'):
+            error = plan_contract.approval_error(owner_data)
+            if error:
+                self.fail(error)
+        if self.cfg.get('require_task_class'):
+            missing = plan_contract.cross_check(owner_data, None, True)
+            if missing:
+                self.fail('Invalid owner plan contract: ' + '; '.join(missing))
+
     def owner_intent(self):
         """Recheck the owner checkout at operation boundaries, without rebasing work."""
         for name, saved_key in ((self.cfg['plan'], 'root_plan_blob'),
@@ -404,7 +439,8 @@ class Execution:
                 self.fail('Owner plan or contract changed during this run; reconcile intent before further work.')
             blob = self.a.git(self.a.ROOT, 'rev-parse', 'HEAD:' + name)
             if blob != self.state.get(saved_key) and not self.owner_follows_run(saved_key, blob):
-                self.fail('Owner plan or contract changed during this run; reconcile intent before further work.')
+                # 2.7.0 (R1): a committed owner amendment waits for the next slice boundary.
+                amend.note(self, saved_key, blob)
 
     def job(self, kind, argv, timeout, input_text=None):
         op = self.state.get('operation')
@@ -480,7 +516,8 @@ class Execution:
         if result.get('peak_memory_mb') and kind in HOST_KINDS:
             governor.record_peak(self.a.ROOT, HOST_KINDS[kind], result['peak_memory_mb'])
         self.event(kind + '_receipt', job_id=op['id'], outcome=result['state'], exit=result.get('exit_code'),
-                   **{k: result[k] for k in ('peak_memory_mb', 'memory_cap_hit') if result.get(k)})
+                   **{k: result[k] for k in ('peak_memory_mb', 'memory_cap_hit') if result.get(k)},
+                   **({'arm': self.state['arm']} if kind == 'agent' and self.state.get('arm') else {}))
         self.credit_suspension(op['id'], result)
         self.owner_intent()
         return result, durable.tail(folder / 'output.log'), op
@@ -558,8 +595,16 @@ class Execution:
                 prompt += ('The interrupted work left the plan contract invalid. Repair it first (stage or commit every '
                            'evidence file it names, or leave evidence [] until the task is complete): '
                            + self.state['contract_repair'] + '\n')
+        if self.state.get('reassess'):
+            prompt += ('OWNER AMENDMENT: the owner changed the plan after this run marked it STATUS: DONE, and the change '
+                       'is now merged (see the latest "Merge owner amendment" commit). Read what the owner changed, do the '
+                       'work it asks for, and keep STATUS: DONE on the first line only if every required outcome, the new '
+                       'ones included, has evidence. Commit the updated handoff either way.\n')
         if self.cfg.get('plan_contract'):
             prompt += f'Update the tracked task/evidence sidecar {self.cfg["plan_contract"]}; keep task IDs and acceptance intent stable.\n'
+        prompt += self.context_hint()
+        prompt += self.plan_size_hint()
+        prompt += self.trailer_line(pending)
         if self.cfg.get('final_verify'):
             prompt += 'The supervisor runs configured final_verify commands on a completion candidate. Use targeted checks during each slice; do not start a duplicate long final gate.\n'
         return prompt
@@ -597,7 +642,7 @@ class Execution:
             # exact descendant; do not spend another agent session repeating it.
             durable.write_json(self.pending_path, {'head': after, 'failures': previous.get('failures', 0), 'index': 0,
                                'config_digest': self.state['config_digest'],
-                               **{k: previous[k] for k in ('integrations', 'rejections') if k in previous}})
+                               **{k: previous[k] for k in CARRIED if k in previous}})
             self.clear_operation(reconcile=False)
             return True
         if result['state'] in ('interrupted', 'timed_out') and self.cfg.get('recovery_policy') == 'local-only':
@@ -619,6 +664,13 @@ class Execution:
                 break
             if not self.state.get('operation'):
                 self.owner_intent()
+                if (self.state.get('amendment') and not self.state.get('reconcile')
+                        and not self.pending_path.exists() and not self.dirty()):
+                    outcome = amend.adopt(self)
+                    if outcome != 'adopted':
+                        self.event('owner_amendment_waiting', outcome=outcome)
+                        self.save('stopped', AMENDMENT_WAITS[outcome].format(**self.cfg))
+                        break
             pending = durable.read_json(self.pending_path) if self.pending_path.exists() else None
             checkpoint = durable.read_json(self.checkpoint)
             verified = checkpoint['head']
@@ -657,7 +709,7 @@ class Execution:
                 lines = (self.work / cfg['plan']).read_text(encoding='utf-8', errors='replace').splitlines()
                 first = lines[0].strip() if lines else ''
                 if not pending and not op and not self.state.get('reconcile'):
-                    if first == 'STATUS: DONE':
+                    if first == 'STATUS: DONE' and not self.state.get('reassess'):
                         self.contract(require_complete=True)
                         if not accepted_current:
                             pending = {'head': before, 'failures': 0, 'index': 0, 'config_digest': self.state['config_digest']}
@@ -675,6 +727,23 @@ class Execution:
                     if self.state['session'] >= cfg['max_sessions']:
                         self.save('stopped', 'Session limit reached')
                         break
+                    budget = cfg.get('slice_budget') or {}
+                    if pending and pending.get('feedback') and budget.get('enforce'):
+                        cost = self.slice_cost()
+                        if cost['within_budget'] is False:
+                            # R5: do not spend another repair session on a slice that is over its budget.
+                            self.event('slice_over_budget', enforced=True, **cost)
+                            self.save('stopped', 'Slice budget exceeded (' + str(cost['slice_seconds']) + ' s, '
+                                      + str(cost['slice_tokens']) + ' tokens); inspect, then recover or raise slice_budget')
+                            break
+                    if not self.state.get('slice_started_at'):
+                        self.save(slice_started_at=time.time())
+                    arms = (cfg.get('model_assignment') or {}).get('arms')
+                    if arms and not self.state.get('arm'):
+                        # R11: the arm follows a fixed rule on the slice number, never a judgement,
+                        # and stays with the slice through its repairs and reconcile sessions.
+                        names = sorted(arms)
+                        self.save(arm=names[self.state['accepted_slices'] % len(names)])
                     if not pending and not self.state.get('reconcile') and cfg.get('integrate'):
                         self.sync()
                     # Reconciliation may retain dirty local progress, but never
@@ -696,7 +765,7 @@ class Execution:
                         self.event('contract_feedback', reason=str(error)[:500], stage='recovery')
                     self.save(session=self.state['session'] + 1)
                 remaining = max(1, self.state['deadline'] - time.time())
-                result, output, op = self.job('agent', self.agent, min(cfg['session_timeout_seconds'], remaining), self.prompt(pending))
+                result, output, op = self.job('agent', self.agent_argv(), min(cfg['session_timeout_seconds'], remaining), self.prompt(pending))
                 if result['state'] != 'passed':
                     committed = not self.dirty() and self.head() != op['before']
                     remaining = min(remaining, self.job_timeout)  # a memory wait may have shortened it
@@ -714,6 +783,8 @@ class Execution:
                         continue
                     kind, reset_in = provider_limit(output)
                     limited = kind is not None
+                    if limited:
+                        self.event('usage_limit', kind=kind, reset_in=reset_in, job_id=op['id'])
                     unchanged = not self.dirty() and self.head() == op['before']
                     local_reconcile = cfg.get('recovery_policy') == 'local-only'
                     if limited and (unchanged or local_reconcile) and self.state['rate_retries'] < cfg.get('max_rate_retries', 3):
@@ -754,7 +825,7 @@ class Execution:
                     self.fail('agent made no commit')
                 durable.write_json(self.pending_path, {'head': after, 'failures': pending.get('failures', 0) if pending else 0,
                                    'index': 0, 'config_digest': self.state['config_digest'],
-                                   **{k: pending[k] for k in ('integrations', 'rejections') if pending and k in pending}})
+                                   **{k: pending[k] for k in CARRIED if pending and k in pending}})
                 self.clear_operation(rate_retries=0, net_retries=0, reconcile=False)
                 pending = durable.read_json(self.pending_path)
             if self.verify(pending) == 'halt':
@@ -1097,6 +1168,163 @@ class Execution:
         self.event('integration_verified', head=head)
         return head
 
+    def agent_argv(self):
+        """The agent command with this slice's model arm (R11) appended, so its flags win."""
+        arm = self.state.get('arm')
+        arms = (self.cfg.get('model_assignment') or {}).get('arms') or {}
+        return self.agent + list(arms.get(arm, [])) if arm else self.agent
+
+    def context_hint(self):
+        """R10: name the files this run's last three accepted slices changed, so the agent reads the handoff first."""
+        accepted = []
+        path = self.base / 'events.jsonl'
+        if path.exists():
+            for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    continue
+                if (record.get('event') == 'accepted' and record.get('run_id') == self.state.get('run_id')
+                        and record.get('from') and record.get('head')):
+                    accepted.append(record)
+        files = []
+        for record in accepted[-3:]:
+            listed = self.a.call(['git', 'diff', '--name-only', record['from'], record['head']], self.work)
+            if listed.returncode == 0:
+                files += [name for name in listed.stdout.splitlines() if name and name not in files]
+        if not files:
+            return ''
+        return ('CONTEXT: files changed by this run\'s last 3 accepted slices are summarised in the handoff; read the '
+                'handoff first and re-read one of these only to edit it: ' + ', '.join(files[:40]) + '\n')
+
+    def plan_size_hint(self):
+        """R10: ask for completed phases to be archived once the plan outgrows plan_split_bytes."""
+        plan = self.work / self.cfg['plan']
+        limit = self.cfg.get('plan_split_bytes', 65536)
+        try:
+            size = plan.stat().st_size
+        except OSError:
+            return ''
+        if size <= limit:
+            return ''
+        if getattr(self, 'plan_sized', None) != self.state.get('session'):
+            self.plan_sized = self.state.get('session')
+            self.event('plan_size', bytes=size, limit=limit)
+        folder = Path(self.cfg['plan']).parent.as_posix()
+        return (f'PLAN SIZE: {self.cfg["plan"]} is {size // 1024} KB. Before other work, move completed phases to '
+                f'{folder}/archive/ and keep the plan under {limit // 1024} KB; keep task IDs.\n')
+
+    def slice_range(self, start, head):
+        """Evidence for one accepted slice: its commit range, the contract tasks it completed and trailer use."""
+        commits = []
+        if start and start != head:
+            listed = self.a.call(['git', 'rev-list', start + '..' + head], self.work)
+            commits = listed.stdout.split() if listed.returncode == 0 else []
+        trailed = 0
+        for sha in commits:
+            body = self.a.call(['git', 'log', '-1', '--format=%B', sha], self.work)
+            if body.returncode == 0 and re.search(r'^Jidoka-Run:\s*\S', body.stdout, re.M):
+                trailed += 1
+        return {'from': start, 'commits': len(commits), 'slice': self.state['accepted_slices'],
+                'task_ids': self.completed_tasks(start, head),
+                'trailer_share': round(trailed / len(commits), 3) if commits else None}
+
+    def gate_stats_path(self):
+        return self.shared / 'gate-stats.json'
+
+    def gate_stats(self):
+        try:
+            data = durable.read_json(self.gate_stats_path()) if self.gate_stats_path().exists() else {}
+        except (OSError, ValueError):
+            data = {}
+        return data if isinstance(data, dict) else {}
+
+    def record_gate(self, command, result):
+        """R9: time a gate job and keep per-command runs, failures and passes since the last failure."""
+        started, finished = result.get('started_at'), result.get('finished_at')
+        seconds = round(finished - started, 1) if started and finished else None
+        failed = result['state'] == 'failed' and result.get('exit_code') is not None
+        if result['state'] != 'passed' and not failed:
+            return seconds
+        stats = self.gate_stats()
+        entry = stats.setdefault(evidence.gate_key(command), {'runs': 0, 'fails': 0, 'seconds': 0, 'since_fail': 0})
+        entry['runs'] += 1
+        entry['seconds'] = round(entry.get('seconds', 0) + (seconds or 0), 1)
+        if failed:
+            entry['fails'] += 1
+            entry['since_fail'] = 0
+            entry['last_fail_at'] = stamp()
+        else:
+            entry['since_fail'] = entry.get('since_fail', 0) + 1
+        try:
+            durable.write_json(self.gate_stats_path(), stats)
+        except OSError:
+            pass
+        return seconds
+
+    def gate_order(self, commands):
+        """R9: with gate_order adaptive, slice checks run most-failing first; final checks keep their order."""
+        positions = list(range(len(commands)))
+        if self.cfg.get('gate_order', 'fixed') != 'adaptive':
+            return positions
+        stats, quick = self.gate_stats(), len(self.cfg['verify'])
+        def rate(position):
+            entry = stats.get(evidence.gate_key(commands[position])) or {}
+            return entry.get('fails', 0) / entry['runs'] if entry.get('runs') else 0.0
+        return sorted(positions[:quick], key=lambda p: -rate(p)) + positions[quick:]
+
+    def skip_gate(self, command, position, completing):
+        skip = self.cfg.get('gate_skip')
+        if not skip or completing or position >= len(self.cfg['verify']):
+            return False
+        entry = self.gate_stats().get(evidence.gate_key(command)) or {}
+        return (entry.get('since_fail', 0) >= skip['after_passes']
+                and (self.state['accepted_slices'] + 1) % skip['every_slices'] != 0)
+
+    def slice_cost(self):
+        """R5: time and Claude tokens spent on the current slice, against slice_budget when one is set."""
+        start = self.state.get('slice_started_at')
+        seconds = round(time.time() - start, 1) if start else None
+        tokens = evidence.slice_tokens(self.cfg['runner'], self.work, start) if start else None
+        budget = self.cfg.get('slice_budget') or {}
+        within = None
+        if budget.get('seconds') is not None and seconds is not None:
+            within = seconds <= budget['seconds']
+        if budget.get('tokens') is not None and tokens is not None:
+            within = (within is not False) and tokens <= budget['tokens']
+        return {'slice_seconds': seconds, 'slice_tokens': tokens, 'within_budget': within}
+
+    def completed_tasks(self, start, head):
+        """Contract tasks whose state became `complete` between two revisions."""
+        name = self.cfg.get('plan_contract')
+        if not name or not start:
+            return []
+
+        def states(rev):
+            shown = self.a.call(['git', 'show', rev + ':' + name], self.work)
+            try:
+                tasks = json.loads(shown.stdout)['tasks'] if shown.returncode == 0 else []
+                return {t['id']: t.get('state') for t in tasks if isinstance(t, dict) and 'id' in t}
+            except (ValueError, KeyError, TypeError):
+                return {}
+        before, after = states(start), states(head)
+        return sorted(t for t, s in after.items() if s == 'complete' and before.get(t) != 'complete')
+
+    def trailer_line(self, pending):
+        """R13: commit trailers name the run, task, kind and attempt, so Git history attributes each slice."""
+        if pending and pending.get('integration'):
+            kind = 'integration'
+        elif pending and pending.get('feedback'):
+            kind = 'repair'
+        elif self.state.get('reconcile'):
+            kind = 'reconcile'
+        else:
+            kind = 'slice'
+        attempt = (pending.get('failures', 0) if pending else 0) + 1
+        return ('COMMIT TRAILERS: end every commit message with these lines (they are evidence, not optional style): '
+                'Jidoka-Run: ' + self.state['run_id'] + ', Jidoka-Task: <the contract task ID you work on, or none>, '
+                'Jidoka-Kind: ' + kind + ', Jidoka-Attempt: ' + str(attempt) + '.\n')
+
     def verify(self, pending):
         cfg, after = self.cfg, pending['head']
         if not self.state.get('operation'):
@@ -1120,6 +1348,16 @@ class Execution:
             self.event('contract_feedback', reason=str(error)[:500])
             return
         commands = cfg['verify'] + (cfg.get('final_verify', []) if completing else [])
+        if pending.get('patches') and not pending.get('index', 0) and not self.state.get('operation'):
+            verified = durable.read_json(self.checkpoint)['head']
+            patch = evidence.patch_signature(self.work, verified, after)
+            if patch and patch in pending['patches']:
+                self.repeated('patch', 'this repair reproduces an earlier failed candidate')
+        order = pending.get('order')
+        if not isinstance(order, list) or sorted(order) != list(range(len(commands))):
+            order = self.gate_order(commands)
+            pending['order'] = order
+            durable.write_json(self.pending_path, pending)
         op = self.state.get('operation')
         if op and op['kind'] == 'integrating':
             # An integration command or quick check was interrupted. Both are
@@ -1129,6 +1367,15 @@ class Execution:
             self.clear_operation()
             self.event('integration_interrupted', job_id=op['id'])
         for index in range(pending.get('index', 0), len(commands)):
+            position = order[index]
+            command = commands[position]
+            if not self.state.get('operation') and self.skip_gate(command, position, completing):
+                # R9: a gate that has not failed for a long time runs only every few slices.
+                pending.update(index=index + 1)
+                durable.write_json(self.pending_path, pending)
+                self.event('verification_skipped', index=index, key=evidence.gate_key(command),
+                           slice=self.state['accepted_slices'] + 1)
+                continue
             if self.dirty() or self.head() != after or self.a.git(self.work, 'branch', '--show-current') != self.branch:
                 self.fail('verification changed HEAD or branch, or worktree is dirty; inspect before resuming')
             slot = self.gate_slot(self.state.get('operation'))
@@ -1138,7 +1385,8 @@ class Execution:
             configured = cfg.get('verification_timeout_seconds', cfg['max_hours'] * 3600)
             remaining = max(1, self.state['deadline'] - time.time())
             with slot:
-                result, output, op = self.job('verifying', commands[index], min(configured, remaining))
+                result, output, op = self.job('verifying', command, min(configured, remaining))
+            seconds = self.record_gate(command, result)
             if self.head() != after or self.a.git(self.work, 'branch', '--show-current') != self.branch:
                 self.fail('verification changed HEAD or branch; inspect worktree before resuming')
             if self.dirty():
@@ -1165,8 +1413,17 @@ class Execution:
                     self.save('stopped', 'Run time budget reached during verification; recover reruns the gate')
                     return 'halt'
                 if result['state'] == 'failed' and result.get('exit_code') is not None:
-                    pending.update(failures=pending.get('failures', 0) + 1, index=0, feedback=output[-1500:] or 'Verification exited nonzero; inspect job log.')
+                    self.event('verification_failed', index=index, key=evidence.gate_key(command), seconds=seconds)
+                    signature = evidence.failure_signature(position, output)
+                    signatures = pending.get('signatures', [])
+                    patch = evidence.patch_signature(self.work, durable.read_json(self.checkpoint)['head'], after)
+                    pending.update(failures=pending.get('failures', 0) + 1, index=0, feedback=output[-1500:] or 'Verification exited nonzero; inspect job log.',
+                                   signatures=(signatures + [signature])[-5:],
+                                   patches=(pending.get('patches', []) + ([patch] if patch else []))[-5:])
                     durable.write_json(self.pending_path, pending)
+                    if signatures.count(signature) + 1 >= cfg.get('max_same_failure', 2):
+                        self.clear_operation()
+                        self.repeated('gate', 'same failure ' + str(signatures.count(signature) + 1) + ' times', index=index)
                     self.clear_operation()
                     self.save('repairing', 'Independent verification failed; next session repairs the observed failure')
                     return
@@ -1174,7 +1431,7 @@ class Execution:
             pending.update(index=index + 1, replays=0)
             durable.write_json(self.pending_path, pending)
             self.clear_operation()
-            self.event('verification', index=index, exit=0, head=after)
+            self.event('verification', index=index, exit=0, head=after, key=evidence.gate_key(command), seconds=seconds)
         if cfg['publish']:
             turn = self.gate_slot(turn=True) if cfg.get('integrate') else contextlib.nullcontext()
             if turn is None:
@@ -1219,20 +1476,68 @@ class Execution:
                     self.fail('push failed or interrupted; inspect remote ref and receipt: ' + output[-500:])
             self.event('published', head=after, target=cfg['target_branch'])
         self.owner_intent()
+        previous_head = durable.read_json(self.checkpoint).get('head')
         durable.write_json(self.checkpoint, {'head': after, 'config_digest': self.state['config_digest'], 'at': stamp(),
                            'run_id': self.state['run_id'], 'accepted_slices': self.state['accepted_slices'] + 1,
                            'operation_id': (self.state.get('operation') or {}).get('id')})
         self.pending_path.unlink(missing_ok=True)
         self.clear_operation(verified_head=after, accepted_slices=self.state['accepted_slices'] + 1)
-        self.event('accepted', head=after)
+        cost = self.slice_cost()
+        self.event('accepted', head=after, arm=self.state.get('arm'), amendment=bool(pending.get('amendment')),
+                   **self.slice_range(previous_head, after), **cost)
+        if cost['within_budget'] is False:
+            self.event('slice_over_budget', enforced=False, **cost)
+        if pending.get('amendment'):
+            self.save(slice_started_at=None)
+        else:
+            self.save(slice_started_at=None, arm=None, reassess=None)
 
 
-def deliberate_recovery(api, cfg, base):
-    """Explicit operator action only. Scheduled resume never clears a stop."""
+# R8: what the operator most likely does next, by block class, and the cause word to record.
+NEXT_STEP = {
+    'plan_amended': ('plan', 'Commit or discard the owner plan edit, then recover; a committed edit is adopted at the next slice.'),
+    'plan_invalid': ('plan', 'Run driver.py check-plan, fix the contract or plan, commit, then recover.'),
+    'approval_missing': ('plan', 'Review the acceptance checks, run driver.py approve --by NAME, commit the contract, then recover.'),
+    'agent_failed': ('agent', 'Read the job log below; finish or discard the partial work in the worktree, then recover.'),
+    'verification_limit': ('gate', 'Run the failing gate by hand in the worktree; fix the code or the gate, then recover.'),
+    'repeated_failure': ('gate', 'The same failure came back: decide whether the slice, its check or the plan is wrong before recovering.'),
+    'stop_or_budget': ('budget', 'Remove STOP or raise the budget deliberately, then recover.'),
+    'infrastructure': ('infra', 'Check the remote, permissions and worktree named in the reason, then recover.'),
+    'waiting_lanes': ('other', 'Let the other lanes finish or change the dependency, then recover.'),
+    'unclassified': ('other', 'Read the reason and the job log, act, then recover.'),
+}
+CAUSES = {'plan', 'agent', 'gate', 'infra', 'budget', 'review', 'other'}
+
+
+def write_block_packet(base, state, reason):
+    """A short local hand-over for the operator. It holds log text, so it is never collected."""
+    kind = evidence.block_class(reason)
+    cause, step = NEXT_STEP[kind]
+    lines = ['# Jidoka blocked: ' + kind, '', 'Reason: ' + reason,
+             'Last verified revision: ' + str(state.get('verified_head') or 'none'),
+             'Next step: ' + step,
+             'Then: python auto-agents/driver.py recover --cause ' + cause + ' --minutes <minutes you spent>'
+             + (' --lane ' + state['lane'] if state.get('lane') else ''), '']
+    log = state.get('log')
+    if log and Path(log).is_file():
+        tail = durable.tail(Path(log), 6000).splitlines()[-40:]
+        lines += ['Last job log (' + log + '):', '```'] + tail + ['```']
+    (Path(base) / 'BLOCK.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+
+def deliberate_recovery(api, cfg, base, cause=None, minutes=None, note=None):
+    """Explicit operator action only. Scheduled resume never clears a stop.
+
+    R8 (2.7.0): the operator may record a cause, the minutes spent and a short note."""
+    if cause is not None and cause not in CAUSES:
+        raise api.Stop('cause must be one of ' + ', '.join(sorted(CAUSES)))
+    if minutes is not None and (not isinstance(minutes, (int, float)) or minutes < 0):
+        raise api.Stop('minutes must be a nonnegative number')
     journal = base / ('run-' + cfg['runner'] + '.json')
     if not journal.exists():
         raise api.Stop('No saved run to recover; configure and start a new run.')
     state = durable.read_json(journal)
+    previous_state = state['state']
     if state['state'] == 'done':
         raise api.Stop('This run is already complete.')
     if state['config_digest'] != config_digest(cfg):
@@ -1268,19 +1573,46 @@ def deliberate_recovery(api, cfg, base):
     # STOP is the commit barrier for this explicit recovery transition. A crash
     # during marker cleanup must not expose a runnable state with stale CANCEL.
     (base / 'STOP').touch()
+    # Review I6: the operator has acted on a repeated failure, so its records no longer stand.
+    pending_file = base / ('pending-' + cfg['runner'] + '.json')
+    cleared = False
+    if pending_file.exists():
+        record = durable.read_json(pending_file)
+        cleared = bool(record.pop('signatures', None)) | bool(record.pop('patches', None))
+        if cleared:
+            durable.write_json(pending_file, record)
     state.update(state='recovering', reason='Operator requested local recovery and renewed budget',
                  operation=None, job_id=None, job_state=None, retry_at=None, session=0,
-                 rate_retries=0, net_retries=0, recovery_attempts=0, reconcile=not operation or operation['kind'] == 'agent',
+                 rate_retries=0, net_retries=0, recovery_attempts=0, slice_started_at=None, reconcile=not operation or operation['kind'] == 'agent',
                  deadline=time.time() + cfg['max_hours'] * 3600, updated=stamp())
     durable.write_json(journal, state)
+    last_block = last_event(base, 'blocked', state['run_id'])
     with (base / 'events.jsonl').open('a', encoding='utf-8') as stream:
-        stream.write(json.dumps({'at': stamp(), 'event': 'operator_recovery', 'run_id': state['run_id'],
-                                 'previous_operation': operation, 'new_deadline': state['deadline']}) + '\n')
+        stream.write(json.dumps({'at': stamp(), 'event': 'operator_recovery', 'run_id': state['run_id'], 'release': evidence.release(),
+                                 'previous_operation': operation, 'new_deadline': state['deadline'],
+                                 'cause': cause, 'minutes': minutes, 'note': (note or '')[:200] or None,
+                                 'blocked_at': last_block.get('at'), 'block_class': last_block.get('block_class'),
+                                 'from_state': previous_state, 'cleared_repeat_records': cleared}) + '\n')
+    (base / 'BLOCK.md').unlink(missing_ok=True)
     (base / 'CANCEL').unlink(missing_ok=True)
     (base / 'STOP').unlink(missing_ok=True)
 
 
-def execute(api, cfg, base, resume_only=False, recover=False):
+def last_event(base, name, run_id=None):
+    path = Path(base) / 'events.jsonl'
+    found = {}
+    if path.exists():
+        for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+            try:
+                record = json.loads(line)
+            except ValueError:
+                continue
+            if record.get('event') == name and (run_id is None or record.get('run_id') == run_id):
+                found = record
+    return found
+
+
+def execute(api, cfg, base, resume_only=False, recover=False, operator=None):
     base = Path(base)
     base.mkdir(parents=True, exist_ok=True)
     lease = durable.Lease(base / 'run.mutex')
@@ -1309,7 +1641,7 @@ def execute(api, cfg, base, resume_only=False, recover=False):
                 stream.flush()
                 os.fsync(stream.fileno())
         if recover:
-            deliberate_recovery(api, cfg, base)
+            deliberate_recovery(api, cfg, base, **(operator or {}))
         run = Execution(api, cfg, base, resume_only)
         try:
             if not run.setup():
@@ -1323,7 +1655,11 @@ def execute(api, cfg, base, resume_only=False, recover=False):
                     durable.write_json(base / 'status.json', {**run.state, 'state': 'blocked', 'reason': str(error)})
                 else:
                     run.save('blocked', str(error))
-                run.event('blocked', reason=str(error))
+                run.event('blocked', reason=str(error), block_class=evidence.block_class(str(error)))
+                try:
+                    write_block_packet(base, run.state, str(error))
+                except OSError:
+                    pass
             print('BLOCKED:', error)
             return 2
         print(json.dumps(run.state, indent=2))
@@ -1393,6 +1729,10 @@ def render(base):
             lines.append('Task summary unavailable: contract may be mid-edit or invalid; no progress inferred.')
     else:
         lines.append('Task totals unknown: no JSON plan contract configured. Read the committed handoff.')
+    packet = Path(base) / 'BLOCK.md'
+    if state['state'] == 'blocked' and packet.exists():
+        lines += ['Operator packet: ' + str(packet)] + ['  ' + line for line in
+                  packet.read_text(encoding='utf-8', errors='replace').splitlines()[:6] if line]
     if not active and state['state'] not in TERMINAL:
         lines.append('Recovery: run driver.py resume, or use the configured logon task. Existing jobs will be reconciled.')
     return '\n'.join(lines)

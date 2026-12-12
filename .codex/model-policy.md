@@ -1,18 +1,15 @@
 ## Codex model and delegation policy
 
-Peter's rule, effective 2026-11-17. Apply only in Codex; this overrides
+Peter's rule, effective 2026-12-12. Apply only in Codex. This overrides
 generic model-class routing. Other hosts retain their models and domain gates.
 
-- Prefer `gpt-6.2-sol` with medium reasoning for root/orchestrator, review and
-  execution roles when the active host/account catalogue exposes it. If that
-  surface lacks Sol 6.2, use available `gpt-6.1-terra`/medium and report the
-  fallback. If neither is available, report the model limitation; do not guess
-  a substitute or weaken acceptance checks. An announcement alone is not
-  account or tool availability.
-- `gpt-6.2-astra`/high is the optional model for Peter's explicit selection on
-  demanding tasks. Never escalate to Astra automatically. Preserve a specific
-  owner-selected model, including an older Astra session; do not silently
-  upgrade it. New defaults do not change a running session.
+- Default root, review and execution roles to `gpt-6.3-astra` with medium
+  reasoning unless the owner selected a different model or effort. Preserve
+  explicit selections and running sessions. Apply the default to new sessions.
+- Check the active host and account catalogue. If Astra 6.3 is unavailable,
+  use the approved `gpt-6.1-terra`/medium fallback when available and report it.
+  If neither is available, report the limitation without guessing a substitute
+  or weakening acceptance checks.
 - Before spawning, check the actual delegation catalogue and role constraints,
   which can differ from the CLI catalogue. Pin each new role to the available
   approved model and reasoning level. If overrides require a no-history fork,
@@ -41,6 +38,6 @@ generic model-class routing. Other hosts retain their models and domain gates.
   Preserve permissions, billing mode, tools, data boundaries and domain gates;
   no model update authorises publishing or administrative changes.
 
-Release evidence checked 17 November 2026:
-[OpenAI announcement](https://openai.com/index/introducing-gpt-6-2-astra-sol/).
-Account availability must still be checked on the actual execution surface.
+On 12 December 2026 the [OpenAI Codex availability guidance](https://help.openai.com/en/articles/12003714-chatgpt-business-models-and-limits)
+and the local CLI and delegation catalogues were checked. Verify availability
+again on the actual execution surface.

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "effective_date": "2026-11-17",
+  "effective_date": "2026-12-12",
   "owner": "Peter Bamuhigire",
   "runtime": "codex",
-  "root_model": "gpt-6.2-sol",
-  "review_model": "gpt-6.2-sol",
-  "execution_model": "gpt-6.2-sol",
+  "root_model": "gpt-6.3-astra",
+  "review_model": "gpt-6.3-astra",
+  "execution_model": "gpt-6.3-astra",
   "reasoning_effort": "medium",
   "roles": [
     "default",
