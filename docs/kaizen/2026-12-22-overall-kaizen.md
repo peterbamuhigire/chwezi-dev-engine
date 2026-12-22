@@ -17,7 +17,7 @@ Anthropic currency check 2026-12-22: changed. Current models are `claude-fable-5
 |---|---|---|
 | Catalogue guardrails | exit 1; 156 errors, 17 warnings | exit 0; 0 errors, 17 warnings |
 | Guardrail unit tests | 11 passed | 12 passed |
-| `pytest tests` | 293 passed, 1 failed, 3 skipped | 323 passed, 0 failed, 3 skipped |
+| `pytest tests` | 293 passed, 1 failed, 3 skipped | 334 passed, 0 failed, 3 skipped |
 | Destructive-command hook tests | 17 of 61 passed | 61 of 61 passed |
 | Plugin hook configuration tests | 7 of 7 | 7 of 7 |
 | Source register | exit 1; 75 active, 60 findings | exit 0; 83 active, 0 findings |

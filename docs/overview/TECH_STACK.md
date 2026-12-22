@@ -32,7 +32,7 @@ canonical JSON and SHA-256 hashes; no provider SDK or package was added.
 | PowerShell | Windows only: `install.ps1` and the optional `scripts/install-pdf-binaries.ps1`. No validator needs it; not run in the December 2026 cycle. |
 | Node.js | 18 or later for the standalone installer (`scripts/install-engine.js`) and the hook tests in `hooks/`. CI uses Node 24; the 2026-12-22 run used Node 20. |
 | Python 3 | Catalog, routing, work-graph, two-axis review, diagnosis, lifecycle, source-register and control-plane validation. CI and the 2026-12-22 run use 3.12. Invoke as `python3` on Linux and `python` or `py -3` on Windows. |
-| pytest | Repository validator tests (323 passed, 3 skipped on 2026-12-22), including temporary portfolio fixtures and malformed-input cases. Pinned to 9.0.3 in `requirements-ci.txt`. Live installed-portfolio checks are opt-in (`SKILL_ENGINE_LIVE_TESTS=1`) and report unavailable execution separately. |
+| pytest | Repository validator tests (334 passed, 3 skipped on 2026-12-22), including temporary portfolio fixtures and malformed-input cases. Pinned to 9.0.3 in `requirements-ci.txt`. Live installed-portfolio checks are opt-in (`SKILL_ENGINE_LIVE_TESTS=1`) and report unavailable execution separately. |
 | PyYAML | YAML parsing for the guardrail, routing and register scripts. Pinned to 6.0.2 in `requirements-ci.txt`; 6.0.3 also passed. |
 | PHP CLI | Optional: runs the invoice example's PDO SQLite fixture (`php examples/tenant-invoice-listing/php/test.php`). Not used by CI. |
 | GitHub Actions | CI: runs ten validation steps on every push to `main` and every pull request (`.github/workflows/skill-guardrails.yml`). |

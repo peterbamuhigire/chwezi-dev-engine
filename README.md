@@ -23,7 +23,7 @@ This engine enforces it in code: see [Chwezi Product Excellence Standard](#chwez
 - **169 skills** ship in the Claude Code plugin. The two project-initialisation skills are read from a clone.
 - **Auto-agents 2.7.1** runs committed plans in fresh sessions, one at a time or in optional parallel lanes. See the [runner guide](auto-agents/README.md) and its [change log](auto-agents/CHANGES.md).
 - **254 routing fixtures.** On 2026-12-22 the expected skill ranks first for 233 (91.7%) and in the top three for all 254. The test matches words in skill descriptions, so it is not live routing.
-- **323 tests pass, 3 are skipped** (Windows, 2026-12-22). The separate auto-agents suite has 252 tests. See [Verify](#verify).
+- **334 tests pass, 3 are skipped** (Windows, 2026-12-22). The separate auto-agents suite has 252 tests. See [Verify](#verify).
 - **83 dated source records** back volatile facts. On 2026-12-22 none is overdue; the first reviews fall due on 29 December (see [Date-triggered gates](#date-triggered-gates)).
 - **Latest scorecard: 78.4/100** on 28 November 2026, for a sample of catalogue behaviour. It is a practitioner's judgement, not an external audit. The 22 December cycle did not re-score.
 
@@ -341,7 +341,7 @@ Every step exited 0 on 2026-12-22 (Windows 11, Python 3.12.0, Node 20.13.1):
 |---|---|---|
 | Catalogue guardrails (also runs the host-path, duplicate-heading, broken-link and retired-model checks) | Python, PyYAML | 171 active skills, 0 errors, 17 size warnings (warnings never change the exit status) |
 | Guardrail unit tests | Python | 12 tests OK |
-| Test suite | Python, pytest, PyYAML, Git, Node | 323 passed, 3 skipped |
+| Test suite | Python, pytest, PyYAML, Git, Node | 334 passed, 3 skipped |
 | Routing smoke test (a lexical proxy, not live routing) | Python, PyYAML | 254 fixtures; precision@1 233/254 (91.7%), precision@3 254/254; 95 owned negatives (91 pass, 4 `NOT_ASSESSED`) |
 | Fixture coverage | Python, PyYAML | All 171 skills have a positive fixture; 18 have three positives and two owned negatives |
 | Description collisions | Python, PyYAML | 1 pair above 0.5 (`mysql-engineering` and `postgresql-engineering`, 0.622), allow-listed |
