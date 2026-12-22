@@ -1,5 +1,15 @@
 # Changelog
 
+## 22 December 2026 - Overall Kaizen
+
+- Fixed two checks that failed because of the host: the alias scan read linked worktrees, and the hook tests inherited the user's hook settings.
+- Moved the AI skills to current Claude, OpenAI, DeepSeek and Gemini model IDs, prices and request shapes. The catalogue guardrails now fail on a retired model ID.
+- Refreshed Next.js, React, PHP, Android, Kubernetes, PostgreSQL, BIND, PCI DSS and NIST guidance from primary pages, and reconciled 60 overdue source records.
+- Gave `new-project` a usable description. CI now requires a positive routing fixture for every active skill.
+- Set the licence copyright line to Peter Bamuhigire / Chwezi Core Systems. The MIT terms are unchanged.
+
+[Record, measurements and open items](docs/kaizen/2026-12-22-overall-kaizen.md)
+
 ## Replacement manifests · 29 November 2026
 
 Added a two-revision secondary-key lookup comparison with a stale-index control and build-inclusive measurements. [Replay and scope](docs/kaizen/2026-11-29-computer-science-foundations-and-algorithm-design/README.md)

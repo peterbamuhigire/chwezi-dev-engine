@@ -17,7 +17,9 @@ adapter and durable replay store are warranted; live execution evidence is
 
 | Work | Why | Start Point |
 | --- | --- | --- |
-| Work the October 2026 pass-2 handoff | Open items: the tracked user-local settings file, the invoice slice's contract gaps, 24 duplicate-heading skills, 84 broken links, 13 skills at full routing coverage, date-gated currency checks (the first source-register failure falls on 2026-11-04; calendar in the root `README.md`). | `docs/kaizen/2026-10-engine-kaizen-pass-2/06-next-cycle.md` |
+| Re-read the fast-moving source records each week | Seven records fall overdue on 2026-12-30, four more on 2027-01-06 and most platform records on 2027-01-23. CI fails from the first date. | `python scripts/check_source_register.py --as-of 2026-12-30` |
+| Migrate the `ai-web-apps` examples to one AI SDK major version | They use AI SDK 4 names; versions 5 to 7 renamed the hooks, fields and response helpers. Compile the result before claiming it works. | `skills/ai/ai-web-apps/references/streaming-and-ui-patterns.md` |
+| Work the remaining October handoff items | The invoice slice's contract gaps, 24 duplicate-heading skills, 84 broken links and 18 of 171 skills at full routing coverage. | `docs/kaizen/2026-10-engine-kaizen-pass-2/06-next-cycle.md` |
 | Close evidence gaps exposed by the repaired contract gate | The former gate scanned only one family. Missing declarations and product evidence must be assessed in their domain, not filled with boilerplate. | `docs/audits/2026-09-06-kaizen/portfolio-progress.md` and `skills/sdlc-meta/skill-writing/scripts/contract_gate.py --all` |
 | Produce applied proof for the Pocock workflow Kaizen | Repository mechanisms and deterministic fixtures are complete, but real-project outcomes, host invocation traces, fresh-agent handoffs, and independent review remain `NOT ASSESSED`. | Use `docs/sept-matt-pocock/11-kaizen-completion-record.md`; pilot one diagnosis and one decision-frontier project before the 2026-10-11 re-audit. |
 | Grow the routing fixture set with each new skill | The smoke test only guards routes it has fixtures for. | Add a case to `scripts/routing_fixtures.yml` for any skill a neighbour could shadow. |
@@ -34,6 +36,7 @@ adapter and durable replay store are warranted; live execution evidence is
 
 | Date | Work | Summary |
 | --- | --- | --- |
+| 2026-12-22 | Overall Kaizen | Two host-dependent checks fixed; 60 overdue sources re-read; AI, web, PHP, Kubernetes and compliance facts refreshed; retired-model gate added; every skill has a routing fixture. Evidence: `docs/kaizen/2026-12-22-overall-kaizen.md`. |
 | 2026-10-31 | Dev Engine kaizen pass 2 | Cleared 27 overdue source records and added the source-register check; made the control-plane and approval validators resolve siblings from configurable roots; added host-path, duplicate-heading and broken-link ratchets; first positive routing fixture for 42 skills plus a coverage ceiling. Evidence: `docs/kaizen/2026-10-engine-kaizen-pass-2/`. |
 | 2026-10-29 | Dev Engine kaizen pass 1 | Tenant-scoped invoice teaching slice, Next.js tenant-isolation repairs, Android and database currentness, portable Codex plugin manifests. Evidence: `docs/kaizen/2026-10-engine-kaizen/`. |
 | 2026-09-29 | Collision gate and pinned test dependencies | `--collisions --collision-gate` with `docs/routing-collision-allowlist.yml` runs in CI; `requirements-ci.txt` pins pytest and PyYAML (added 2026-09-20), replacing the earlier "promote collisions" and "add requirements.txt" items. |

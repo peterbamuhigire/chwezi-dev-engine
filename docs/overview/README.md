@@ -7,6 +7,11 @@ documentation templates, and catalog maintenance tooling.
 
 ## Latest Update
 
+The [22 December 2026 overall Kaizen](../kaizen/2026-12-22-overall-kaizen.md) repaired two host-dependent checks,
+re-read 60 overdue source records, moved the AI, web, PHP, Kubernetes and compliance
+guidance to current facts, added a gate that blocks retired AI model IDs, and gave
+every active skill a routing fixture.
+
 The [17 November community capability refresh](../updates/2026-11-17-community-capabilities.md)
 documents Auto-agents 2.2.3: optional parallel lanes, bounded target integration,
 separate verification slot pools, stop-before-launch handling and additional
@@ -97,8 +102,8 @@ presentation-layer Apple UI guidance lives in the external
 | Delivery templates | `templates/delivery-dod/` | Reusable evidence-pack template for implementation deliverables. |
 | Maintenance scripts | `scripts/` | Catalogue guardrails, routing smoke test, source-register and content-hygiene checks, engine-root resolver, control-plane and approval validators, installer and setup helpers. |
 | Engine control plane | `docs/engine-control-plane.json`, `skills/sdlc-meta/engine-control-plane/` | Shared agents, commands, hooks, evidence, handoffs, and bounded recovery across the twelve registered engines. |
-| CI gates | `.github/workflows/skill-guardrails.yml` | Runs ten validation steps (guardrails, tests, routing, fixture coverage, collisions, control plane, source registers, hooks, contract gate) on every push and PR. |
-| Kaizen evidence | `docs/kaizen/` | Scope, baseline, backlog, experiments, validation, final report and next-cycle handoff for the October 2026 passes. |
+| CI gates | `.github/workflows/skill-guardrails.yml` | Runs the validation steps (guardrails, tests, routing, fixture coverage, collisions, control plane, source registers, hooks, contract gate) on every push and PR. |
+| Kaizen evidence | `docs/kaizen/` | Scope, baseline, backlog, experiments, validation, final report and next-cycle handoff for each cycle; the latest is `2026-12-22-overall-kaizen.md`. |
 | Documentation index | `docs/README.md` | Where each kind of record lives. |
 | Integrator + client docs | `docs/USING-IN-A-PROJECT.md`, `docs/CLIENT-VALUE-BRIEF.md` | How to apply the catalogue in a real repo; plain-language client value. |
 | Long-form references | `claude-guides/`, `blog-posts/` | Companion writing. Book extractions are never stored (see `AGENTS.md`). |
@@ -128,8 +133,8 @@ presentation-layer Apple UI guidance lives in the external
 - Current active catalog size is 171 skills. (`tenant-document-numbering` was added on 2026-11-05;
   `reporting-and-export-engineering` on 2026-11-08.) The 2026-09-24 consolidation merged 18 overlapping
   skills into references of their owners; the hard cap remains 200.
-- Current routing smoke-test suite (measured 2026-10-31) contains 239 fixtures, with 91.6%
-  precision@1 (219/239) and 100% precision@3 (239/239). The earlier 96% figure came from a
+- Current routing smoke-test suite (measured 2026-12-22) contains 254 fixtures, with 91.7%
+  precision@1 (233/254) and 100% precision@3 (254/254). The earlier 96% figure came from a
   smaller fixture set; the target of at least 95% top-1 is not met on the larger set, and CI
   enforces a floor of 89% (`--min-rank1 89`). The proxy is lexical, not live model routing.
 - Inactive aliases are retained as `ALIAS.md` and routed through
@@ -173,4 +178,5 @@ operable by a team that did not write it.
 - [Client value brief](../CLIENT-VALUE-BRIEF.md)
 - [Production-readiness audit](../evaluation/2026-05-30-production-readiness-audit.md)
 - [Documentation index](../README.md)
+- [Kaizen evidence, December 2026](../kaizen/2026-12-22-overall-kaizen.md)
 - [Kaizen evidence, pass 2](../kaizen/2026-10-engine-kaizen-pass-2/README.md)

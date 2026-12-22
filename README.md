@@ -21,11 +21,11 @@ This engine enforces it in code: see [Chwezi Product Excellence Standard](#chwez
 
 - **171 active skills** in 18 categories, plus 78 retired names kept as redirects.
 - **169 skills** ship in the Claude Code plugin. The two project-initialisation skills are read from a clone.
-- **Auto-agents 2.2.6** adds deep dependency validation to the existing sequential runner and optional parallel lanes. [Runner capabilities and evidence](docs/updates/2026-11-17-community-capabilities.md).
+- **Auto-agents 2.7.1** runs committed plans in fresh sessions, one at a time or in optional parallel lanes. See the [runner guide](auto-agents/README.md) and its [change log](auto-agents/CHANGES.md).
 - **254 routing fixtures.** On 2026-12-22 the expected skill ranks first for 233 (91.7%) and in the top three for all 254. The test matches words in skill descriptions, so it is not live routing.
-- **277 tests pass, 3 are skipped** (Windows, 2026-11-17; `python -B -X utf8 -m pytest tests -q -p no:cacheprovider`). The separate runtime suite retains its dated evidence below.
-- **75 dated source records** back volatile facts. On 2026-11-17, the CI check reports 9 overdue records and 53 warnings; currentness is open (see [Date-triggered gates](#date-triggered-gates)).
-- **Latest published rating: 62.5/100.** It is a practitioner's judgement, not an external audit, and the 95/100 target is not reached.
+- **323 tests pass, 3 are skipped** (Windows, 2026-12-22). The separate auto-agents suite has 252 tests. See [Verify](#verify).
+- **83 dated source records** back volatile facts. On 2026-12-22 none is overdue; the first reviews fall due on 29 December (see [Date-triggered gates](#date-triggered-gates)).
+- **Latest scorecard: 78.4/100** on 28 November 2026, for a sample of catalogue behaviour. It is a practitioner's judgement, not an external audit. The 22 December cycle did not re-score.
 
 ## Start here
 
@@ -284,7 +284,9 @@ An offline `debug prompt-input` check may need to list the whole plugin skill ma
 codex -m gpt-6-luna -c model_reasoning_effort="high" -c skills.max_context_tokens=10000 debug prompt-input
 ```
 
-This invocation-level budget affects the initial skill list only. The checked default loaded 130 of 165 declared plugin skill paths. The explicit budget loaded all 165 in the isolated offline run. It does not alter persistent user settings.
+This invocation-level budget affects the initial skill list only. In October 2026 the default loaded 130 of 165 declared plugin skill paths, and the explicit budget loaded all 165 in the isolated offline run. It does not alter persistent user settings.
+
+Codex CLI 0.176.0 and later list skill names and locations without descriptions unless `omit_skill_descriptions = false` is set under `[features]` ([Codex skills page](https://learn.chatgpt.com/docs/build-skills), read 2026-12-22). The October counts have not been re-measured on those versions (`NOT_ASSESSED`).
 
 ### Standalone installer
 
@@ -315,7 +317,7 @@ Clone the repository. Have the agent read [`CLAUDE.md`](CLAUDE.md), the [skill r
 
 A frontmatter YAML error reports the line and column in the skill file, including the opening delimiter.
 
-Run from the repository root. These are the steps of the CI workflow (`.github/workflows/skill-guardrails.yml`), in its order, plus `git diff --check` from [`CONTRIBUTING.md`](CONTRIBUTING.md). On 2026-11-05 every step exited 0 on the current tree on Linux (Fedora, Python 3.14.10, Node 22.23.1) except the source-register check, which exited 1 until the 14 overdue records were re-read that evening. It exits 0 on 2026-11-06 (see the table and [Date-triggered gates](#date-triggered-gates)).
+Run from the repository root. These are the steps of the CI workflow (`.github/workflows/skill-guardrails.yml`), in its order, plus `git diff --check` from [`CONTRIBUTING.md`](CONTRIBUTING.md). Use `python` or `py -3` on Windows.
 
 ```sh
 python3 -m pip install -r requirements-ci.txt
@@ -333,34 +335,23 @@ python3 -B -m unittest discover -s auto-agents/tests
 git diff --check
 ```
 
-Unless a later date is shown, the table records the 2026-11-05 run.
+Every step exited 0 on 2026-12-22 (Windows 11, Python 3.12.0, Node 20.13.1):
 
-The table preserves earlier results. See the [17 November refresh](docs/updates/2026-11-17-community-capabilities.md) and the [28 November validation record](docs/kaizen/2026-11-28-four-engine-book-kaizen/04-validation-record.md) for later checks and their limits.
-
-| Check | Needs | Result and date |
+| Check | Needs | Result on 2026-12-22 |
 |---|---|---|
-| Catalogue guardrails (the script also runs the host-path, duplicate-heading and broken-link ratchets) | Python, PyYAML | 168 active skills, 0 errors, 14 size warnings (warnings never change the exit status) |
-| Guardrail unit tests | Python | 10 tests OK |
-| Test suite | Python, pytest, PyYAML, Git | 273 passed, 3 skipped |
-| Routing smoke test (a lexical proxy, not live routing) | Python, PyYAML | 242 fixtures; precision@1 222/242 (91.7%), precision@3 242/242; 86 owned negatives (82 pass, 4 `NOT_ASSESSED`) |
-| Fixture coverage | Python, PyYAML | 167 of 168 skills have a positive fixture; `new-project` has none |
-| Description collisions | Python, PyYAML | 1 pair above 0.5 (`mysql-engineering` and `postgresql-engineering`, 0.627), allow-listed |
+| Catalogue guardrails (also runs the host-path, duplicate-heading, broken-link and retired-model checks) | Python, PyYAML | 171 active skills, 0 errors, 17 size warnings (warnings never change the exit status) |
+| Guardrail unit tests | Python | 12 tests OK |
+| Test suite | Python, pytest, PyYAML, Git, Node | 323 passed, 3 skipped |
+| Routing smoke test (a lexical proxy, not live routing) | Python, PyYAML | 254 fixtures; precision@1 233/254 (91.7%), precision@3 254/254; 95 owned negatives (91 pass, 4 `NOT_ASSESSED`) |
+| Fixture coverage | Python, PyYAML | All 171 skills have a positive fixture; 18 have three positives and two owned negatives |
+| Description collisions | Python, PyYAML | 1 pair above 0.5 (`mysql-engineering` and `postgresql-engineering`, 0.622), allow-listed |
 | Control-plane registry | Python | 12 registry entries; installed checkouts are `NOT ASSESSED` unless parent folders are given (below) |
-| Source registers | Python | Exit 1 on 2026-11-15: 75 active sources, 9 overdue findings, 13 warnings; see the [calendar](#date-triggered-gates) |
-| Local auto-agents runtime | Python; Windows for process-containment cases | 64 tests passed in 218.268 seconds on 2026-11-15; fake-agent and fault tests, not a real long-running implementation |
+| Source registers | Python | 83 active sources, 0 findings, 11 warnings for reviews due within 14 days |
 | Hook tests | Node | 61/61 and 7/7 |
-| Evidence-declaration contract gate | Python | 162 skills scanned, 0 errors, 6 exempt |
+| Evidence-declaration contract gate | Python | 165 skills scanned, 0 errors, 6 exempt |
+| Local auto-agents runtime | Python; Windows for process-containment cases | 252 tests: 251 passed, 1 skipped, in 623 seconds; fake-agent and fault tests, not a real long-running implementation |
 
-**Re-run on 2026-11-08 (Windows 11, Python 3.13.7).** Every step above exited 0 with the same counts, except two. The guardrails gave 16 size warnings, all old. The pytest suite gave 272 passed, 3 skipped and 1 failed. The failure was the file-budget test: its assertion capped raw checkout entries, including `.git`, at 5,000. Git tracked 2,540 files. The test did not establish that ignored local folders caused the excess.
-
-**Re-run on 2026-11-15 (Windows 11, Python 3.13.7).** The full pytest suite passed:
-275 passed, 3 skipped. The shared auto-agents runtime suite passed 64 tests in 218.268
-seconds. Two bounded live CLI smokes returned their expected responses; they do not
-establish multi-hour implementation or quota recovery. The file-budget check caps
-package-oriented entries at 5,000 and reports raw checkout entries separately.
-`python -B -X utf8 scripts/check_package_file_budget.py` reported 8,595 raw checkout
-entries, including 5,798 under `.git`, and 2,623 package-oriented entries. The broken-link
-check also passes with an existing untracked working-tree target; it reads files on disk.
+Earlier runs, including Linux, are in the dated records: [5 November](docs/updates/2026-11-05-readme-measured-refresh.md), [17 November](docs/updates/2026-11-17-community-capabilities.md) and [28 November](docs/kaizen/2026-11-28-four-engine-book-kaizen/04-validation-record.md). Linux was not re-run on 2026-12-22 outside CI.
 
 The 3 skipped tests are the opt-in installed-portfolio checks (`SKILL_ENGINE_LIVE_TESTS=1`). `NOT ASSESSED` means a check could not be run here. It is never reported as a pass.
 
@@ -381,16 +372,23 @@ None of these is part of CI.
   python3 -X utf8 scripts/validate_approval_adapters.py --workspace-root <parent-1> --workspace-root <parent-2>
   ```
 
-  Both exited 0 on 2026-10-31 (11 engines in scope; 11 adapters, 0 findings). Without parent folders, the adapter validator exits 1 unless the siblings sit next to this checkout.
-- **Applied examples.** `python3 -X utf8 scripts/validate_tenant_invoice_example.py` needs only Python and prints `PASS`. `php examples/tenant-invoice-listing/php/test.php` needs the PHP CLI with PDO SQLite and printed `15 checks passed`.
+  Both exited 0 on 2026-12-22 (11 engines in scope; 11 adapters, 0 findings). Without parent folders, the adapter validator exits 1 unless the siblings sit next to this checkout.
+- **Applied examples.** `python3 -X utf8 scripts/validate_tenant_invoice_example.py` needs only Python and prints `PASS`. `php examples/tenant-invoice-listing/php/test.php` needs the PHP CLI with PDO SQLite and printed `15 checks passed`. Both were run on 2026-12-22.
 - **Not re-run here.** The Next.js, Compose, MySQL and Android layers of that example need their own toolchains (`NOT ASSESSED`).
-- **Other scripts.** `scripts/check_package_file_budget.py`, `scripts/source_ingestion_guardrail.py` and `scripts/validate_work_graph.py templates/work-graph.yml` need only Python and exited 0.
+- **Other scripts.** `scripts/check_package_file_budget.py`, `scripts/source_ingestion_guardrail.py` and `scripts/validate_work_graph.py templates/work-graph.yml` need only Python and exited 0 on 2026-12-22. The file-budget check counted 2,933 package-oriented entries against a limit of 5,000.
 - **Not needed.** No validator in this repository calls PowerShell (`pwsh`), Pandoc, Mermaid, LibreOffice, a browser or a container. Skills mention those tools only as downstream project requirements.
 - **Windows helpers.** `install.ps1` and `scripts/install-pdf-binaries.ps1` were not run in the October 2026 passes.
 
 ## Quality and improvement
 
 Improvement work (kaizen, the Japanese term for continuous improvement) follows the Observe, Baseline, Select, Experiment, Check, Standardise, Teach, Re-measure cycle in [`kaizen-improvement-system`](skills/sdlc-meta/kaizen-improvement-system/SKILL.md).
+
+The latest cycle is the [22 December overall Kaizen](docs/kaizen/2026-12-22-overall-kaizen.md). It:
+
+- repaired two checks that failed only because of the host they ran on (linked worktrees and hook settings);
+- re-read 60 overdue source records and refreshed the skills that relied on them, including Next.js, React, PHP, Kubernetes, PCI DSS, NIST and BIND guidance;
+- moved the AI skills off retired model IDs, prices and request shapes, and added a check that blocks retired IDs;
+- gave `new-project` a usable description, so every skill now has a routing fixture.
 
 The 28 November book-informed cycle fixed the file coordinates in YAML diagnostics,
 reconciled the legacy UX route with the alias registry, and reverified eight overdue
@@ -441,11 +439,12 @@ Pass 2 scored the whole tree afresh and found items the first pass had not check
 
 The full list, with reasons, is the pass-2 [next-cycle handoff](docs/kaizen/2026-10-engine-kaizen-pass-2/06-next-cycle.md).
 
-- **Local settings file.** `.claude/settings.local.json` is a user-local settings file. It is tracked in this public repository and names Windows user-profile paths. It is escalated to the maintainer. Untracking keeps the file on disk but does not remove it from Git history. Do not copy it.
+- **Local settings file.** `.claude/settings.local.json` is no longer tracked and is ignored by Git, but earlier versions remain in the public history and name Windows user-profile paths. Rewriting history is the maintainer's decision.
+- **AI SDK examples.** The `ai-web-apps` examples use AI SDK 4 names. A note gives the later names; the examples have not been migrated or compiled.
 - **Invoice slice gaps.** `examples/tenant-invoice-listing/` has known contract gaps: no pagination, errors not in RFC 9457 form, raw minor units shown to users, `LIKE` wildcards in search, no migration rollback, accessibility semantics and no evidence pack. Its README lists them. Do not copy the slice as a finished listing.
 - **Hygiene ratchets.** 24 skills still carry a duplicate `##` heading. 84 relative links in 52 files do not resolve. Ratchets in `docs/quality-gates/` hold both counts, and they may only shrink.
-- **Thin routing coverage.** 14 of 168 skills have three positive fixtures and two owned negatives (measured 2026-11-05). `new-project` has no fixture.
-- **Currency rows not re-read in pass 2.** These are the legacy hospitality register (review date 2026-10-14, now past), the Apple developer documentation row, the OpenAI Codex availability article (quarantined after an HTTP 403) and the Kubernetes latest version (inferred, not labelled by the source).
+- **Thin routing coverage.** 18 of 171 skills have three positive fixtures and two owned negatives.
+- **Currency rows not re-read.** The legacy hospitality register (review date 2026-10-14) and the Apple developer documentation row are overdue and `NOT_ASSESSED`. The ISO 14289-2 record stays quarantined until February 2027.
 - **Builds not repeated.** The 29 October validation record reports a Next.js build, a Compose build and a MySQL fixture run of the invoice slice. Each ran in a disposable environment outside this repository. Pass 2 and the documentation round that followed could not repeat them.
 - **Product Excellence gaps.** Screenshot and accessibility tool versions, provider mobile-money callbacks, iOS screenshot protection and Compose Multiplatform Dynamic Type remain `NOT_ASSESSED`.
 - **Not established by any pass:** emulator or browser rendering, authenticated database integration, live-model routing, production behaviour and independent human review. These are `NOT_ASSESSED`, never a pass.
@@ -545,13 +544,12 @@ the same recorded dates. The output identifies the records that need review.
 
 ```sh
 python3 -X utf8 scripts/check_source_register.py
-python3 -X utf8 scripts/check_source_register.py --as-of 2026-11-30
+python3 -X utf8 scripts/check_source_register.py --as-of 2026-12-30
 ```
 
-On 28 November 2026 the gate exited 0 with 75 active sources, zero findings and
-58 warnings. The same snapshot first fails on 30 November with six overdue
-records. See the [second-wave record](docs/kaizen/2026-11-28-four-engine-book-kaizen/07-wave-2.md)
-for the date boundary and the evidence behind the earlier source changes.
+On 22 December 2026 the gate exited 0 with 83 active sources and no findings. The same
+records first fail on 30 December, when seven fast-moving security and changelog records pass
+their weekly review date. Four more follow on 6 January, and most platform records on 23 January.
 
 To renew a record, reread the primary page, add a dated record and preserve the
 previous record under `superseded_sources`. See the
@@ -578,4 +576,5 @@ Run the [Verify](#verify) steps, and report any you could not run as `NOT ASSESS
 
 To keep this README readable, follow the conventions in the Standardise section of the [README kaizen record](docs/kaizen/2026-10-readme-kaizen/readme-kaizen-record.md).
 
-Author: Peter Bamuhigire. Licence: MIT, see [`LICENSE`](LICENSE).
+Copyright (c) 2026 Peter Bamuhigire / Chwezi Core Systems. Licence: MIT, see [`LICENSE`](LICENSE).
+The bundled [`skill-writing`](skills/sdlc-meta/skill-writing/) material keeps its own Apache 2.0 [`LICENSE.txt`](skills/sdlc-meta/skill-writing/LICENSE.txt).

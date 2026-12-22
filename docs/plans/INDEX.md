@@ -9,6 +9,7 @@ This index lists planning documents and their current status.
 | Engine phases | `engine-phases/00-engine-roadmap-index.md` | Active roadmap |
 | Catalog priorities | `NEXT_FEATURES.md` | Active |
 | Matt Pocock workflow comparison | `../sept-matt-pocock/README.md` | Repository-level Kaizen implemented; production and independent proof remain NOT ASSESSED |
+| December 2026 overall Kaizen | `../kaizen/2026-12-22-overall-kaizen.md` | Complete 2026-12-22; open items listed in the record |
 | October 2026 engine Kaizen, pass 2 | `../kaizen/2026-10-engine-kaizen-pass-2/06-next-cycle.md` | Complete 2026-10-31 (62.5/100 raw and capped); handoff items open |
 | October 2026 engine Kaizen, pass 1 | `../kaizen/2026-10-engine-kaizen/06-next-cycle.md` | Complete 2026-10-29; open items carried into pass 2 |
 | Sequential portfolio Kaizen | `../audits/2026-09-06-kaizen/portfolio-progress.md` | Active; eleven confirmed checkouts |
@@ -25,6 +26,7 @@ This index lists planning documents and their current status.
 
 | Date | File |
 | --- | --- |
+| 2026-12-22 | `../kaizen/2026-12-22-overall-kaizen.md` |
 | 2026-10-31 | `../updates/2026-10-31-dev-engine-kaizen-pass-2.md` |
 | 2026-10-29 | `../updates/2026-10-29-dev-engine-security-currentness-and-packaging.md` |
 | 2026-10-22 | `../updates/2026-10-22-php-security-and-runtime-upgrades.md` |

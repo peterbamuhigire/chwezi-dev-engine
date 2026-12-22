@@ -28,9 +28,11 @@ at a plan result. None of these helpers executes external side effects.
 | `examples/full-stack-saas-reference/` | End-to-end SaaS evidence pack exercising architecture, API, security, reliability, and release skills. |
 | `examples/tenant-invoice-listing/` | Synthetic read-only invoice slice across PHP, Next.js, OpenAPI, and Compose; runtime limitations are stated in its README. |
 | `docs/kaizen/2026-10-engine-kaizen/` and `docs/kaizen/2026-10-engine-kaizen-pass-2/` | Frozen baseline, selected changes, validation, final report, and next-cycle handoff for the two October 2026 engine Kaizen passes. |
+| `docs/kaizen/2026-12-22-overall-kaizen.md` | Record of the latest engine Kaizen: baseline, findings, fixes, results and open items. |
 | `templates/delivery-dod/` | Shared delivery evidence pack template for implementation outputs. |
 | `scripts/skill_catalog_guardrails.py` | Static guardrail scan: active count, duplicate names, frontmatter, UTF-8, description length, `SKILL.md` line count, broken `references/`/`templates/` links, and alias integrity (unrouted, stale, dangling). |
 | `scripts/routing_smoke_test.py` + fixture YAML files | Routing precision measurement: scores fixtured tasks from `scripts/routing_fixtures.yml` and `tests/routing/edge-fixtures.yml` against skill descriptions and fails when an expected skill drifts out of its top matches. `--collisions` reports near-duplicate skills. |
+| `scripts/content_hygiene.py` | Run by the guardrails: host-specific paths, new duplicate `##` headings, new broken links, and AI model IDs listed as retired in `docs/quality-gates/retired-ai-models.yml`. |
 | `scripts/check_source_register.py` | Fails on an active source record past its review date, a claim that names a superseded or quarantined record, or missing dates and scope; metadata only, not claim support. `--as-of` previews a future date. |
 | `scripts/content_hygiene.py` + `docs/quality-gates/*-baseline.json` | Host-specific paths, duplicate `##` headings and broken relative links under the active roots; the baselines may only shrink. Run by the catalogue guardrails. |
 | `scripts/engine_roots.py` | Resolves sibling engine checkouts from repeatable parent folders, `CHWEZI_ENGINES_ROOT`, per-engine overrides and former directory names; used by the control-plane and approval validators. |

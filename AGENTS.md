@@ -81,7 +81,7 @@ accurate, portable, easy to route, and below the active skill cap.
 | Always-on cross-cutting rules (security, coding style, verification, user-run scripts) | `rules/README.md` |
 | Documentation index | `docs/README.md` |
 | How to run every validator, and what each needs | `README.md`, section "Verify" |
-| Kaizen evidence, open findings, date-triggered gates | `docs/kaizen/2026-11-28-four-engine-book-kaizen/06-next-cycle.md` and "Quality and improvement" in `README.md` |
+| Kaizen evidence, open findings, date-triggered gates | `docs/kaizen/2026-12-22-overall-kaizen.md` and "Quality and improvement" in `README.md` |
 
 ## Working Rules
 
@@ -152,7 +152,7 @@ python3 -X utf8 scripts/skill_catalog_guardrails.py --report-only
 ```
 
 The complete validator set, with the dependencies each check needs and the
-results measured on Linux, is in `README.md` under "Verify"; the CI workflow
+results last measured, is in `README.md` under "Verify"; the CI workflow
 runs the same steps. `pytest` and `PyYAML` are pinned in `requirements-ci.txt`.
 
 For a Codex or plugin runtime, also run the cross-engine validator from
@@ -160,7 +160,7 @@ For a Codex or plugin runtime, also run the cross-engine validator from
 exact skill roots exposed by that host. The per-repository guardrail cannot
 measure the assembled runtime metadata budget.
 
-Known baseline as of 2026-10-31 (verify with the script; do not trust this prose):
+Known baseline as of 2026-12-22 (verify with the script; do not trust this prose):
 
 - Active `SKILL.md` files: 171. (`tenant-document-numbering` was added on 2026-11-05;
   `reporting-and-export-engineering` on 2026-11-08.)
@@ -172,7 +172,7 @@ Known baseline as of 2026-10-31 (verify with the script; do not trust this prose
 - Hard cap tracked by the guardrail script: 200.
 - Duplicate frontmatter names: 0. Collision gate (`--collisions --collision-gate --threshold 0.5`):
   0 errors at or above 0.75 similarity and one allow-listed pair, `mysql-engineering` and
-  `postgresql-engineering`, at 0.627.
+  `postgresql-engineering`, at 0.622.
 - The guardrail script now also fails on broken `references/`/`templates/` links
   and on stale or dangling aliases, and runs in CI on every push and PR.
 - The same gate rejects raw ebook formats, any file under a book-extraction
@@ -182,8 +182,8 @@ Known baseline as of 2026-10-31 (verify with the script; do not trust this prose
 - `scripts/routing_smoke_test.py` measures routing precision against
   `scripts/routing_fixtures.yml` and runs in the same CI job; `--collisions`
   reports near-duplicate skills. Add a fixture when you add a skill a neighbour
-  could steal traffic from. Measured 2026-11-05: 242 fixtures, precision@1 222/242
-  (91.7%), precision@3 242/242; CI floor `--min-rank1 89`. The proxy is lexical, not
+  could steal traffic from. Measured 2026-12-22: 254 fixtures, precision@1 233/254
+  (91.7%), precision@3 254/254; CI floor `--min-rank1 89`. The proxy is lexical, not
   live model routing.
 
 ### Hygiene and currency gates added 2026-10-31
@@ -194,17 +194,17 @@ Known baseline as of 2026-10-31 (verify with the script; do not trust this prose
   Run the gate for the working tree. Use `--as-of` to check a planned review date
   against the same records. See "Date-triggered gates" in `README.md`.
 - `scripts/content_hygiene.py` (run by the catalogue guardrails) fails on host-specific
-  paths in active content, new duplicate H2 headings and new broken relative links.
-  Baselines in `docs/quality-gates/` may only shrink.
+  paths in active content, new duplicate H2 headings, new broken relative links and AI
+  model IDs listed in `docs/quality-gates/retired-ai-models.yml`. Baselines may only
+  shrink; add a model row when a provider announces a shutdown date.
 - `python3 scripts/routing_smoke_test.py --coverage --max-zero-positive 0` reports fixture
   coverage per skill; add a positive fixture with every new skill.
 - Review routes start at `skills/sdlc-meta/ai-assisted-development/references/ai-generated-code-review-gate.md`
   and its domain-owned checks table.
 - The November scorecard and October history are linked from "Quality and
   improvement" in `README.md`.
-- Open item for the maintainer: `.claude/settings.local.json` is tracked in this public
-  repository and names Windows user-profile paths. Do not edit, copy or untrack it without
-  the maintainer's decision; untracking does not remove it from history.
+- `.claude/settings.local.json` is no longer tracked and is ignored by Git. Older versions
+  remain in the public history; removing them is the maintainer's decision. Never re-add it.
 
 ## Engine control plane
 
@@ -247,7 +247,9 @@ This is an invocation-level setting only; do not mutate user configuration
 automatically. The observed default invocation loaded 130 of 165 manifest
 paths; this command loaded all 165 in the isolated offline test. Preserve both
 Claude and Codex runtime adapters, and do not imply that repository-active skill
-counts equal native runtime declaration counts. See the cycle report for the
+counts equal native runtime declaration counts. Codex CLI 0.176.0 and later omit skill
+descriptions from the initial list by default (read 2026-12-22), so re-measure before
+quoting these counts for a newer version. See the cycle report for the
 2-declaration native manifest, context limits, supported file cap, and
 unassessed account/public-marketplace evidence.
 
@@ -269,8 +271,8 @@ artefact type, above any domain skill:
 
 | Environment | Role | Notes |
 | --- | --- | --- |
-| Windows | Local editing environment on the maintainer's Windows machines. | PowerShell examples should work here; not re-run in the October 2026 passes (`NOT ASSESSED`). |
-| Fedora Linux | Local editing and validation environment on the maintainer's Linux workstation. | Every check in `README.md` "Verify" ran here on 2026-11-05 with `python3`; the source-register check exited 1 until the overdue records were re-read that evening and exits 0 on 2026-11-06. |
+| Windows | Local editing environment on the maintainer's Windows machines. | Every check in `README.md` "Verify" ran here on 2026-12-22. PowerShell examples were not re-run (`NOT ASSESSED`). |
+| Fedora Linux | Local editing and validation environment on the maintainer's Linux workstation. | Every check in `README.md` "Verify" ran here on 2026-11-05 with `python3`. |
 | Ubuntu | Secondary validation environment; CI runs on `ubuntu-latest`. | Keep paths and scripts portable. |
 | Debian | Production-like consumer environment. | Avoid OS-specific assumptions in skills. |
 
