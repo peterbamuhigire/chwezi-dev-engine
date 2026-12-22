@@ -200,10 +200,10 @@ Wrong choice cost: inline-when-should-be-MCP means every app duplicates the tool
 
 | Need | First choice | Fallback | Why not the other way |
 |---|---|---|---|
-| Latency-critical chat, short replies | Gemini Flash | GPT-3.5 | frontier model burns budget on a task that does not need it |
-| High-quality reasoning, long tool chains | Claude Sonnet | GPT-4o | flash model hallucinates multi-step chains |
-| Cheapest structured extraction | Gemini Flash | GPT-3.5 | frontier cost is a 10–30x multiplier with no quality gain |
-| Strict schema adherence (`generateObject`) | GPT-4o | Claude Sonnet (tool-call) | flash models drift from the schema under pressure |
+| Latency-critical chat, short replies | `gemini-helium` | `gpt-6-luna` | frontier model burns budget on a task that does not need it |
+| High-quality reasoning, long tool chains | `claude-sonnet-5-6` | `gpt-6.2-sol` | flash model hallucinates multi-step chains |
+| Cheapest structured extraction | `gpt-6-luna` | `claude-haiku-5-5` | frontier cost is a 10–30x multiplier with no quality gain |
+| Strict schema adherence (`generateObject`) | `gpt-6.2-sol` | `claude-sonnet-5-6` | flash models drift from the schema under pressure |
 | Residency / on-prem constraint | regional deployment | fail closed | cross-region fallback is a compliance breach |
 
 Full selection table: `references/provider-abstraction.md`.
@@ -249,7 +249,8 @@ All three run; skipping any layer imports that layer's failure mode.
 User (React UI)
   |
   v  Server Actions / HTTP
-Next.js App Router (middleware: CORS, IP rate limit, auth)
+Next.js App Router (proxy: CORS, IP rate limit, sign-in redirect;
+                    handlers verify session, tenant and permission)
   |
   v
 Module Gate  ->  Quota Gate  ->  Budget Guard

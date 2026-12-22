@@ -39,7 +39,7 @@ Each exercise: objective, setup, injection, expected response, scoring criteria.
 
 **Setup.** Paper drill (no system change).
 
-**Injection.** Observer reads a script: "It is Monday morning. The Anthropic notice is in your inbox: claude-sonnet-4-5 (your Enterprise tier pin) will be deprecated in 30 days. You have a migration plan to write."
+**Injection.** Observer reads a script: "It is Monday morning. The Anthropic notice is in your inbox: the model pinned for your Enterprise tier will be retired in 30 days. You have a migration plan to write."
 
 **Expected response.** Within 90 minutes, responders produce a draft plan:
 - Replacement candidate selection.

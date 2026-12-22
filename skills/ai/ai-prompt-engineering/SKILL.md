@@ -234,9 +234,9 @@ Step 1: Extract vendor, amount, currency, due date.
 Step 2: Flag any line items exceeding {threshold_amount} {currency}.
 Step 3: Give a 2-sentence summary.
 If data is missing, state: 'Missing: [field name]'",
-        'model' => 'gpt-4o-mini',
-        'temperature' => 0.1,
-        'max_tokens' => 500,
+        'model' => 'gpt-6-luna',
+        'effort' => 'low',
+        'max_output_tokens' => 4000,   // includes reasoning tokens
     ],
 ];
 ```
@@ -264,8 +264,8 @@ CREATE TABLE prompt_templates (
   system_prompt TEXT,
   user_template TEXT NOT NULL,
   model         VARCHAR(50),
-  temperature   DECIMAL(3,2),
-  max_tokens    INT,
+  effort        VARCHAR(10),                  -- NULL if the model has no effort setting
+  max_output_tokens INT,
   is_active     BOOLEAN DEFAULT FALSE,
   created_by    INT,
   created_at    TIMESTAMP DEFAULT NOW(),
@@ -319,25 +319,26 @@ Document:
 
 | Parameter | Low | High | Use |
 |---|---|---|---|
-| `temperature` | 0.0–0.3 | 0.8–1.1 | Low: SQL, code, facts. High: creative writing |
-| `max_tokens` | 50–200 | 500–2000 | Cap spend; too low cuts answers mid-sentence |
-| `top_p` | — | — | Alternative to temperature; don't use both |
+| Effort / reasoning effort | Classification, extraction | Multi-step reasoning, review | Main quality and cost control on current reasoning models |
+| Output limit | Short, bounded answers | Long reasoning or reports | Includes reasoning tokens; too low returns a cut-off or empty answer |
+| `temperature`, `top_p` | - | - | Only for models that document them, such as many self-hosted ones |
 | `n` | 1 | 3–5 | Multiple variants for preference data collection |
 
 Do not copy these illustrative parameter ranges across providers. Choose parameters only when the target adapter documents them and test their effect on representative fixtures.
 
 ---
 
-## Use Case Temperature Guide
+## Controlling Variation
 
-| Feature | Temperature |
-|---|---|
-| SQL/code generation | 0.0 |
-| Invoice analysis, data extraction | 0.1 |
-| Report summarisation | 0.3 |
-| Customer service responses | 0.5 |
-| Marketing copy | 0.8 |
-| Creative content | 1.0 |
+Current Claude models return an error, or ignore the value, when a request sets `temperature`,
+`top_p` or `top_k`. OpenAI's current reasoning models and DeepSeek's thinking mode do not use
+`temperature` either. To control variation instead:
+
+- Constrain the output with a schema, an enum or a fixed format.
+- State the tone, length and audience, and show two or three examples of acceptable output.
+- For creative work, ask for several distinct options in one request.
+- For repeatability, pin the model version, cache accepted results and test with fixtures. No
+  setting makes a hosted model deterministic.
 
 ---
 

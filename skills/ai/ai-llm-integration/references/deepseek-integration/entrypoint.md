@@ -6,7 +6,7 @@ Acknowledgement: Shared by Peter Bamuhigire, techguypeter.com, +256 784 464178.
 <!-- dual-compat-start -->
 ## Use When
 
-- Integrate DeepSeek AI models into apps — DeepSeek V3 (general), R1 (reasoning/CoT), API setup (OpenAI-compatible), local deployment with Ollama, distilled model selection, cost vs OpenAI comparison, and Python/JavaScript code patterns. Use when...
+- Integrate DeepSeek AI models into apps — DeepSeek Flash and V4 Pro, thinking mode, API setup (OpenAI-compatible), local deployment with Ollama, distilled model selection, cost vs OpenAI comparison, and Python/JavaScript code patterns. Use when...
 - The task needs reusable judgment, domain constraints, or a proven workflow rather than ad hoc advice.
 
 ## Do Not Use When
@@ -46,32 +46,29 @@ Acknowledgement: Shared by Peter Bamuhigire, techguypeter.com, +256 784 464178.
 
 | Category | Artifact | Format | Example |
 |----------|----------|--------|---------|
-| Correctness | DeepSeek integration test plan | Markdown doc covering V3 (general), R1 (reasoning/CoT), and OpenAI-compatible API contract tests | `docs/ai/deepseek-tests.md` |
+| Correctness | DeepSeek integration test plan | Markdown doc covering Flash and V4 Pro, thinking mode, and OpenAI-compatible API contract tests | `docs/ai/deepseek-tests.md` |
 | Security | DeepSeek key handling note | Markdown doc covering API key storage, rotation, and per-environment configuration | `docs/ai/deepseek-key-handling.md` |
 
 ## References
 
 - Use the links and companion skills already referenced in this file when deeper context is needed.
 <!-- dual-compat-end -->
-DeepSeek provides high-performance LLMs at a fraction of the cost of OpenAI.
-The API is **fully OpenAI-compatible** — swap the base URL and model name, everything else is identical.
+DeepSeek's cloud API follows the OpenAI Chat Completions format: change the base URL, key and
+model name. It is not identical in behaviour, because thinking is on by default. Facts below were
+read on [api-docs.deepseek.com](https://api-docs.deepseek.com/) on 2026-12-22.
 
 ---
 
 ## Model Selection
 
-| Model | Use Case | Context | Notes |
+| Model | Use Case | Context / max output | Notes |
 |---|---|---|---|
-| `deepseek-chat` | General chat, code, reasoning | 128K | DeepSeek V3 — fast and cheap |
-| `deepseek-reasoner` | Complex reasoning, math, science | 128K | DeepSeek R1 — slow but powerful |
-| `deepseek-r1-distill-qwen-32b` | Local/self-hosted reasoning | 128K | Good balance of size vs quality |
-| `deepseek-r1-distill-llama-70b` | Local/self-hosted, best quality | 128K | Rivals o1-mini |
-| `deepseek-r1-distill-qwen-7b` | Edge/on-device | 128K | Smallest usable reasoning model |
+| `deepseek-flash` | General chat, code, extraction, high volume | 1M / 384K | Default choice |
+| `deepseek-v4-pro` | Harder reasoning and long agent work | 1M / 384K | Higher price; justify it with an eval |
+| `deepseek-r1:<size>` (Ollama tag) | Local, private reasoning | Depends on the build | Self-hosted; check licence and memory first |
 
-**Quick rule:**
-- General tasks → `deepseek-chat` (V3)
-- Math, science, complex reasoning → `deepseek-reasoner` (R1)
-- Local/private deployment → `deepseek-r1-distill-llama-70b` via Ollama
+The older cloud names for the chat and reasoner models were discontinued on 2026-07-24. Thinking is
+now a request setting, not a separate model.
 
 ---
 
@@ -85,21 +82,21 @@ export DEEPSEEK_API_KEY="sk-..."
 ```
 
 ```python
+import os
 from openai import OpenAI
 
 client = OpenAI(
     api_key=os.environ["DEEPSEEK_API_KEY"],
-    base_url="https://api.deepseek.com/v1",
+    base_url="https://api.deepseek.com",
 )
 
 response = client.chat.completions.create(
-    model="deepseek-chat",     # or "deepseek-reasoner"
+    model="deepseek-flash",     # or "deepseek-v4-pro"
     messages=[
         {"role": "system", "content": "You are a helpful assistant."},
         {"role": "user", "content": "Explain quantum entanglement simply."},
     ],
-    max_tokens=1024,
-    temperature=0.7,
+    max_tokens=8192,            # leaves room for thinking as well as the answer
 )
 print(response.choices[0].message.content)
 ```
@@ -108,10 +105,10 @@ print(response.choices[0].message.content)
 
 ```python
 stream = client.chat.completions.create(
-    model="deepseek-chat",
+    model="deepseek-flash",
     messages=[{"role": "user", "content": "Write a short story about a robot."}],
     stream=True,
-    max_tokens=2048,
+    max_tokens=8192,
 )
 for chunk in stream:
     if chunk.choices[0].delta.content:
@@ -125,23 +122,24 @@ import OpenAI from "openai";
 
 const client = new OpenAI({
   apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: "https://api.deepseek.com/v1",
+  baseURL: "https://api.deepseek.com",
 });
 
 const response = await client.chat.completions.create({
-  model: "deepseek-chat",
+  model: "deepseek-flash",
   messages: [
     { role: "system", content: "You are a helpful assistant." },
     { role: "user", content: "What is the capital of Uganda?" },
   ],
-  max_tokens: 512,
+  max_tokens: 4096,
 });
 console.log(response.choices[0].message.content);
 ```
 
 ### Function Calling (Tool Use)
 
-Identical to OpenAI tool use syntax:
+Uses the OpenAI Chat Completions tool syntax. In thinking mode, send the returned
+`reasoning_content` back with the assistant message that made the tool call:
 
 ```python
 tools = [
@@ -162,7 +160,7 @@ tools = [
 ]
 
 response = client.chat.completions.create(
-    model="deepseek-chat",
+    model="deepseek-flash",
     messages=[{"role": "user", "content": "What's the weather in Kampala?"}],
     tools=tools,
     tool_choice="auto",
@@ -171,31 +169,24 @@ response = client.chat.completions.create(
 
 ---
 
-## DeepSeek R1 — Reasoning Model
+## Thinking Mode
 
-R1 uses Chain-of-Thought (CoT) internally. It "thinks" before answering, making it ideal for:
-- Complex math and science problems
-- Multi-step logical reasoning
-- Code debugging and generation
-- Data analysis
+Thinking is on by default. Turn it off for short, high-volume tasks where an eval shows no quality
+loss; keep it on for mathematics, multi-step logic and debugging. `temperature` has no effect while
+thinking is on.
 
 ```python
-# R1 returns a reasoning_content field alongside the answer
 response = client.chat.completions.create(
-    model="deepseek-reasoner",
-    messages=[
-        {"role": "user", "content": "Solve: If 3x + 7 = 22, what is x?"}
-    ],
+    model="deepseek-flash",
+    messages=[{"role": "user", "content": "Solve: If 3x + 7 = 22, what is x?"}],
+    reasoning_effort="high",                          # low, high or max
+    extra_body={"thinking": {"type": "enabled"}},     # or "disabled"
 )
-
-# Access the chain-of-thought reasoning (R1 specific)
-reasoning = response.choices[0].message.reasoning_content
-answer = response.choices[0].message.content
-print(f"Reasoning: {reasoning}")
-print(f"Answer: {answer}")
+message = response.choices[0].message
+print(message.content)
+# message.reasoning_content holds the reasoning text. Do not show it as an explanation or
+# treat it as evidence, and apply the same retention rules as for the prompt.
 ```
-
-**Note:** `reasoning_content` only exists in `deepseek-reasoner` (R1) responses.
 
 ---
 
@@ -250,21 +241,19 @@ const response = await client.chat.completions.create({
 
 ---
 
-## Cost Comparison
+## Cost
 
-DeepSeek V3 API is dramatically cheaper than OpenAI:
+USD per million tokens, read 2026-12-22. Peak hours are 01:00-04:00 and 06:00-10:00 UTC, Monday to
+Friday, excluding Chinese public holidays.
 
-| Provider | Model | Input (per 1M tokens) | Output (per 1M tokens) |
+| Model | Cache-hit input (off-peak / peak) | Input (off-peak / peak) | Output (off-peak / peak) |
 |---|---|---|---|
-| DeepSeek | V3 (deepseek-chat) | ~$0.27 | ~$1.10 |
-| DeepSeek | R1 (deepseek-reasoner) | ~$0.55 | ~$2.19 |
-| OpenAI | GPT-4o | ~$2.50 | ~$10.00 |
-| OpenAI | o1 | ~$15.00 | ~$60.00 |
-| Anthropic | Claude Sonnet 4.6 | ~$3.00 | ~$15.00 |
+| `deepseek-flash` | 0.003 / 0.006 | 0.15 / 0.30 | 0.60 / 1.20 |
+| `deepseek-v4-pro` | 0.022 / 0.044 | 0.66 / 1.32 | 1.98 / 3.96 |
 
-**DeepSeek V3 is ~10× cheaper than GPT-4o for equivalent tasks.**
-
-Training cost: DeepSeek R1 was trained for $5.58M vs OpenAI's estimated $6B+.
+DeepSeek is no longer the cheapest option by default: `gpt-6-luna` and `claude-haiku-5-5` list at
+0.10 input and 0.50 output for normal prompt sizes. Compare cost per accepted result on your own
+eval, including thinking tokens, instead of list price.
 
 ---
 
@@ -278,10 +267,10 @@ def get_client(provider: str = "deepseek") -> tuple[OpenAI, str]:
     if provider == "deepseek":
         return OpenAI(
             api_key=os.environ["DEEPSEEK_API_KEY"],
-            base_url="https://api.deepseek.com/v1",
-        ), "deepseek-chat"
+            base_url="https://api.deepseek.com",
+        ), "deepseek-flash"
     elif provider == "openai":
-        return OpenAI(api_key=os.environ["OPENAI_API_KEY"]), "gpt-4o"
+        return OpenAI(api_key=os.environ["OPENAI_API_KEY"]), "gpt-6.2-sol"
     elif provider == "ollama":
         return OpenAI(
             api_key="ollama",
@@ -294,7 +283,8 @@ def chat(message: str, provider: str = "deepseek") -> str:
     response = client.chat.completions.create(
         model=model,
         messages=[{"role": "user", "content": message}],
-        max_tokens=1024,
+        # OpenAI reasoning models use max_completion_tokens instead of max_tokens.
+        **{"max_completion_tokens" if provider == "openai" else "max_tokens": 8192},
     )
     return response.choices[0].message.content
 ```
@@ -304,34 +294,28 @@ def chat(message: str, provider: str = "deepseek") -> str:
 ## In Next.js / Vercel AI SDK
 
 ```typescript
-import { createOpenAI } from "@ai-sdk/openai";
-import { streamText } from "ai";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { convertToModelMessages, streamText } from "ai";
 
-const deepseek = createOpenAI({
+const deepseek = createOpenAICompatible({
+  name: "deepseek",
   apiKey: process.env.DEEPSEEK_API_KEY!,
-  baseURL: "https://api.deepseek.com/v1",
+  baseURL: "https://api.deepseek.com",
 });
 
 export async function POST(req: Request) {
   const { messages } = await req.json();
-  const result = await streamText({
-    model: deepseek("deepseek-chat"),    // or "deepseek-reasoner"
-    messages,
-    maxTokens: 2048,
+  const result = streamText({
+    model: deepseek("deepseek-flash"),
+    messages: await convertToModelMessages(messages),
+    maxOutputTokens: 8192,
   });
-  return result.toDataStreamResponse();
+  return result.toUIMessageStreamResponse();
 }
 ```
 
----
-
-## DeepSeek V3 Architecture Notes
-
-- **Mixture of Experts (MoE)** — 671B total parameters, only 37B activated per forward pass
-- **128K context window** — handles long documents and conversations
-- **OpenAI-compatible API** — drop-in replacement for any OpenAI code
-- **MIT License for R1** — free for commercial use and modification
-- **Distilled models** — smaller versions (1.5B–70B) that preserve R1 reasoning quality
+This uses AI SDK 5 and 6 names; AI SDK 7 deprecates `toUIMessageStreamResponse()`. Check the
+[AI SDK migration guides](https://ai-sdk.dev/docs/migration-guides) for the major version you run.
 
 ---
 
@@ -339,10 +323,11 @@ export async function POST(req: Request) {
 
 | Anti-Pattern | Fix |
 |---|---|
-| Using R1 for simple tasks | Use V3 (`deepseek-chat`) for general tasks — R1 is slower and pricier |
+| Leaving thinking on for simple, high-volume tasks | Disable it where the eval shows no quality loss |
 | Hardcoding DeepSeek API key | Use environment variables |
 | Not handling rate limits | DeepSeek has lower rate limits than OpenAI — add retry with backoff |
-| Expecting `reasoning_content` from V3 | Only R1 (`deepseek-reasoner`) returns chain-of-thought reasoning |
+| Dropping `reasoning_content` between tool calls | Send it back with the assistant message in thinking mode |
+| Using a discontinued cloud model name | Check the DeepSeek change log before each release |
 | Running 70B model on inadequate hardware | Check VRAM: 7B needs 6GB, 70B needs 48GB+ |
 
 ---

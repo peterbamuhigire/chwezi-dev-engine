@@ -68,7 +68,7 @@ CREATE TABLE ai_usage_log (
     tenant_id       BIGINT UNSIGNED NOT NULL,
     user_id         BIGINT UNSIGNED NOT NULL,
     feature_slug    VARCHAR(64) NOT NULL,   -- e.g. 'sales-summary', 'risk-alert'
-    model           VARCHAR(64) NOT NULL,   -- e.g. 'claude-haiku-4-5'
+    model           VARCHAR(64) NOT NULL,   -- e.g. 'claude-haiku-5-5'
     provider        VARCHAR(32) NOT NULL,   -- 'anthropic' | 'openai' | 'deepseek'
     input_tokens    INT UNSIGNED NOT NULL DEFAULT 0,
     output_tokens   INT UNSIGNED NOT NULL DEFAULT 0,
@@ -221,19 +221,21 @@ class AIMeteredClient
 // app/Services/AI/CostCalculator.php
 class CostCalculator
 {
-    // USD per 1M tokens — update when provider pricing changes
+    // USD per 1M tokens, read 2026-12-22. Load from the dated price table in production.
     private array $pricing = [
-        'claude-haiku-4-5'    => ['in' => 0.80,  'out' => 4.00],
-        'claude-sonnet-4-6'   => ['in' => 3.00,  'out' => 15.00],
-        'gpt-4o-mini'         => ['in' => 0.15,  'out' => 0.60],
-        'gpt-4o'              => ['in' => 2.50,  'out' => 10.00],
-        'deepseek-v3'         => ['in' => 0.27,  'out' => 1.10],
-        'gemini-2.0-flash'    => ['in' => 0.10,  'out' => 0.40],
+        'claude-haiku-5-5'    => ['in' => 0.10,  'out' => 0.50],   // prompt up to 100K tokens
+        'claude-sonnet-5-6'   => ['in' => 2.00,  'out' => 10.00],
+        'gpt-6-luna'          => ['in' => 0.10,  'out' => 0.50],
+        'gpt-6.2-sol'         => ['in' => 2.00,  'out' => 10.00],  // up to 272K input tokens
+        'deepseek-flash'      => ['in' => 0.30,  'out' => 1.20],   // peak rate
+        'gemini-helium'       => ['in' => 1.50,  'out' => 7.50],
     ];
 
     public function calculate(string $model, int $inputTokens, int $outputTokens): float
     {
-        $p = $this->pricing[$model] ?? $this->pricing['claude-haiku-4-5'];
+        // Never fall back to another model's price: that silently under-bills.
+        $p = $this->pricing[$model]
+            ?? throw new InvalidArgumentException("No price for model: $model");
         return round(($inputTokens * $p['in'] + $outputTokens * $p['out']) / 1_000_000, 6);
     }
 

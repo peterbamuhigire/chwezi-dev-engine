@@ -33,9 +33,12 @@ Flip:
 ```sh
 ai-ops gateway model-pin \
     --feature support-copilot \
-    --model anthropic/claude-sonnet-4-5-20250929 \
+    --model "$LAST_KNOWN_GOOD_MODEL" \
     --reason "inc-1925"
 ```
+
+Before the flip, confirm the provider still serves that model. A retired pin turns a quality
+incident into an outage.
 
 Verify:
 - Trace `model_version` label = pinned value.

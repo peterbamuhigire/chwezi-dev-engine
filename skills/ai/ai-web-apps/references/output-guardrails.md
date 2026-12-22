@@ -32,7 +32,7 @@ const ReviewAnalysis = z.object({
 });
 
 const { object } = await generateObject({
-  model: getSupportedModel('openai', 'gpt-4'),
+  model: getSupportedModel('openai', 'gpt-6.2-sol'),
   schema: ReviewAnalysis,
   prompt: 'Analyse this review: "Great product, fast shipping!"',
 });

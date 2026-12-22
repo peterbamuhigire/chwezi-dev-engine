@@ -170,15 +170,19 @@ class AnthropicProvider implements AIProvider
     public function complete(AIRequest $request): AIResponse
     {
         $response = Http::withToken(config('ai.anthropic_key'))
+            ->withHeaders(['anthropic-version' => '2026-10-21'])   // required header
+            ->timeout(120)
             ->post('https://api.anthropic.com/v1/messages', [
-                'model'      => $request->model ?? 'claude-haiku-4-5',
-                'max_tokens' => $request->maxTokens ?? 1024,
+                'model'      => $request->model ?? config('ai.anthropic_model'),  // e.g. claude-haiku-5-5
+                'max_tokens' => $request->maxTokens ?? 16000,   // thinking counts towards it
                 'system'     => $request->systemPrompt,
                 'messages'   => [['role' => 'user', 'content' => $request->userMessage]],
-            ]);
+            ])
+            ->throw();
 
         return new AIResponse(
-            content:      $response->json('content.0.text'),
+            // Thinking blocks can come first, so select text blocks by type.
+            content:      collect($response->json('content'))->where('type', 'text')->pluck('text')->implode(''),
             inputTokens:  $response->json('usage.input_tokens'),
             outputTokens: $response->json('usage.output_tokens'),
             model:        $response->json('model'),

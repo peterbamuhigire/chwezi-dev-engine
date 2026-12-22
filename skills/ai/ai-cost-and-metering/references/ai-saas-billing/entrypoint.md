@@ -86,7 +86,7 @@ CREATE TABLE ai_token_usage (
   user_id       INT NOT NULL,
   franchise_id  INT,                          -- for franchise/branch structure
   feature_name  VARCHAR(100) NOT NULL,        -- 'invoice_analysis', 'chat', 'report_summary'
-  model         VARCHAR(50) NOT NULL,         -- 'gpt-4o', 'gpt-4o-mini', 'claude-3-sonnet'
+  model         VARCHAR(50) NOT NULL,         -- 'gpt-6.2-sol', 'claude-haiku-5-5'
   tokens_in     INT NOT NULL DEFAULT 0,
   tokens_out    INT NOT NULL DEFAULT 0,
   cost_usd      DECIMAL(10,6) NOT NULL,
@@ -126,11 +126,12 @@ CREATE TABLE ai_model_pricing (
   updated_at     TIMESTAMP DEFAULT NOW() ON UPDATE NOW()
 );
 
-INSERT INTO ai_model_pricing VALUES
-  ('gpt-4o',             0.002500, 0.010000),
-  ('gpt-4o-mini',        0.000150, 0.000600),
-  ('claude-3-5-sonnet',  0.003000, 0.015000),
-  ('claude-3-haiku',     0.000250, 0.001250),
+-- List prices read 2026-12-22. Long prompts cost more on some models.
+INSERT INTO ai_model_pricing (model, cost_per_1k_in, cost_per_1k_out) VALUES
+  ('gpt-6.2-sol',        0.002000, 0.010000),
+  ('gpt-6-luna',         0.000100, 0.000500),
+  ('claude-sonnet-5-6',  0.002000, 0.010000),
+  ('claude-haiku-5-5',   0.000100, 0.000500),
   ('text-embedding-3-small', 0.000020, 0.000000);
 ```
 
@@ -245,7 +246,7 @@ public function analyse(Request $request): JsonResponse {
         tenantId:      $tenantId,
         userId:        $userId,
         feature:       'invoice_analysis',
-        model:         'gpt-4o-mini',
+        model:         'gpt-6-luna',
         tokensIn:      $response['usage']['prompt_tokens'],
         tokensOut:     $response['usage']['completion_tokens'],
         latencyMs:     $latency,

@@ -257,7 +257,7 @@ CREATE TABLE ai_token_usage (
   tenant_id     INT NOT NULL,
   user_id       INT NOT NULL,
   feature_name  VARCHAR(100),            -- 'invoice_analysis', 'report_summary'
-  model         VARCHAR(50),             -- 'gpt-4o', 'claude-3-sonnet'
+  model         VARCHAR(50),             -- 'gpt-6.2-sol', 'claude-sonnet-5-6'
   tokens_in     INT NOT NULL,
   tokens_out    INT NOT NULL,
   cost_usd      DECIMAL(10,6),           -- calculated at log time

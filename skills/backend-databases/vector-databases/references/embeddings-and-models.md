@@ -63,7 +63,7 @@ Required behaviour:
 
 ## Sources
 
-- OpenAI Embeddings guide — `platform.openai.com/docs/guides/embeddings` (concept-level only; re-verify model names and pricing).
+- OpenAI Embeddings guide — `developers.openai.com/api/docs/guides/embeddings` (concept-level only; re-verify model names and pricing).
 - OpenAI Cookbook — `github.com/openai/openai-cookbook` for batching and tokenisation patterns.
 - Cohere embed docs — `docs.cohere.com/docs/embeddings`.
 - Voyage AI docs — `docs.voyageai.com`.

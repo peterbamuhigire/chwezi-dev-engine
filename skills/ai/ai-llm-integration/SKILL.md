@@ -58,20 +58,29 @@ For framework patterns (Vercel AI SDK, agents), see `ai-web-apps` and `openai-ag
 
 ## Provider Quick Reference
 
-| Provider | Best For | SDK | Base URL |
-|---|---|---|---|
-| OpenAI GPT-4o | General, function calling | `openai` | `api.openai.com/v1` |
-| Anthropic Claude | Long context, coding, analysis | `@anthropic-ai/sdk` | `api.anthropic.com` |
-| DeepSeek V3 | Cost-effective general tasks | `openai` (compatible) | `api.deepseek.com/v1` |
-| DeepSeek R1 | Reasoning, math, science | `openai` (compatible) | `api.deepseek.com/v1` |
-| Google Gemini | Multimodal, large context | `@google/generative-ai` | via SDK |
-| Ollama (local) | Privacy, offline, zero cost | `openai` (compatible) | `localhost:11434/v1` |
+Model names and prices below were read on the provider pages on 2026-12-22. Re-read
+them before pinning; keep the chosen ID in configuration, never in feature code.
 
-See `deepseek-integration` skill for DeepSeek-specific details and model selection.
+| Provider | Example model IDs | SDK | Base URL |
+|---|---|---|---|
+| OpenAI | `gpt-6.2-sol` (default), `gpt-6-luna` (high volume), `gpt-6.3-astra` (hardest work) | `openai` | `api.openai.com/v1` |
+| Anthropic Claude | `claude-sonnet-5-6` (default), `claude-haiku-5-5` (high volume), `claude-opus-5-6` (hardest work) | `anthropic`, `@anthropic-ai/sdk` | `api.anthropic.com` |
+| DeepSeek | `deepseek-flash` (default), `deepseek-v4-pro` (harder work) | `openai` (compatible) | `api.deepseek.com` |
+| Google Gemini | `gemini-helium` (high volume), `gemini-4-neon` (frontier) | `google-genai`, `@google/genai` | via SDK |
+| Ollama (local) | the tag you pulled | `openai` (compatible) | `localhost:11434/v1` |
+
+Current reasoning models reject or ignore `temperature`, `top_p` and `top_k`: leave them
+out. Reasoning tokens count towards the output limit, so a limit sized for the visible
+answer alone can return an empty or cut-off reply. Check the stop reason on every call.
+
+See [DeepSeek integration](references/deepseek-integration/entrypoint.md) for DeepSeek details.
 
 ---
 
-## 1. OpenAI API — Python
+## 1. OpenAI API - Python
+
+Use the Responses API for new work. Chat Completions still exists, but it does not
+support function calling on every current model.
 
 ```bash
 pip install openai
@@ -83,79 +92,73 @@ from openai import OpenAI
 
 client = OpenAI()  # reads OPENAI_API_KEY from env
 
-# Basic chat
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[
-        {"role": "system", "content": "You are a helpful assistant."},
-        {"role": "user", "content": "Summarise this contract in 3 bullet points."},
-    ],
-    max_tokens=512,
-    temperature=0.3,
+response = client.responses.create(
+    model="gpt-6.2-sol",
+    instructions="You are a helpful assistant.",
+    input="Summarise this contract in 3 bullet points: ...",
+    max_output_tokens=25_000,   # covers reasoning plus the visible answer
 )
-print(response.choices[0].message.content)
+if response.status == "incomplete":
+    raise RuntimeError(response.incomplete_details.reason)
+print(response.output_text)
 print(f"Tokens: {response.usage.total_tokens}")
 ```
 
 ### Streaming (Python)
 
 ```python
-stream = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Write a business plan intro."}],
+stream = client.responses.create(
+    model="gpt-6.2-sol",
+    input="Write a business plan intro.",
     stream=True,
-    max_tokens=1024,
 )
-for chunk in stream:
-    delta = chunk.choices[0].delta.content
-    if delta:
-        print(delta, end="", flush=True)
+for event in stream:
+    if event.type == "response.output_text.delta":
+        print(event.delta, end="", flush=True)
 ```
 
 ### Function Calling / Tool Use (Python)
 
 ```python
+import json
+
 tools = [
     {
         "type": "function",
-        "function": {
-            "name": "get_invoice",
-            "description": "Retrieve invoice details by invoice number",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "invoice_number": {"type": "string"},
-                    "include_line_items": {"type": "boolean", "default": False},
-                },
-                "required": ["invoice_number"],
+        "name": "get_invoice",
+        "description": "Retrieve invoice details by invoice number",
+        "strict": True,
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "invoice_number": {"type": "string"},
+                "include_line_items": {"type": "boolean"},
             },
+            "required": ["invoice_number", "include_line_items"],
+            "additionalProperties": False,
         },
     }
 ]
 
-response = client.chat.completions.create(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": "Show me invoice INV-2025-001"}],
-    tools=tools,
-    tool_choice="auto",
-)
-
-if response.choices[0].finish_reason == "tool_calls":
-    tool_call = response.choices[0].message.tool_calls[0]
-    args = json.loads(tool_call.function.arguments)
-    result = get_invoice(**args)
-
-    # Send tool result back
-    messages.append(response.choices[0].message)
-    messages.append({
-        "role": "tool",
-        "tool_call_id": tool_call.id,
-        "content": json.dumps(result),
-    })
-    final = client.chat.completions.create(model="gpt-4o", messages=messages)
+items = [{"role": "user", "content": "Show me invoice INV-2025-001"}]
+for _ in range(5):                       # bound the loop
+    response = client.responses.create(model="gpt-6.2-sol", input=items, tools=tools)
+    items += response.output             # keep reasoning and call items together
+    calls = [item for item in response.output if item.type == "function_call"]
+    if not calls:
+        break
+    for call in calls:
+        # Dispatch by name; check tenant and permission inside the tool.
+        result = get_invoice(**json.loads(call.arguments))
+        items.append({
+            "type": "function_call_output",
+            "call_id": call.call_id,
+            "output": json.dumps(result),
+        })
+print(response.output_text)
 ```
 
-### Structured Output (JSON mode)
+### Structured Output
 
 ```python
 from pydantic import BaseModel
@@ -166,12 +169,12 @@ class InvoiceSummary(BaseModel):
     due_date: str
     items: list[str]
 
-response = client.beta.chat.completions.parse(
-    model="gpt-4o",
-    messages=[{"role": "user", "content": f"Extract invoice data: {invoice_text}"}],
-    response_format=InvoiceSummary,
+response = client.responses.parse(
+    model="gpt-6.2-sol",
+    input=f"Extract invoice data: {invoice_text}",
+    text_format=InvoiceSummary,
 )
-invoice = response.choices[0].message.parsed  # fully typed InvoiceSummary
+invoice = response.output_parsed  # None on a refusal or an incomplete response
 ```
 
 ### Embeddings
@@ -186,7 +189,7 @@ embedding = result.data[0].embedding   # list of 1536 floats
 
 ---
 
-## 2. Anthropic Claude API — Python
+## 2. Anthropic Claude API - Python
 
 ```bash
 pip install anthropic
@@ -199,14 +202,17 @@ import anthropic
 client = anthropic.Anthropic()
 
 message = client.messages.create(
-    model="claude-sonnet-4-6",
-    max_tokens=1024,
+    model="claude-sonnet-5-6",
+    max_tokens=16_000,          # thinking tokens count towards this limit
     system="You are a legal document reviewer. Be precise and thorough.",
     messages=[
         {"role": "user", "content": "Review this contract clause for risks: ..."}
     ],
 )
-print(message.content[0].text)
+if message.stop_reason in ("max_tokens", "refusal"):
+    raise RuntimeError(message.stop_reason)
+# Thinking blocks can come first, so select by type and never read content[0].
+print("".join(block.text for block in message.content if block.type == "text"))
 print(f"Input tokens: {message.usage.input_tokens}")
 ```
 
@@ -214,8 +220,8 @@ print(f"Input tokens: {message.usage.input_tokens}")
 
 ```python
 with client.messages.stream(
-    model="claude-sonnet-4-6",
-    max_tokens=2048,
+    model="claude-sonnet-5-6",
+    max_tokens=16_000,
     messages=[{"role": "user", "content": "Write a detailed report on..."}],
 ) as stream:
     for text in stream.text_stream:
@@ -240,27 +246,29 @@ tools = [
     }
 ]
 
-response = client.messages.create(
-    model="claude-sonnet-4-6",
-    max_tokens=1024,
-    tools=tools,
-    messages=[{"role": "user", "content": "Find products matching 'solar panel 250W'"}],
-)
-
-# Handle tool use
-for block in response.content:
-    if block.type == "tool_use":
-        result = search_database(**block.input)
-        # Continue conversation with tool result
+messages = [{"role": "user", "content": "Find products matching 'solar panel 250W'"}]
+for _ in range(5):                       # bound the loop
+    response = client.messages.create(
+        model="claude-sonnet-5-6", max_tokens=16_000, tools=tools, messages=messages,
+    )
+    if response.stop_reason != "tool_use":
+        break
+    messages.append({"role": "assistant", "content": response.content})
+    messages.append({"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": block.id,
+         "content": json.dumps(search_database(**block.input))}
+        for block in response.content if block.type == "tool_use"
+    ]})
 ```
 
 ### Prompt Caching (Reduce Costs for Repeated Context)
 
 ```python
-# Cache large system context — reduces cost by ~90% on repeated calls
+# Put the stable text first. On Sonnet 5.6 a cache read costs 5% of the input price and
+# a 5-minute cache write costs 125%, so caching pays only when the text is reused.
 response = client.messages.create(
-    model="claude-sonnet-4-6",
-    max_tokens=1024,
+    model="claude-sonnet-5-6",
+    max_tokens=16_000,
     system=[
         {
             "type": "text",
@@ -274,117 +282,94 @@ response = client.messages.create(
 
 ---
 
-## 3. OpenAI API — JavaScript/TypeScript
+## 3. JavaScript/TypeScript
 
 ```bash
-npm install openai
+npm install openai @anthropic-ai/sdk
 ```
 
 ```typescript
 import OpenAI from "openai";
-
-const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
-// Basic
-const response = await client.chat.completions.create({
-  model: "gpt-4o",
-  messages: [{ role: "user", content: "Translate to Swahili: Hello world" }],
-  max_tokens: 100,
-});
-console.log(response.choices[0].message.content);
-
-// Streaming in Node.js
-const stream = client.chat.completions.stream({
-  model: "gpt-4o",
-  messages: [{ role: "user", content: "Write a poem about Kampala." }],
-  stream: true,
-});
-for await (const chunk of stream) {
-  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
-}
-
-// Streaming in Next.js API route
-export async function POST(req: Request) {
-  const { prompt } = await req.json();
-  const stream = await client.chat.completions.create({
-    model: "gpt-4o",
-    messages: [{ role: "user", content: prompt }],
-    stream: true,
-  });
-  return new Response(stream.toReadableStream());
-}
-```
-
----
-
-## 4. Anthropic Claude — JavaScript/TypeScript
-
-```bash
-npm install @anthropic-ai/sdk
-```
-
-```typescript
 import Anthropic from "@anthropic-ai/sdk";
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const openai = new OpenAI();        // OPENAI_API_KEY
+const claude = new Anthropic();     // ANTHROPIC_API_KEY
 
-const message = await client.messages.create({
-  model: "claude-sonnet-4-6",
-  max_tokens: 1024,
+const response = await openai.responses.create({
+  model: "gpt-6.2-sol",
+  input: "Translate to Swahili: Hello world",
+});
+console.log(response.output_text);
+
+const stream = await openai.responses.create({
+  model: "gpt-6.2-sol",
+  input: "Write a poem about Kampala.",
+  stream: true,
+});
+for await (const event of stream) {
+  if (event.type === "response.output_text.delta") process.stdout.write(event.delta);
+}
+
+const message = await claude.messages.create({
+  model: "claude-sonnet-5-6",
+  max_tokens: 16000,
   messages: [{ role: "user", content: "Analyse the sentiment of: 'Great service!'" }],
 });
-console.log(message.content[0].text);
+console.log(message.content.map((b) => (b.type === "text" ? b.text : "")).join(""));
 ```
+
+For streaming to a browser in Next.js, use the route pattern in `ai-web-apps`.
 
 ---
 
-## 5. PHP — LLM Integration
+## 4. PHP - Chat Completions-Compatible Providers
 
 ```php
 <?php
-class LLMClient {
-    private string $apiKey;
-    private string $baseUrl;
-    private string $defaultModel;
+final class LLMClient {
+    // Base URL, key variable, default model, name of the output-limit parameter.
+    private const PROVIDERS = [
+        'openai'   => ['https://api.openai.com/v1', 'OPENAI_API_KEY', 'gpt-6.2-sol', 'max_completion_tokens'],
+        'deepseek' => ['https://api.deepseek.com', 'DEEPSEEK_API_KEY', 'deepseek-flash', 'max_tokens'],
+        'ollama'   => ['http://localhost:11434/v1', 'OLLAMA_API_KEY', 'deepseek-r1:7b', 'max_tokens'],
+    ];
 
-    public function __construct(string $provider = 'openai') {
-        match ($provider) {
-            'openai'   => [$this->baseUrl, $this->apiKey, $this->defaultModel] =
-                ['https://api.openai.com/v1', getenv('OPENAI_API_KEY'), 'gpt-4o'],
-            'deepseek' => [$this->baseUrl, $this->apiKey, $this->defaultModel] =
-                ['https://api.deepseek.com/v1', getenv('DEEPSEEK_API_KEY'), 'deepseek-chat'],
-            'ollama'   => [$this->baseUrl, $this->apiKey, $this->defaultModel] =
-                ['http://localhost:11434/v1', 'ollama', 'deepseek-r1:7b'],
-        };
+    public function __construct(private readonly string $provider = 'openai') {
+        if (!isset(self::PROVIDERS[$provider])) {
+            throw new InvalidArgumentException("Unknown provider: $provider");
+        }
     }
 
-    public function chat(array $messages, array $options = []): string {
-        $payload = array_merge([
-            'model'      => $this->defaultModel,
-            'messages'   => $messages,
-            'max_tokens' => 1024,
-            'temperature'=> 0.7,
-        ], $options);
-
-        $ch = curl_init($this->baseUrl . '/chat/completions');
+    public function chat(array $messages, int $outputLimit = 16000): string {
+        [$baseUrl, $keyName, $model, $limitName] = self::PROVIDERS[$this->provider];
+        $ch = curl_init($baseUrl . '/chat/completions');
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
-            CURLOPT_POSTFIELDS     => json_encode($payload),
+            CURLOPT_TIMEOUT        => 120,
+            CURLOPT_POSTFIELDS     => json_encode(
+                ['model' => $model, 'messages' => $messages, $limitName => $outputLimit],
+                JSON_THROW_ON_ERROR
+            ),
             CURLOPT_HTTPHEADER     => [
                 'Content-Type: application/json',
-                'Authorization: Bearer ' . $this->apiKey,
+                'Authorization: Bearer ' . (getenv($keyName) ?: 'ollama'),
             ],
         ]);
-        $response = json_decode(curl_exec($ch), true);
-        curl_close($ch);
-        return $response['choices'][0]['message']['content'] ?? '';
+        $body   = curl_exec($ch);
+        $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        if ($body === false || $status !== 200) {
+            throw new RuntimeException("LLM call failed: HTTP $status " . curl_error($ch));
+        }
+        $choice = json_decode($body, true, 512, JSON_THROW_ON_ERROR)['choices'][0];
+        if ($choice['finish_reason'] === 'length') {
+            throw new RuntimeException('LLM reply was cut off by the output limit');
+        }
+        return $choice['message']['content'];
     }
 }
 
-// Usage
-$llm = new LLMClient('deepseek');
-$answer = $llm->chat([
+$answer = (new LLMClient('deepseek'))->chat([
     ['role' => 'system', 'content' => 'You are a business assistant.'],
     ['role' => 'user',   'content' => 'Draft a payment reminder email.'],
 ]);
@@ -392,65 +377,66 @@ $answer = $llm->chat([
 
 ---
 
-## 6. Multi-Model Routing
+## 5. Multi-Model Routing
 
-Route to different models based on task complexity and cost:
+Route on measured quality and cost for the task, not on model reputation:
 
 ```python
-def route_to_model(task_type: str, token_estimate: int) -> tuple[str, str]:
-    """Returns (provider, model) based on task."""
-    if task_type == "reasoning" or "math" in task_type:
-        return "deepseek", "deepseek-reasoner"       # R1 for reasoning
-    if token_estimate > 50000:
-        return "anthropic", "claude-sonnet-4-6"       # Claude for long context
-    if task_type in ("quick", "simple", "classify"):
-        return "deepseek", "deepseek-chat"            # cheap for simple tasks
-    return "openai", "gpt-4o"                         # GPT-4o as default
+ROUTES = {   # task class -> (provider, model); confirm each with an eval before use
+    "classify": ("openai", "gpt-6-luna"),
+    "extract":  ("anthropic", "claude-haiku-5-5"),
+    "general":  ("openai", "gpt-6.2-sol"),
+    "hard":     ("anthropic", "claude-opus-5-6"),
+}
+
+def route_to_model(task_class: str) -> tuple[str, str]:
+    return ROUTES.get(task_class, ROUTES["general"])
 ```
 
 ---
 
-## 7. Rate Limiting + Retry with Backoff
+## 6. Rate Limiting + Retry with Backoff
+
+The official SDKs already retry some transient errors. Turn that off, or count it, before
+adding your own loop.
 
 ```python
+import random
 import time
-from openai import RateLimitError, APIError
+from openai import APIConnectionError, InternalServerError, RateLimitError
 
-def call_with_retry(client, **kwargs, max_retries=3):
-    for attempt in range(max_retries):
+def call_with_retry(client, *, max_attempts=3, **kwargs):
+    for attempt in range(max_attempts):
         try:
-            return client.chat.completions.create(**kwargs)
-        except RateLimitError:
-            wait = 2 ** attempt  # exponential backoff: 1s, 2s, 4s
-            time.sleep(wait)
-        except APIError as e:
-            if e.status_code in (500, 502, 503) and attempt < max_retries - 1:
-                time.sleep(1)
-            else:
+            return client.responses.create(**kwargs)
+        except (RateLimitError, InternalServerError, APIConnectionError):
+            if attempt == max_attempts - 1:
                 raise
-    raise RuntimeError("Max retries exceeded")
+            time.sleep(2 ** attempt + random.random())  # backoff with jitter
 ```
 
 ---
 
-## 8. Cost Tracking
+## 7. Cost Tracking
 
 ```python
-# Track spend per API call
+# USD per million tokens (input, output), read 2026-12-22. Load from a dated price table.
+PRICES = {
+    "gpt-6.2-sol":       (2.00, 10.00),   # higher above 272K input tokens
+    "gpt-6-luna":        (0.10,  0.50),
+    "claude-sonnet-5-6": (2.00, 10.00),
+    "claude-haiku-5-5":  (0.10,  0.50),   # 0.50 / 2.50 above 100K prompt tokens
+    "deepseek-flash":    (0.30,  1.20),   # peak rate; off-peak is half
+}
+
 def log_usage(model: str, usage, tenant_id: int):
-    # Approximate costs (update as pricing changes)
-    costs = {
-        "gpt-4o":            (2.50, 10.00),    # (input per M, output per M)
-        "deepseek-chat":     (0.27,  1.10),
-        "deepseek-reasoner": (0.55,  2.19),
-        "claude-sonnet-4-6": (3.00, 15.00),
-    }
-    if model in costs:
-        in_rate, out_rate = costs[model]
-        cost = (usage.prompt_tokens * in_rate + usage.completion_tokens * out_rate) / 1_000_000
-        db.execute("INSERT INTO ai_usage (tenant_id, model, cost) VALUES (?,?,?)",
-                   [tenant_id, model, cost])
+    in_rate, out_rate = PRICES[model]     # an unknown model must fail, not cost zero
+    cost = (usage.input_tokens * in_rate + usage.output_tokens * out_rate) / 1_000_000
+    db.execute("INSERT INTO ai_usage (tenant_id, model, cost) VALUES (?,?,?)",
+               [tenant_id, model, cost])
 ```
+
+Cached input is priced separately; see `ai-cost-and-metering` for the full ledger.
 
 ---
 
@@ -458,17 +444,24 @@ def log_usage(model: str, usage, tenant_id: int):
 
 | Anti-Pattern | Fix |
 |---|---|
-| No `max_tokens` limit | Always set — prevents runaway costs |
-| API keys in code/git | Use environment variables only |
-| No retry logic | LLM APIs fail ~1–5% of the time — always retry with backoff |
+| No output limit, or one sized for the visible answer only | Set a limit that leaves room for reasoning, and handle the cut-off case |
+| Reading `content[0].text` from Claude | Select blocks by `type` |
+| Sending `temperature` to a current reasoning model | Omit sampling parameters; steer with the prompt and effort setting |
+| API keys in code/git | Use environment variables or a secret store |
+| No retry logic | Retry rate limits and 5xx errors with capped backoff and jitter |
 | Awaiting full response before displaying | Stream responses for better UX |
-| Using GPT-4o for simple classify tasks | Use DeepSeek V3 — 10× cheaper |
-| No token/cost logging | Log every API call — you will need this for billing |
-| Sending raw user input to LLM | Validate and sanitise — see `ai-security` skill |
+| Frontier model for simple classification | Use the high-volume model that passes the eval |
+| Model ID hard-coded in feature code | Keep it in configuration and check retirement dates each month |
+| No token/cost logging | Log every API call - you will need this for billing |
+| Sending raw user input to LLM | Validate and sanitise - see `ai-security` skill |
 
 ---
 
-*Sources: OpenAI API docs; Anthropic docs; Aremu — DeepSeek AI (2025); Habib — Building Agents with OpenAI Agents SDK (2025)*
+*Sources, read 2026-12-22: [Claude models](https://platform.claude.com/docs/en/models/overview);
+[OpenAI models](https://developers.openai.com/api/docs/models), [pricing](https://developers.openai.com/api/docs/pricing)
+and [deprecations](https://developers.openai.com/api/docs/deprecations); [DeepSeek API docs](https://api-docs.deepseek.com/);
+[Gemini API docs](https://aistudio.google.com/docs). Examples were checked against these pages, not run against live APIs.*
+
 ## Multi-Tenant Production Pattern
 
 This skill covers direct LLM provider integration (SDKs, retries, streaming, tools). In a multi-tenant SaaS, direct SDK calls from feature code are an **architecture violation** — they bypass tenant scoping, per-tenant rate limiting, audit logging, cost attribution, fallback, and the kill-switch. The production answer is an LLM **gateway** as a control-plane service that mediates every call.

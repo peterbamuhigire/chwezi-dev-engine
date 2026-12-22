@@ -4,6 +4,13 @@ Parent skill: [`ai-web-apps/SKILL.md`](../SKILL.md).
 
 Reference for the UI-facing parts of an AI web app: streaming route handlers, the `useChat` hook, `streamUI` with async-generator tool rendering, multi-modal image input, and middleware composition. These are implementation patterns, not contracts.
 
+> **AI SDK version (checked 2026-12-22):** the examples below use AI SDK 4 names. In version 5
+> `maxTokens` became `maxOutputTokens`, tool `parameters` became `inputSchema`, `ai/react` moved to
+> `@ai-sdk/react`, `ai/rsc` moved to `@ai-sdk/rsc`, and `toDataStreamResponse()` became
+> `toUIMessageStreamResponse()`; version 7 deprecates that method in favour of
+> `createUIMessageStreamResponse()`. Check the installed major version, then follow the
+> [migration guides](https://ai-sdk.dev/docs/migration-guides) before copying an example.
+
 ## Streaming route handler
 
 ```ts
@@ -44,7 +51,7 @@ import { useChat } from 'ai/react';
 export default function ChatPage() {
   const { messages, input, handleInputChange, handleSubmit, isLoading } = useChat({
     api: '/api/chat',
-    body: { provider: 'gemini', model: 'models/gemini-2.0-flash' },
+    body: { provider: 'gemini', model: 'gemini-helium' },
   });
 
   return (
@@ -91,7 +98,7 @@ import { z } from 'zod';
 
 export async function streamWeatherUI(input: string) {
   const result = await streamUI({
-    model: getSupportedModel('openai', 'gpt-4'),
+    model: getSupportedModel('openai', 'gpt-6.2-sol'),
     messages: [{ role: 'user', content: input }],
     text: ({ content }) => <ChatBubble text={content} />,
     tools: {
@@ -216,7 +223,7 @@ import { streamText, tool } from 'ai';
 import { z } from 'zod';
 
 const result = await streamText({
-  model: getSupportedModel('openai', 'gpt-4'),
+  model: getSupportedModel('openai', 'gpt-6.2-sol'),
   tools: {
     getWeather: tool({
       description: 'Get current weather for a city',

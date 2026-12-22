@@ -158,7 +158,7 @@ X-Trace-Id: trc_01HXY...                # propagate
   "intent": "answer_question",
   "user_id": 990012,
   "max_tokens_out": 800,
-  "temperature": 0.2,
+  "effort": "low",                     // adapter maps it, or drops it if unsupported
   "stream": false
 }
 ```
@@ -168,12 +168,12 @@ Response:
 ```json
 {
   "request_id": "ai_req_01HXY...",
-  "model_used": "claude-3.7-sonnet",
+  "model_used": "claude-sonnet-5-6",
   "region": "eu-west-1",
   "text": "...",
   "tokens_in": 1840,
   "tokens_out": 412,
-  "usd_cost": 0.013824,
+  "usd_cost": 0.0078,
   "latency_ms": 1923,
   "fallback_used": false,
   "safety_findings": [],
@@ -223,10 +223,11 @@ class Provider(Protocol):
 class AnthropicProvider:
     name = "anthropic"
     models = [
-        ModelDescriptor("claude-3.7-sonnet", ctx=200_000,
-                        in_price=3e-6, out_price=15e-6),
-        ModelDescriptor("claude-3-haiku", ctx=200_000,
-                        in_price=0.25e-6, out_price=1.25e-6),
+        # Prices read 2026-12-22; load them from the price table in production.
+        ModelDescriptor("claude-sonnet-5-6", ctx=1_000_000,
+                        in_price=2e-6, out_price=10e-6),
+        ModelDescriptor("claude-haiku-5-5", ctx=1_000_000,   # up to 100K prompt tokens
+                        in_price=0.10e-6, out_price=0.50e-6),
     ]
     regions = ["us-east-1", "eu-west-1"]
 
@@ -248,16 +249,19 @@ Per tier, an ordered list of (provider, model, region) candidates.
 ```yaml
 tiers:
   enterprise:
-    primary:     [anthropic, claude-3.7-sonnet, region:tenant]
-    fallback_1:  [bedrock,   anthropic.claude-3-5-sonnet, region:tenant]
-    fallback_2:  [openai,    gpt-4o, region:tenant_or_us]
+    primary:     [anthropic, claude-sonnet-5-6, region:tenant]
+    fallback_1:  [bedrock,   <regional profile for the same model>, region:tenant]
+    fallback_2:  [openai,    gpt-6.2-sol, region:tenant_or_us]
   pro:
-    primary:     [anthropic, claude-3.7-sonnet, region:tenant]
-    fallback_1:  [anthropic, claude-3-5-haiku, region:tenant]
+    primary:     [anthropic, claude-sonnet-5-6, region:tenant]
+    fallback_1:  [anthropic, claude-haiku-5-5, region:tenant]
   free:
-    primary:     [anthropic, claude-3-haiku, region:any]
-    fallback_1:  [openai,    gpt-4o-mini, region:any]
+    primary:     [anthropic, claude-haiku-5-5, region:any]
+    fallback_1:  [openai,    gpt-6-luna, region:any]
 ```
+
+A Bedrock ID that starts with `global.` routes across regions. For a residency-bound tenant use a
+regional profile, or fail closed.
 
 Triggering fallback:
 - 5xx, timeout, or `RateLimitError` after one retry on primary.

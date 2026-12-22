@@ -345,7 +345,7 @@ FILE: docs/reports/inventory-sync-review-report.md"
 - Generate answer keys and rubrics
 
 **Technical Requirements:**
-- AI generates questions (GPT-4, Claude, or Gemini)
+- AI generates questions (any provider that passes the eval)
 - Quality validation (relevance, grammar, difficulty)
 - Deduplication (no repeated questions)
 - Export to PDF (formatted exam + answer key)

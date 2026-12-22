@@ -1,0 +1,48 @@
+# Model IDs that active skills must not name: retired, or with an announced shutdown date.
+# scripts/content_hygiene.py (retired-models) reads this file; the catalogue guardrails run it.
+# Add a row when a provider announces a date. Never delete a row to make the check pass:
+# change the skill, or add an `allow` entry (path, contains, reason).
+checked_on: 2026-12-22
+sources:
+  anthropic: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  openai: https://developers.openai.com/api/docs/deprecations
+  deepseek: https://api-docs.deepseek.com/updates
+  google: https://aistudio.google.com/docs/deprecations
+models:
+  - provider: anthropic
+    pattern: 'claude-(?:instant|[123](?:[.-]\d)?(?:-(?:opus|sonnet|haiku))?)(?![\d])'
+    status: Claude 3.x and earlier are retired
+    replacement: claude-sonnet-5-6 or claude-haiku-5-5
+  - provider: anthropic
+    pattern: 'claude-(?:sonnet-4(?:-5)?|opus-4(?:-1)?)(?:-\d{8})?(?![\d.-])'
+    status: Sonnet 4 and 4.5 and Opus 4 and 4.1 are retired (last on 2026-11-30)
+    replacement: claude-sonnet-5-6 or claude-opus-5-6
+  - provider: anthropic
+    pattern: 'claude-opus-4-5(?:-\d{8})?(?![\d.-])'
+    status: retires on 2027-01-22
+    replacement: claude-opus-5-6
+  - provider: openai
+    pattern: '(?<![\w.-])gpt-3\.5[\w.-]*'
+    status: shut down by 2026-10-23
+    replacement: gpt-6-luna
+  - provider: openai
+    pattern: '(?<![\w.-])gpt-4(?:-(?:turbo|0613|1106)[\w.-]*)?(?![\w.-])'
+    status: shut down on 2026-10-23
+    replacement: gpt-6.2-sol
+  - provider: openai
+    pattern: '(?<![\w.-])gpt-4(?:o|\.1)[\w.-]*'
+    status: shut down, or due to shut down on or before 2027-02-26
+    replacement: gpt-6-luna or gpt-6.2-sol (use the current audio model for speech)
+  - provider: deepseek
+    pattern: 'deepseek-(?:chat|reasoner)(?![\w-])'
+    status: discontinued on 2026-07-24
+    replacement: deepseek-flash or deepseek-v4-pro
+  - provider: google
+    pattern: 'gemini-(?:1|2\.0)[\w.-]*'
+    status: Gemini 2.0 Flash shut down on 2026-06-01; 1.x is no longer listed
+    replacement: gemini-helium or gemini-4-neon
+  - provider: google
+    pattern: 'gemini-2\.5-(?:pro|flash)(?![\w.-])'
+    status: deprecated; the endpoint now routes to a different model
+    replacement: gemini-helium or gemini-4-neon
+allow: []

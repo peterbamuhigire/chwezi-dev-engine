@@ -101,8 +101,8 @@ inc-1923.tar.gz
   "captured_at": "2026-05-11T15:00:00Z",
   "feature_pins": {
     "support-copilot": {
-      "primary": "anthropic/claude-sonnet-4-5-20250929",
-      "fallback_chain": ["bedrock/anthropic-claude-sonnet-4-5", "openai/gpt-4o-2024-08-06"],
+      "primary": "anthropic/<model-id-as-pinned>",
+      "fallback_chain": ["bedrock/<model-id>", "openai/<model-id>"],
       "pinned_since": "2026-04-12T..."
     }
   }

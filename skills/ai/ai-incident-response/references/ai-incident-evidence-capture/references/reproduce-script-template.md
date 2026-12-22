@@ -66,7 +66,7 @@ def generate_reproduce_script(trace: TraceRecord, out: Path) -> Path:
         print("=============================================")
 
         # Postmortem use: change the model / prompt and rerun.
-        # provider.chat(model="anthropic/claude-sonnet-4-5-20250929", ...)
+        # provider.chat(model="anthropic/<last-known-good-model-id>", ...)
 
         AssertSameOutput(replay["expected_output"], result.output).report()
     ''').strip() + "\n"
@@ -120,7 +120,7 @@ class AssertSameOutput:
 Postmortem authors take the reproduce script and modify it to **answer questions**:
 
 - "What does the new prompt v19 do on this same request?" — change `replay["messages"]` to the v19 system prompt; run.
-- "What does Claude Sonnet do that GPT-4o didn't?" — swap provider; rerun.
+- "What does the fallback model do that the primary did not?" — swap provider; rerun.
 - "What if retrieval returned the correct chunk?" — modify `replay["context"]`; rerun.
 
 The script is the seed for a **new golden** — failing-request → fixed-request → permanent regression test.

@@ -53,7 +53,7 @@ agent feature with PHI scope = read_phi | write_phi | transmit_phi | clinical_wr
 CREATE TABLE llm_provider_baa (
   provider_id           VARCHAR(64) PRIMARY KEY,
   provider_name         VARCHAR(128) NOT NULL,
-  service_name          VARCHAR(128) NOT NULL,    -- e.g. "openai-gpt-4o", "anthropic-claude-3.5"
+  service_name          VARCHAR(128) NOT NULL,    -- e.g. "openai-gpt-6.2-sol", "anthropic-claude-sonnet-5-6"
   baa_signed            BOOLEAN NOT NULL,
   baa_signed_at         DATE,
   baa_version           VARCHAR(64),

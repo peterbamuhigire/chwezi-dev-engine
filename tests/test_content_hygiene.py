@@ -1,4 +1,4 @@
-"""Tests for scripts/content_hygiene.py: machine paths, duplicate headings, broken links."""
+"""Tests for scripts/content_hygiene.py: machine paths, duplicate headings, links, model IDs."""
 from __future__ import annotations
 
 import json
@@ -145,3 +145,43 @@ def test_repository_broken_links_match_the_recorded_baseline():
     assert ch.check_broken_links(ROOT) == []
     recorded = json.loads((ROOT / "docs/quality-gates/broken-link-baseline.json").read_text(encoding="utf-8"))["files"]
     assert recorded == ch.broken_links(ROOT)
+
+
+# --- retired model IDs -------------------------------------------------------------
+
+@pytest.mark.parametrize("model", [
+    "claude-3-haiku", "claude-3.7-sonnet", "anthropic.claude-3-5-sonnet", "claude-sonnet-4-5-20250929", "claude-opus-4-1",
+    "claude-opus-4-5", "gpt-3.5-turbo", "gpt-4", "gpt-4-turbo", "gpt-4o", "gpt-4o-mini-2024-07-18", "gpt-4.1-mini",
+    "deepseek-chat", "deepseek-reasoner", "models/gemini-2.0-flash", "gemini-2.5-flash",
+])
+def test_retired_model_ids_are_flagged(tmp_path, model):
+    write(tmp_path, "skills/a/SKILL.md", f'    model="{model}",\n')
+    findings = ch.check_retired_models(tmp_path, registry=ch.RETIRED_MODELS)
+    assert [f[0] for f in findings] == ["retired-model"], model
+
+
+@pytest.mark.parametrize("model", [
+    "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5", "claude-fable-5-2", "claude-sonnet-4-6", "claude-opus-4-8",
+    "claude-haiku-4-5", "gpt-6.2-sol", "gpt-6-luna", "gpt-5.6-luna", "deepseek-flash", "deepseek-v4-pro", "deepseek-r1:7b",
+    "gemini-helium", "gemini-4-neon",
+])
+def test_served_model_ids_are_not_flagged(tmp_path, model):
+    write(tmp_path, "skills/a/SKILL.md", f'    model="{model}",\n')
+    assert ch.check_retired_models(tmp_path, registry=ch.RETIRED_MODELS) == []
+
+
+def test_retired_model_scan_skips_aliases_and_honours_a_reasoned_allow_entry(tmp_path):
+    registry = write(tmp_path, "docs/quality-gates/retired-ai-models.yml", (
+        "models:\n  - {provider: x, pattern: 'old-1', status: retired, replacement: new-2}\n"
+        "allow:\n  - {path: skills/a/SKILL.md, contains: 'migrate from old-1', reason: migration table}\n"
+    ))
+    write(tmp_path, "skills/a/SKILL.md", "migrate from old-1\nuse old-1\n")
+    write(tmp_path, "skills/b/ALIAS.md", "old-1\n")
+    assert [(f[1], f[2].split(":")[0]) for f in ch.check_retired_models(tmp_path)] == [("skills/a/SKILL.md", "line 2")]
+    registry.write_text("models:\n  - {provider: x, pattern: 'old-1'}\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        ch.check_retired_models(tmp_path)
+
+
+def test_repository_names_no_retired_model():
+    assert ch.check_retired_models(ROOT) == []

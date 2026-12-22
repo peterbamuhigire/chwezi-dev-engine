@@ -282,7 +282,8 @@ Format your response as JSON:
 }
 PROMPT;
 
-    return callLLM('gpt-4o', $judgePrompt, temperature: 0.1);
+    // Pin the judge model and version; calibrate it against human labels before use.
+    return callLLM(config('ai.judge_model'), $judgePrompt);
 }
 ```
 
@@ -291,7 +292,7 @@ PROMPT;
 - Ask for reasoning BEFORE score (reduces positional bias)
 - Use pairwise comparison (A vs B) for relative quality rather than absolute scores
 - Multiple judges + average for high-stakes decisions
-- Watch for self-serving bias (GPT-4 favours GPT-4 outputs)
+- Watch for self-serving bias (a model can favour outputs from its own family)
 
 ---
 

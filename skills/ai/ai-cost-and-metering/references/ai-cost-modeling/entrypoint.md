@@ -63,21 +63,28 @@ Before implementing any AI feature, calculate the full token cost so you can:
 
 ---
 
-## Provider Pricing Reference (2025–2026)
+## Provider Pricing Reference (read 2026-12-22)
 
-All prices in USD per 1 million tokens.
+List prices in USD per 1 million tokens, standard tier, without caching or batch discounts.
 
-| Provider & Model | Input ($/1M) | Output ($/1M) | Context Window | Best For |
+| Provider & Model | Input ($/1M) | Output ($/1M) | Context Window | Starting point for |
 |-----------------|-------------|--------------|----------------|---------|
-| **Claude Haiku 4.5** | $0.80 | $4.00 | 200K | High-volume, fast tasks |
-| **Claude Sonnet 4.6** | $3.00 | $15.00 | 200K | Complex reasoning, long docs |
-| **GPT-4o mini** | $0.15 | $0.60 | 128K | Cost-critical, simple tasks |
-| **GPT-4o** | $2.50 | $10.00 | 128K | Balanced quality + cost |
-| **DeepSeek V3** | $0.27 | $1.10 | 64K | Ultra-low cost, good quality |
-| **Gemini 2.0 Flash** | $0.10 | $0.40 | 1M | Cheapest option, large context |
-| **Gemini 1.5 Pro** | $1.25 | $5.00 | 2M | Very large document analysis |
+| **Claude Haiku 5.5** (`claude-haiku-5-5`), prompt up to 100K tokens | $0.10 | $0.50 | 1M | High-volume, fast tasks |
+| **Claude Haiku 5.5**, prompt over 100K tokens | $0.50 | $2.50 | 1M | Long documents at volume |
+| **Claude Sonnet 5.6** (`claude-sonnet-5-6`) | $2.00 | $10.00 | 1M | Complex reasoning, long docs |
+| **Claude Opus 5.6** (`claude-opus-5-6`) | $4.00 | $20.00 | 1M | Hardest work, final review |
+| **GPT-6 Luna** (`gpt-6-luna`) | $0.10 | $0.50 | 1.05M | Cost-critical, simple tasks |
+| **GPT-6.2 Sol** (`gpt-6.2-sol`), up to 272K input tokens | $2.00 | $10.00 | 1.05M | Balanced quality + cost |
+| **DeepSeek Flash** (`deepseek-flash`), off-peak / peak | $0.15 / $0.30 | $0.60 / $1.20 | 1M | Batch work off-peak |
+| **Gemini Helium** (`gemini-helium`) | $1.50 | $7.50 | 1M | Multimodal volume |
 
-*Verify current pricing at provider dashboards before quoting clients. Prices change frequently.*
+Sources: [Claude](https://platform.claude.com/docs/en/about-claude/pricing),
+[OpenAI](https://developers.openai.com/api/docs/pricing), [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing),
+[Gemini](https://aistudio.google.com/docs/pricing). Prices change often: re-read the page on the day
+you quote, and record the date in the cost model.
+
+**Reasoning tokens are output tokens.** Current reasoning models bill thinking as output, so the
+visible answer length understates cost. Measure `usage` on a sample and use that figure below.
 
 ---
 
@@ -115,40 +122,40 @@ output_cost_per_user = (output_tokens × calls/day × 30) / 1,000,000 × output_
 total_cost_per_user  = input_cost_per_user + output_cost_per_user
 ```
 
-### Example — POS Daily Sales Summary (Haiku 4.5)
+### Example — POS Daily Sales Summary (Haiku 5.5)
 
 ```
 Input:  1,500 tokens (day's transactions injected)
 Output:   400 tokens (narrative summary)
 Calls:    1 per user per day
 
-Monthly input  = 1,500 × 1 × 30 / 1,000,000 × $0.80 = $0.036
-Monthly output =   400 × 1 × 30 / 1,000,000 × $4.00 = $0.048
-Total/user/month = $0.08
+Monthly input  = 1,500 × 1 × 30 / 1,000,000 × $0.10 = $0.0045
+Monthly output =   400 × 1 × 30 / 1,000,000 × $0.50 = $0.0060
+Total/user/month = $0.011
 ```
 
-### Example — School At-Risk Student Alert (Sonnet 4.6, run weekly)
+### Example — School At-Risk Student Alert (Sonnet 5.6, run weekly)
 
 ```
 Input:  3,000 tokens (student history)
 Output:   500 tokens (risk report)
 Calls:    4 per user per month (weekly)
 
-Monthly input  = 3,000 × 4 / 1,000,000 × $3.00 = $0.036
-Monthly output =   500 × 4 / 1,000,000 × $15.00 = $0.030
-Total/user/month = $0.07
+Monthly input  = 3,000 × 4 / 1,000,000 × $2.00 = $0.024
+Monthly output =   500 × 4 / 1,000,000 × $10.00 = $0.020
+Total/user/month = $0.044
 ```
 
-### Example — In-App Chat Assistant (Haiku 4.5, active user)
+### Example — In-App Chat Assistant (Haiku 5.5, active user)
 
 ```
 Input:    800 tokens per turn (context + query)
 Output:   250 tokens per turn
 Turns:    10 per user per day
 
-Monthly input  = 800 × 10 × 30 / 1,000,000 × $0.80 = $0.19
-Monthly output = 250 × 10 × 30 / 1,000,000 × $4.00 = $0.30
-Total/user/month = $0.49
+Monthly input  = 800 × 10 × 30 / 1,000,000 × $0.10 = $0.024
+Monthly output = 250 × 10 × 30 / 1,000,000 × $0.50 = $0.038
+Total/user/month = $0.062
 ```
 
 ---
@@ -159,10 +166,12 @@ Total/user/month = $0.49
 tenant_monthly_cost = Σ (cost_per_user × active_users_in_tenant)
 
 Example — 50-user tenant with mixed AI features:
-  40 users × $0.08 (POS summary)    = $3.20
-  10 users × $0.49 (chat assistant) = $4.90
-  Tenant total                       = $8.10/month raw token cost
+  40 users × $0.011 (POS summary)    = $0.44
+  10 users × $0.062 (chat assistant) = $0.62
+  Tenant total                       = $1.06/month raw token cost
 ```
+
+These examples assume the output counts already include reasoning tokens.
 
 Track this via the token ledger (see `ai-metering-billing`).
 
@@ -207,7 +216,7 @@ Apply these to reduce raw token cost before pricing:
 1. **Cache frequent responses** — Daily summaries, weekly reports: cache for 24h. Reduces repeat calls by 60–80%.
 2. **Batch calls** — Run nightly batch jobs instead of on-demand where latency is acceptable.
 3. **Pre-filter data** — Send only the 10 most relevant rows, not 1,000. Use SQL `WHERE` and `LIMIT` before injecting.
-4. **Use the cheapest adequate model** — Run Haiku/GPT-4o mini for classification; only escalate to Sonnet for complex reasoning.
+4. **Use the cheapest adequate model** — Run Haiku or GPT-6 Luna for classification; only escalate to Sonnet for complex reasoning.
 5. **Compress context** — Summarise long histories before re-injecting them in conversational features.
 6. **Set hard `max_tokens`** — Cap output tokens on every call. A $0.05 call becomes $2.00 if output runs uncapped.
 7. **Streaming vs batch** — Streaming has the same token cost but better perceived performance; use it for chat.

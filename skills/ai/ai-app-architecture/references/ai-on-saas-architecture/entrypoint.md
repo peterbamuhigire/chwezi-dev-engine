@@ -115,8 +115,8 @@ The single table that ties every AI decision back to a tenant:
 CREATE TABLE tenant_ai_binding (
     tenant_id              BIGINT UNSIGNED PRIMARY KEY,
     model_tier             VARCHAR(32) NOT NULL,        -- 'free', 'pro', 'enterprise', 'custom'
-    primary_model           VARCHAR(64) NOT NULL,        -- e.g. 'claude-3.7-sonnet'
-    fallback_model          VARCHAR(64),                 -- e.g. 'claude-3-haiku'
+    primary_model           VARCHAR(64) NOT NULL,        -- e.g. 'claude-sonnet-5-6'
+    fallback_model          VARCHAR(64),                 -- e.g. 'claude-haiku-5-5'
     region                  VARCHAR(32) NOT NULL,        -- 'us-east-1', 'eu-west-1', etc.
     kb_partition_id         VARCHAR(64),                 -- vector store partition
     prompt_pack_version     VARCHAR(32),                 -- pinned prompt registry version
@@ -145,7 +145,7 @@ Every AI request inside the SaaS — whether from a copilot endpoint, a worker, 
   "feature": "support-copilot.answer",      // namespaced feature id
   "intent": "answer_question",              // semantic intent for analytics
   "model_tier": "pro",                      // resolved from binding
-  "model_requested": "claude-3.7-sonnet",   // before fallback
+  "model_requested": "claude-sonnet-5-6",   // before fallback
   "region": "eu-west-1",
   "kb_partition_id": "kb_t8421",
   "prompt_id": "support.answer.v17",

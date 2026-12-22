@@ -63,7 +63,7 @@ export async function POST(req: Request) {
   const tools = await mcpClient.tools();
 
   const result = streamText({
-    model: gemini('gemini-2.5-flash'),
+    model: gemini('gemini-helium'),
     messages: convertToModelMessages(messages),
     tools,
     onFinish: async () => await mcpClient.close(),

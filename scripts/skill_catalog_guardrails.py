@@ -329,8 +329,9 @@ def check_source_ingestion(root: Path = REPO_ROOT) -> list[Finding]:
 
 
 def check_content_hygiene(root: Path = REPO_ROOT) -> list[Finding]:
-    """Host-specific paths, duplicate H2 headings and broken relative links (see scripts/content_hygiene.py)."""
+    """Host paths, duplicate H2 headings, broken links and retired model IDs (see scripts/content_hygiene.py)."""
     found = content_hygiene.check_machine_paths(root) + content_hygiene.check_duplicate_headings(root) + content_hygiene.check_broken_links(root)
+    found += content_hygiene.check_retired_models(root)
     return [Finding("error", code, Path(rel), message) for code, rel, message in found]
 
 

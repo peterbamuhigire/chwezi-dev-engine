@@ -474,9 +474,9 @@ new Worker('emails', async (job) => {
 
 ```typescript
 new Worker('ai-tasks', async (job) => {
-  const res = await openai.chat.completions.create({ model: 'gpt-4o', messages: job.data.messages });
+  const res = await openai.responses.create({ model: process.env.AI_MODEL!, input: job.data.messages });
   await job.log(`Tokens: ${res.usage?.total_tokens}`);
-  return res.choices[0].message.content;
+  return res.output_text;
 }, { connection, concurrency: 3, limiter: { max: 60, duration: 60000 } });
 ```
 

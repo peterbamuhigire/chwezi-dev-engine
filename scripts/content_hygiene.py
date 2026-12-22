@@ -5,6 +5,7 @@ Used by ``skill_catalog_guardrails.py`` and runnable on its own:
     python scripts/content_hygiene.py machine-paths
     python scripts/content_hygiene.py duplicate-headings
     python scripts/content_hygiene.py broken-links
+    python scripts/content_hygiene.py retired-models
 
 Each check returns ``(code, relative_path, message)`` tuples so the caller decides
 how to report them. Duplicate headings and broken links use a recorded baseline
@@ -26,6 +27,7 @@ QUALITY_GATES = REPO_ROOT / "docs" / "quality-gates"
 MACHINE_PATH_ALLOWLIST = QUALITY_GATES / "machine-path-allowlist.yml"
 HEADING_BASELINE = QUALITY_GATES / "duplicate-heading-baseline.json"
 LINK_BASELINE = QUALITY_GATES / "broken-link-baseline.json"
+RETIRED_MODELS = QUALITY_GATES / "retired-ai-models.yml"
 
 Finding = tuple[str, str, str]
 
@@ -208,6 +210,39 @@ def check_broken_links(root: Path = REPO_ROOT, baseline_path: Path | None = None
     return findings
 
 
+def load_retired_models(path: Path = RETIRED_MODELS) -> tuple[list[dict], list[dict]]:
+    """Return (models, allow). Each row needs its reason fields, so the list stays reviewable."""
+    if not path.exists():
+        return [], []
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    models, allow = data.get("models") or [], data.get("allow") or []
+    for rows, keys in ((models, ("provider", "pattern", "status", "replacement")), (allow, ("path", "contains", "reason"))):
+        for row in rows:
+            if not all(str(row.get(key) or "").strip() for key in keys):
+                raise ValueError(f"retired-models entry needs {', '.join(keys)}: {row!r}")
+    return models, allow
+
+
+def check_retired_models(root: Path = REPO_ROOT, roots: tuple[str, ...] = ("skills", "00-meta-initialization"), registry: Path | None = None) -> list[Finding]:
+    """Flag model IDs that a provider has retired or scheduled for shutdown in active skill content."""
+    models, allow = load_retired_models(registry or root / "docs" / "quality-gates" / "retired-ai-models.yml")
+    compiled = [(re.compile(row["pattern"], re.IGNORECASE), row) for row in models]
+    findings: list[Finding] = []
+    for base in roots:
+        if not compiled or not (root / base).exists():
+            continue
+        for path in iter_text_files(root / base):
+            rel = path.relative_to(root).as_posix()
+            if path.name == "ALIAS.md":  # inactive redirect, never loaded as guidance
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                for pattern, row in compiled:
+                    match = pattern.search(line)
+                    if match and not any(entry["path"] == rel and entry["contains"] in line for entry in allow):
+                        findings.append(("retired-model", rel, f"line {number}: `{match.group(0)}` {row['status']}; use {row['replacement']}"))
+    return findings
+
+
 def write_baselines(root: Path = REPO_ROOT) -> None:
     """Record the current duplicate headings and broken links. Run only to shrink the baseline."""
     gates = root / "docs" / "quality-gates"
@@ -225,6 +260,7 @@ CHECKS = {
     "machine-paths": check_machine_paths,
     "duplicate-headings": check_duplicate_headings,
     "broken-links": check_broken_links,
+    "retired-models": check_retired_models,
 }
 
 

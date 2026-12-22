@@ -83,7 +83,7 @@ from agents import Agent
 
 customer_service_agent = Agent(
     name="Customer Service Agent",
-    model="gpt-4o",                    # or any OpenAI-compatible model
+    model="gpt-6.2-sol",               # keep the ID in configuration
     instructions="""
         You are a helpful customer service agent.
         Handle returns, orders, and billing queries.
@@ -94,7 +94,7 @@ customer_service_agent = Agent(
 )
 ```
 
-**Agent parameters:** `name`, `instructions` (system prompt), `model`, `tools`, `handoffs`, `guardrails`, `output_type`
+**Agent parameters:** `name`, `instructions` (system prompt), `model`, `tools`, `handoffs`, `input_guardrails`, `output_guardrails`, `output_type`
 
 ---
 
@@ -105,7 +105,7 @@ Runs the agent's reasoning loop (think → act → observe → repeat).
 ```python
 from agents import Agent, Runner
 
-agent = Agent(name="Assistant", instructions="You are a helpful assistant.", model="gpt-4o")
+agent = Agent(name="Assistant", instructions="You are a helpful assistant.", model="gpt-6.2-sol")
 
 # Synchronous (simple scripts, testing)
 result = Runner.run_sync(agent, "What is the capital of France?")
@@ -159,19 +159,20 @@ def calculate_refund(order_id: str, reason: str) -> dict:
 ### Hosted Tools (Built-in OpenAI)
 
 ```python
-from agents import Agent
-from agents.tools import WebSearchTool, FileSearchTool, CodeInterpreterTool
+from agents import Agent, CodeInterpreterTool, FileSearchTool, WebSearchTool
 
 research_agent = Agent(
     name="Research Agent",
-    model="gpt-4o",
+    model="gpt-6.2-sol",
     instructions="Research topics thoroughly and provide cited summaries.",
     tools=[
         WebSearchTool(),          # search the web
         FileSearchTool(            # search vector store
             vector_store_ids=["vs_abc123"]
         ),
-        CodeInterpreterTool(),    # run Python code
+        CodeInterpreterTool(       # run Python code
+            tool_config={"type": "code_interpreter", "container": {"type": "auto"}}
+        ),
     ],
 )
 ```
@@ -374,12 +375,14 @@ except InputGuardrailTripwireTriggered:
 ## 8. Third-Party Models (OpenAI-Compatible)
 
 ```python
+import os
+from openai import AsyncOpenAI
 from agents.extensions.models.litellm_model import LitellmModel
 
 # Use DeepSeek, Anthropic, Gemini, Llama — anything via LiteLLM
 agent = Agent(
     name="Multi-Model Agent",
-    model=LitellmModel(model="deepseek/deepseek-chat", api_key="..."),
+    model=LitellmModel(model="deepseek/deepseek-flash", api_key=os.environ["DEEPSEEK_API_KEY"]),
     instructions="You are a helpful assistant.",
 )
 
@@ -387,7 +390,7 @@ agent = Agent(
 import agents
 agents.set_default_openai_api("chat_completions")
 agents.set_default_openai_client(AsyncOpenAI(
-    base_url="https://api.deepseek.com/v1",
+    base_url="https://api.deepseek.com",
     api_key=os.environ["DEEPSEEK_API_KEY"],
 ))
 ```

@@ -61,10 +61,10 @@ ai-ops gateway prompt-pin --feature support-copilot --version v17 --reason "inc-
 
 **Detection.** Provider model version changed; or our pin moved; quality signal regressed.
 
-**First mitigation.** **Model-pin** to last-known-good model version. If our pin moved unintentionally, revert pin. If provider silently changed the model behind a label like "gpt-4o-latest", switch to a dated model version.
+**First mitigation.** **Model-pin** to last-known-good model version. If our pin moved unintentionally, revert pin. If provider silently changed the model behind a label that floats to the newest version, switch to a dated model version.
 
 ```sh
-ai-ops gateway model-pin --feature support-copilot --model anthropic/claude-sonnet-4-5-20250929 --reason "inc-1925"
+ai-ops gateway model-pin --feature support-copilot --model "$LAST_KNOWN_GOOD_MODEL" --reason "inc-1925"
 ```
 
 **Verification.** Trace `model_version` label = pinned version; quality signal recovers within 30 min.

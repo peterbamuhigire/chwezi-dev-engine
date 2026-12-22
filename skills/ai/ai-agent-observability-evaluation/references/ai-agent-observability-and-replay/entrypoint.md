@@ -298,7 +298,7 @@ Every task trace adds these top-level fields once the success-tracking cascade h
   "task_id": "...",
   "verdict": "resolved",
   "verdict_source": "llm_judge",
-  "judge_model": "claude-opus-4-7@2026-04",
+  "judge_model": "claude-opus-5-6",
   "judge_prompt_hash": "sha256:...",
   "evidence_inputs": {
     "user_goal": "...",

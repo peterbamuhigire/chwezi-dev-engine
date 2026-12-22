@@ -170,7 +170,7 @@ async def compress_chunks(query: str, chunks: list[Chunk]) -> list[Chunk]:
 ```
 
 **Use when:** chunks are long (> 500 tokens each) and the generation model is
-expensive (GPT-4, Claude Opus). Compression with GPT-4o-mini or Haiku
+expensive (a frontier model). Compression with a small, high-volume model
 recovers most of its own cost through reduced input tokens to the generator.
 
 **Avoid when:** chunks are already tight (FAQs, titles, short policy
@@ -378,7 +378,7 @@ Four common failure modes, each with a detection signal and a specific remedy.
    the answer is not in the context, say 'I don't know'. Do not infer."*
 2. Add a post-generation faithfulness check with a judge LLM — flag
    low-faithfulness answers for human review before display.
-3. Reduce temperature to 0.2 — lower creativity, tighter grounding.
+3. Require a citation for each claim and reject answers that cite nothing.
 4. Escalate to a stronger generation model (Haiku → Sonnet → Opus).
 
 ### Stale Embeddings

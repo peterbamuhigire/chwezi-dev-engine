@@ -80,21 +80,21 @@ Each step reads/writes the `Context`; failure short-circuits with a typed error.
 
 ```yaml
 # pricing/prices.yaml — checked in; rolled forward when providers re-price
-version: 2026-05-01
+version: 2026-12-22      # date the provider price pages were read
 currency: USD
 models:
-  anthropic:claude-3.7-sonnet:
-    input_per_1k:  0.003
-    output_per_1k: 0.015
-  anthropic:claude-3-haiku:
-    input_per_1k:  0.00025
-    output_per_1k: 0.00125
-  openai:gpt-4o:
-    input_per_1k:  0.005
-    output_per_1k: 0.015
-  openai:gpt-4o-mini:
-    input_per_1k:  0.00015
-    output_per_1k: 0.0006
+  anthropic:claude-sonnet-5-6:
+    input_per_1k:  0.002
+    output_per_1k: 0.010
+  anthropic:claude-haiku-5-5:      # prompts up to 100K tokens
+    input_per_1k:  0.0001
+    output_per_1k: 0.0005
+  openai:gpt-6.2-sol:              # requests up to 272K input tokens
+    input_per_1k:  0.002
+    output_per_1k: 0.010
+  openai:gpt-6-luna:
+    input_per_1k:  0.0001
+    output_per_1k: 0.0005
 ```
 
 Cost calc:
@@ -104,6 +104,10 @@ def usd_cost(model, tokens_in, tokens_out):
     return (tokens_in / 1000) * p["input_per_1k"] + \
            (tokens_out / 1000) * p["output_per_1k"]
 ```
+
+Some models charge more for the whole request above a prompt-size threshold. Use the
+[full price table template](../../ai-cost-and-metering/references/ai-cost-per-tenant-attribution/references/model-price-table-template.md)
+when you route long prompts to them.
 
 When a provider changes pricing, the change lands as a PR with a `applies_from` field — historical cost stays correct.
 

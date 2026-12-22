@@ -24,15 +24,15 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 const providers = {
   openai: {
     constructor: createOpenAI,
-    models: ['gpt-3.5-turbo', 'gpt-4', 'gpt-4o'],
+    models: ['gpt-6-luna', 'gpt-6.2-sol'],
   },
   gemini: {
     constructor: createGoogleGenerativeAI,
-    models: ['models/gemini-2.0-flash', 'models/gemini-2.5-flash'],
+    models: ['gemini-helium', 'gemini-4-neon'],
   },
   anthropic: {
     constructor: createAnthropic,
-    models: ['claude-opus-4-6', 'claude-sonnet-4-6'],
+    models: ['claude-haiku-5-5', 'claude-sonnet-5-6', 'claude-opus-5-6'],
   },
 } as const;
 
@@ -56,12 +56,16 @@ Rules:
 
 | Need | Provider / model first choice | Fallback |
 |---|---|---|
-| Latency-critical chat, short outputs | `gemini-2.0-flash` | `gpt-3.5-turbo` |
-| High-quality reasoning, long tool chains | `claude-sonnet-4-6` | `gpt-4o` |
-| Cheapest structured JSON extraction | `gemini-2.0-flash` | `gpt-3.5-turbo` |
-| Vision + text | `claude-sonnet-4-6` or `gpt-4o` | Gemini flash vision |
-| Strict output schema adherence | `gpt-4o` with `generateObject` | Claude with tool-call schema |
+| Latency-critical chat, short outputs | `gemini-helium` | `gpt-6-luna` |
+| High-quality reasoning, long tool chains | `claude-sonnet-5-6` | `gpt-6.2-sol` |
+| Cheapest structured JSON extraction | `gpt-6-luna` | `claude-haiku-5-5` |
+| Vision + text | `claude-sonnet-5-6` or `gpt-6.2-sol` | `gemini-helium` |
+| Strict output schema adherence | `gpt-6.2-sol` with structured output | `claude-sonnet-5-6` with structured output |
 | On-prem or residency constraint | self-hosted / regional deployment | fail closed, no cross-region fallback |
+
+Model IDs were read on the provider pages on 2026-12-22; the first choices are starting points, so
+confirm each with an eval on your own task. Provider retirement dates belong in the monthly review:
+a retired ID in this allow-list is an outage.
 
 Wrong choice cost:
 
@@ -79,8 +83,8 @@ import { createOpenAI } from '@ai-sdk/openai';
 
 export const primaryChatModel = createFallback({
   models: [
-    createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY! })('models/gemini-2.0-flash'),
-    createOpenAI({ apiKey: process.env.OPENAI_API_KEY! })('gpt-3.5-turbo'),
+    createGoogleGenerativeAI({ apiKey: process.env.GEMINI_API_KEY! })('gemini-helium'),
+    createOpenAI({ apiKey: process.env.OPENAI_API_KEY! })('gpt-6-luna'),
   ],
   onError: (error, modelId) => logger.warn({ modelId, error }, 'model_fallback_triggered'),
   shouldRetryThisError: (error) => [429, 500, 502, 503, 504].includes(error.statusCode),

@@ -233,7 +233,7 @@ ranked   = sorted(zip(scores, retrieved_chunks), reverse=True)[:5]
    Question: {user_question}
    Answer ONLY from provided context. Cite the source document for each fact.
    If the answer is not in the context, say: "I don't have that information."
-10. Call LLM API (temperature 0.2–0.3 for factual tasks)
+10. Call LLM API (require citations; set effort by task difficulty)
 11. Resolve citation URLs → return answer + source list
 ```
 
@@ -445,7 +445,7 @@ Use cases: product search by image, medical reports with X-rays, technical manua
 
 ## Cost Optimisation
 
-- Use cheaper embedding model (`text-embedding-3-small`) vs. generation model (GPT-4o)
+- Use cheaper embedding model (`text-embedding-3-small`) vs. a generation model
 - Cache embeddings — identical documents never re-embedded
 - Cache retrieval results — same query within session
 - Prefix KV caching for repeated system prompts (saves ~60% on long system prompts)

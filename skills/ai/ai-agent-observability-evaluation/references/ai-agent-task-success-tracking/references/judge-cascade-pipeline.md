@@ -93,9 +93,8 @@ def run_judge_tier(task, contract, heuristic_signals) -> JudgeVerdict:
             'task_bundle': bundle,
             'heuristic_signals': heuristic_signals,
         },
-        max_tokens=600,
-        temperature=0.0,                      # judge must be deterministic
-        seed=task.task_id,
+        max_output_tokens=4000,               # includes reasoning tokens
+        # Judges are not deterministic: store the verdict and measure repeat agreement.
     )
     parsed = parse_judge_response(resp.text)
     return JudgeVerdict(
