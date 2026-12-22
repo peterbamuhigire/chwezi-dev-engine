@@ -153,7 +153,7 @@ python3 -X utf8 scripts/skill_catalog_guardrails.py --report-only
 
 The complete validator set, with the dependencies each check needs and the
 results last measured, is in `README.md` under "Verify"; the CI workflow
-runs the same steps. `pytest` and `PyYAML` are pinned in `requirements-ci.txt`.
+runs the same steps except the auto-agents suite and `git diff --check`. `pytest` and `PyYAML` are pinned in `requirements-ci.txt`.
 
 For a Codex or plugin runtime, also run the cross-engine validator from
 `chwezi-engine-agents/scripts/validate-runtime-skill-budget.py` against the
