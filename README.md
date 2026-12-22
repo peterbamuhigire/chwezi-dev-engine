@@ -22,7 +22,7 @@ This engine enforces it in code: see [Chwezi Product Excellence Standard](#chwez
 - **171 active skills** in 18 categories, plus 78 retired names kept as redirects.
 - **169 skills** ship in the Claude Code plugin. The two project-initialisation skills are read from a clone.
 - **Auto-agents 2.2.6** adds deep dependency validation to the existing sequential runner and optional parallel lanes. [Runner capabilities and evidence](docs/updates/2026-11-17-community-capabilities.md).
-- **253 routing fixtures.** On 2026-12-22 the expected skill ranks first for 233 (92.1%) and in the top three for all 253. The test matches words in skill descriptions, so it is not live routing.
+- **254 routing fixtures.** On 2026-12-22 the expected skill ranks first for 233 (91.7%) and in the top three for all 254. The test matches words in skill descriptions, so it is not live routing.
 - **277 tests pass, 3 are skipped** (Windows, 2026-11-17; `python -B -X utf8 -m pytest tests -q -p no:cacheprovider`). The separate runtime suite retains its dated evidence below.
 - **75 dated source records** back volatile facts. On 2026-11-17, the CI check reports 9 overdue records and 53 warnings; currentness is open (see [Date-triggered gates](#date-triggered-gates)).
 - **Latest published rating: 62.5/100.** It is a practitioner's judgement, not an external audit, and the 95/100 target is not reached.
@@ -206,7 +206,7 @@ These counts are checked surfaces. `tests/test_engine_control_plane.py` and `tes
 | Guardrail maximum | 200 |
 | Inactive `ALIAS.md` redirects | 78 |
 | Skills shipped by the Claude plugin manifest | 169 |
-| Routing fixtures | 253 |
+| Routing fixtures | 254 |
 
 ### What the skills produce
 
@@ -323,7 +323,7 @@ python3 -X utf8 scripts/skill_catalog_guardrails.py
 python3 -X utf8 -m unittest tests/test_skill_catalog_guardrails.py
 python3 -X utf8 -m pytest tests -q -p no:cacheprovider
 python3 -X utf8 scripts/routing_smoke_test.py --min-rank1 89 --lint-fixtures
-python3 -X utf8 scripts/routing_smoke_test.py --coverage --max-zero-positive 1
+python3 -X utf8 scripts/routing_smoke_test.py --coverage --max-zero-positive 0
 python3 -X utf8 scripts/routing_smoke_test.py --collisions --collision-gate --threshold 0.5
 python3 -X utf8 scripts/validate_engine_control_plane.py
 python3 -X utf8 scripts/check_source_register.py

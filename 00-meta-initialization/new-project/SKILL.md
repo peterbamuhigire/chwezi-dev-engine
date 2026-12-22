@@ -1,8 +1,8 @@
 ---
 name: new-project
-description: 'Use when the task matches skill: new project scaffold and this skill''s local workflow.'
+description: Use when starting a new client project and its documentation workspace must be scaffolded - interview the owner, choose Waterfall, Agile or Hybrid, create the _context folder and phase directories, and keep any files that already exist.
 metadata:
-  use_when: 'Use when the task matches skill: new project scaffold and this skill''s local workflow.'
+  use_when: Use when the user asks to start, create, scaffold or initialise a new project and its SDLC documentation workspace.
   do_not_use_when: Do not use when a more specific upstream or downstream skill owns the task, or when the required project context has not been prepared.
   required_inputs: Provide the target project or document, the relevant context files, scope constraints, and any domain or standards inputs referenced here.
   workflow: Follow the ordered steps, review gates, and local generation logic in this file before consulting deeper support files as needed.

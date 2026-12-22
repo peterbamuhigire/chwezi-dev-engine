@@ -54,7 +54,7 @@ jobs:
       # Fixture coverage ratchet: every skill but one has a positive fixture; the
       # ceiling may be lowered, never raised.
       - name: Check routing fixture coverage
-        run: python -X utf8 scripts/routing_smoke_test.py --coverage --max-zero-positive 1
+        run: python -X utf8 scripts/routing_smoke_test.py --coverage --max-zero-positive 0
 
       - name: Run in-engine routing collision gate
         run: python -X utf8 scripts/routing_smoke_test.py --collisions --collision-gate --threshold 0.5

@@ -42,8 +42,8 @@ def test_ratchet_fails_above_the_ceiling_and_passes_at_it(tmp_path, monkeypatch,
 
 def test_repository_ceiling_and_command_line():
     report = rst.coverage(rst.read_catalogue(ROOT), rst.load_fixtures())
-    assert len(report["zero_positive"]) <= 1, report["zero_positive"]
+    assert report["zero_positive"] == []
     script = str(ROOT / "scripts" / "routing_smoke_test.py")
-    ok = subprocess.run([sys.executable, script, "--coverage", "--max-zero-positive", "1"], capture_output=True, text=True)
-    too_tight = subprocess.run([sys.executable, script, "--coverage", "--max-zero-positive", "0"], capture_output=True, text=True)
+    ok = subprocess.run([sys.executable, script, "--coverage", "--max-zero-positive", "0"], capture_output=True, text=True)
+    too_tight = subprocess.run([sys.executable, script, "--coverage", "--max-zero-positive", "-1"], capture_output=True, text=True)
     assert ok.returncode == 0 and too_tight.returncode == 1

@@ -34,7 +34,7 @@ Jump to a category:
 | Skill | What it does |
 |---|---|
 | [`00-meta-initialization`](../00-meta-initialization/SKILL.md) | Selects Waterfall, Agile or Hybrid delivery and generates the governed document sequence for a new project. |
-| [`new-project`](../00-meta-initialization/new-project/SKILL.md) | Scaffolds a new project using the engine's new-project workflow. |
+| [`new-project`](../00-meta-initialization/new-project/SKILL.md) | Interviews the owner, picks a methodology and scaffolds the documentation workspace for a new client project. |
 
 ## SDLC and engineering method
 

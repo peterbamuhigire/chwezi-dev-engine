@@ -196,7 +196,7 @@ Known baseline as of 2026-10-31 (verify with the script; do not trust this prose
 - `scripts/content_hygiene.py` (run by the catalogue guardrails) fails on host-specific
   paths in active content, new duplicate H2 headings and new broken relative links.
   Baselines in `docs/quality-gates/` may only shrink.
-- `python3 scripts/routing_smoke_test.py --coverage --max-zero-positive 1` reports fixture
+- `python3 scripts/routing_smoke_test.py --coverage --max-zero-positive 0` reports fixture
   coverage per skill; add a positive fixture with every new skill.
 - Review routes start at `skills/sdlc-meta/ai-assisted-development/references/ai-generated-code-review-gate.md`
   and its domain-owned checks table.

@@ -2,7 +2,7 @@
 name: 00-meta-initialization
 description: Use when initialising documentation and a methodology roadmap for a brand-new project by detecting project type, selecting Waterfall, Agile, or Hybrid delivery, and generating the governed document sequence.
 metadata:
-  use_when: Use when the task matches meta-initialization skill and this skill's local workflow.
+  use_when: Use when a new project needs its type detected, a delivery methodology chosen and a governed documentation sequence generated.
   do_not_use_when: Do not use when a more specific upstream or downstream skill owns the task, or when the required project context has not been prepared.
   required_inputs: Provide the target project or document, the relevant context files, scope constraints, and any domain or standards inputs referenced here.
   workflow: Follow the ordered steps, review gates, and local generation logic in this file before consulting deeper support files as needed.

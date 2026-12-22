@@ -13,6 +13,14 @@
 fixtures:
   - task: "Draw a woodcut poster and a cartoon for a library training handout"
     expect: illustration-and-cartoon-drawing
+  # --- Project initialisation ---
+  - task: "Start a new client project: interview the owner, pick Waterfall or Agile, and scaffold the documentation workspace"
+    expect: new-project
+    negatives:
+      - task: "Fix failing build, type and lint checks in an existing repository before claiming the change is done"
+        owner: world-class-engineering
+      - task: "Write the software requirements specification from approved stakeholder needs"
+        owner: sdlc-documentation
   # --- AI ---
   - task: "Design the overall architecture for an AI-powered SaaS feature, choosing components and the AI stack"
     expect: ai-app-architecture
