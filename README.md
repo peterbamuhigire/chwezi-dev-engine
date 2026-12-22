@@ -317,7 +317,7 @@ Clone the repository. Have the agent read [`CLAUDE.md`](CLAUDE.md), the [skill r
 
 A frontmatter YAML error reports the line and column in the skill file, including the opening delimiter.
 
-Run from the repository root. These are the steps of the CI workflow (`.github/workflows/skill-guardrails.yml`), in its order, plus `git diff --check` from [`CONTRIBUTING.md`](CONTRIBUTING.md). Use `python` or `py -3` on Windows.
+Run from the repository root. These are the steps of the CI workflow (`.github/workflows/skill-guardrails.yml`), in its order, plus two that CI does not run: the auto-agents suite, which takes about ten minutes, and `git diff --check` from [`CONTRIBUTING.md`](CONTRIBUTING.md). Use `python` or `py -3` on Windows.
 
 ```sh
 python3 -m pip install -r requirements-ci.txt
