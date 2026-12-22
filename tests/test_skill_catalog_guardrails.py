@@ -121,3 +121,19 @@ class EmptyDirectoryGuardrailTests(unittest.TestCase):
             (root / "ai" / "orphan" / "references").mkdir(parents=True)
             (root / "ai" / "orphan" / "references" / "note.md").write_text("# Note\n", encoding="utf-8")
             self.assertEqual([], guardrails.check_empty_directories([root]))
+
+
+class AliasScanScopeTests(unittest.TestCase):
+    """Linked worktrees of this repository can live under .git or .claude."""
+
+    def test_ignores_other_checkouts_but_reports_real_orphans(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            for folder in (
+                "skills/ai/real-orphan",
+                ".git/auto-agents/lanes/one/worktrees/codex/skills/ai/copied",
+                ".claude/worktrees/two/skills/ai/copied",
+            ):
+                (root / folder).mkdir(parents=True)
+                (root / folder / "ALIAS.md").write_text("# Moved\n", encoding="utf-8")
+            self.assertEqual({"skills/ai/real-orphan"}, guardrails.alias_directories(root))

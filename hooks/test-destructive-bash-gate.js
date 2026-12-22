@@ -14,6 +14,12 @@ const path = require('path');
 
 const HOOK = path.join(__dirname, 'destructive-bash-gate.js');
 
+// Operators may run with the gate switched off or extended, and Git settings can
+// be injected through the environment. Each case starts without those settings so
+// the suite measures the hook; a case that needs one sets it explicitly.
+const HOST_SETTING = /^(?:CHWEZI_GATE.*|CLAUDE_PLUGIN_OPTION_.*|GIT_CONFIG_(?:COUNT|PARAMETERS|KEY_\d+|VALUE_\d+))$/i;
+const baseEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !HOST_SETTING.test(name)));
+
 function run(input, env = {}) {
   let cwd = process.cwd();
   try {
@@ -25,7 +31,7 @@ function run(input, env = {}) {
     input,
     encoding: 'utf8',
     cwd,
-    env: { ...process.env, ...env },
+    env: { ...baseEnv, ...env },
   });
   return { code: result.status, stderr: result.stderr };
 }

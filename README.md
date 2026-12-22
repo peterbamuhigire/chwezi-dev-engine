@@ -22,7 +22,7 @@ This engine enforces it in code: see [Chwezi Product Excellence Standard](#chwez
 - **171 active skills** in 18 categories, plus 78 retired names kept as redirects.
 - **169 skills** ship in the Claude Code plugin. The two project-initialisation skills are read from a clone.
 - **Auto-agents 2.2.6** adds deep dependency validation to the existing sequential runner and optional parallel lanes. [Runner capabilities and evidence](docs/updates/2026-11-17-community-capabilities.md).
-- **248 routing fixtures.** On 2026-11-17 the expected skill ranks first for 227 (91.5%) and in the top three for all 248. The test matches words in skill descriptions, so it is not live routing.
+- **253 routing fixtures.** On 2026-12-22 the expected skill ranks first for 233 (92.1%) and in the top three for all 253. The test matches words in skill descriptions, so it is not live routing.
 - **277 tests pass, 3 are skipped** (Windows, 2026-11-17; `python -B -X utf8 -m pytest tests -q -p no:cacheprovider`). The separate runtime suite retains its dated evidence below.
 - **75 dated source records** back volatile facts. On 2026-11-17, the CI check reports 9 overdue records and 53 warnings; currentness is open (see [Date-triggered gates](#date-triggered-gates)).
 - **Latest published rating: 62.5/100.** It is a practitioner's judgement, not an external audit, and the 95/100 target is not reached.
@@ -183,7 +183,7 @@ The file model and the policy behind it are in [`docs/overview/ARCHITECTURE.md`]
 | Backend and databases | [`skills/backend-databases/`](skills/backend-databases/) | 4 |
 | Security | [`skills/security/`](skills/security/) | 6 |
 | Languages | [`skills/languages/`](skills/languages/) | 12 |
-| Frontend and UX engineering | [`skills/frontend-ux/`](skills/frontend-ux/) | 9 |
+| Frontend and UX engineering | [`skills/frontend-ux/`](skills/frontend-ux/) | 10 |
 | Android | [`skills/android/`](skills/android/) | 1 |
 | iOS | [`skills/ios/`](skills/ios/) | 4 |
 | Cross-platform mobile | [`skills/mobile-cross/`](skills/mobile-cross/) | 3 |
@@ -194,19 +194,19 @@ The file model and the policy behind it are in [`docs/overview/ARCHITECTURE.md`]
 | DevOps and cloud | [`skills/devops-cloud/`](skills/devops-cloud/) | 8 |
 | Game development | [`skills/game-development/`](skills/game-development/) | 25 |
 | GIS | [`skills/gis/`](skills/gis/) | 2 |
-| **Total** | | **170** |
+| **Total** | | **171** |
 
 ### Catalogue size
 
-The active count is a checked surface. `tests/test_engine_control_plane.py` compares it with the files on disk, so update it in the same change that adds or retires a skill. `scripts/skill_catalog_guardrails.py` enforces the maximum.
+These counts are checked surfaces. `tests/test_engine_control_plane.py` and `tests/test_catalogue_surfaces.py` compare them, the category table and the [skill catalogue](docs/skill-catalogue.md) with the files on disk, so update them in the same change that adds or retires a skill. `scripts/skill_catalog_guardrails.py` enforces the maximum.
 
 | Measure | Value |
 |---|---:|
 | Active `SKILL.md` files | 171 |
 | Guardrail maximum | 200 |
 | Inactive `ALIAS.md` redirects | 78 |
-| Skills shipped by the Claude plugin manifest | 168 |
-| Routing fixtures | 245 |
+| Skills shipped by the Claude plugin manifest | 169 |
+| Routing fixtures | 253 |
 
 ### What the skills produce
 

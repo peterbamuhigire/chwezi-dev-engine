@@ -10,6 +10,7 @@ Errors fail the run; warnings (such as empty directories) are reported only.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from collections import defaultdict
@@ -19,7 +20,7 @@ from typing import Iterable
 
 import yaml
 
-from source_ingestion_guardrail import scan as scan_source_ingestion
+from source_ingestion_guardrail import EXCLUDED_PARTS, scan as scan_source_ingestion
 import content_hygiene
 
 
@@ -367,6 +368,21 @@ def check_broken_references(roots: list[Path]) -> list[Finding]:
     return findings
 
 
+# Linked worktrees of this repository can live under .git (auto-agents lanes) or
+# .claude (Claude Code); their aliases belong to those checkouts, not this tree.
+ALIAS_SCAN_EXCLUDED_PARTS = EXCLUDED_PARTS | {".claude"}
+
+
+def alias_directories(root: Path) -> set[str]:
+    """Return the POSIX paths of directories in this checkout that hold an ALIAS.md."""
+    found: set[str] = set()
+    for folder, subfolders, files in os.walk(root):
+        subfolders[:] = [name for name in subfolders if name not in ALIAS_SCAN_EXCLUDED_PARTS]
+        if "ALIAS.md" in files:
+            found.add(Path(folder).relative_to(root).as_posix())
+    return found
+
+
 def check_alias_integrity(records: list[SkillRecord]) -> list[Finding]:
     """Keep ALIAS.md files and the alias registry in lockstep.
 
@@ -386,7 +402,7 @@ def check_alias_integrity(records: list[SkillRecord]) -> list[Finding]:
 
     routes: dict[str, str] = registry.get("inactive_skill_aliases", {}) or {}
     external_prefixes: dict[str, str] = registry.get("external_target_prefixes", {}) or {}
-    on_disk = {p.parent.relative_to(REPO_ROOT).as_posix() for p in REPO_ROOT.rglob("ALIAS.md")}
+    on_disk = alias_directories(REPO_ROOT)
     in_registry = set(routes)
 
     for orphan in sorted(on_disk - in_registry):

@@ -1,10 +1,10 @@
 # Skill catalogue
 
-Every active skill in this engine, by category: 169 skills in 18 categories. An active skill is a `SKILL.md` under `skills/` or `00-meta-initialization/`. The 78 inactive `ALIAS.md` redirects are excluded, and [`skill-routing-index.md`](skill-routing-index.md) maps retired names to current skills. The root [`SKILL.md`](../SKILL.md) is the engineering baseline router and is not counted.
+Every active skill in this engine, by category: 171 skills in 18 categories. An active skill is a `SKILL.md` under `skills/` or `00-meta-initialization/`. The 78 inactive `ALIAS.md` redirects are excluded, and [`skill-routing-index.md`](skill-routing-index.md) maps retired names to current skills. The root [`SKILL.md`](../SKILL.md) is the engineering baseline router and is not counted.
 
 Not sure which skill you need? Start with [Find the right skill](../README.md#find-the-right-skill) in the root README.
 
-When a skill is added or retired, update this page and the count in the root README section "Catalogue size" in the same change. The test suite checks the README count against the files on disk. It does not check this page.
+When a skill is added or retired, update this page and the count in the root README section "Catalogue size" in the same change. `tests/test_catalogue_surfaces.py` checks this page, the README tables and the plugin manifest against the files on disk.
 
 Jump to a category:
 
@@ -130,13 +130,14 @@ Jump to a category:
 
 ## Frontend and UX engineering
 
-9 skills in [`skills/frontend-ux/`](../skills/frontend-ux/).
+10 skills in [`skills/frontend-ux/`](../skills/frontend-ux/).
 
 | Skill | What it does |
 |---|---|
 | [`avalonia-desktop-development`](../skills/frontend-ux/avalonia-desktop-development/SKILL.md) | Builds cross-platform .NET desktop apps with Avalonia, MVVM and headless tests. |
 | [`frontend-architecture`](../skills/frontend-ux/frontend-architecture/SKILL.md) | Turns design systems and requirements into component, state and delivery architecture. |
 | [`frontend-performance`](../skills/frontend-ux/frontend-performance/SKILL.md) | Sets per-flow frontend performance budgets, measurement plans and CI regression gates. |
+| [`illustration-and-cartoon-drawing`](../skills/frontend-ux/illustration-and-cartoon-drawing/SKILL.md) | Draws original illustrations, cartoons, training panels and posters, with prompt repair and export review. |
 | [`image-compression`](../skills/frontend-ux/image-compression/SKILL.md) | Implements client image optimisation with authoritative server-side validation and re-encoding. |
 | [`nextjs-app-router`](../skills/frontend-ux/nextjs-app-router/SKILL.md) | Implements Next.js App Router server/client components, caching, auth and streaming. |
 | [`pos-sales-operations-engineering`](../skills/frontend-ux/pos-sales-operations-engineering/SKILL.md) | Implements tenant-aware POS and sales entry with stock, payment and audit-safe posting. |
