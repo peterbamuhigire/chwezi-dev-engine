@@ -32,7 +32,7 @@ IFRS for SMEs is the practical default for typical Chwezi clients. This skill is
 | IAS 16 PPE | Section 17 | SMEs allow cost or revaluation model (similar). SMEs do not require detailed component depreciation in the same way. |
 | IAS 17 / IFRS 16 Leases | Section 20 | **Material difference.** SMEs retain operating-vs-finance classification for lessees; IFRS 16 puts all leases on the balance sheet (with exemptions). |
 | IAS 19 Employee benefits | Section 28 | SMEs simplify the DB plan accounting (more disclosure than detailed actuarial); short-term and termination benefits similar. |
-| IAS 20 Government grants | Section 24 | SMEs use the performance model OR the accrual model; election by entity. |
+| IAS 20 Government grants | Section 24 | **Material difference.** One model with no election: income when receivable, or when specified future performance conditions are met (24.4). IAS 20 instead matches the grant to the related costs. |
 | IAS 21 FX | Section 30 | Substantially aligned. |
 | IAS 23 Borrowing costs | Section 25 | **Material difference.** SMEs expense all borrowing costs; full IFRS capitalises on qualifying assets. |
 | IAS 24 Related-party disclosures | Section 33 | Substantially aligned. |

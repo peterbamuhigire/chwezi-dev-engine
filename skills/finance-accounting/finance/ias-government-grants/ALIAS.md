@@ -10,9 +10,11 @@ description: Government grants and assistance under IAS 20 (full IFRS) and Secti
 
 ## Overview
 
-Section 24 (IFRS for SMEs) provides two methods, electable by entity policy: the **performance model** (recognise income when performance conditions are met or when no conditions exist) and the **accrual model** (deferred income released to P&L as related expenses are incurred or assets are depreciated).
+Section 24 (IFRS for SMEs) has **one** recognition model and no policy election (24.4, the same in the 2015 and 2025 editions): recognise a grant as income when it becomes receivable if it imposes no specified future performance conditions, and when those conditions are met if it does.
 
-IAS 20 (full IFRS) follows the accrual model and a related-asset / related-income split, with the option of presenting grants related to assets gross (as deferred income) or net (deducted from the asset).
+Earlier versions of this skill offered an "accrual model" under Section 24. That was an error: neither edition contains one. Re-examine any SME policy or posting rule that released a grant over asset life or in line with costs without a performance condition to support it. The authoritative skill is the Accounting Doctrine's `ias-government-grants` (corrected 2026-12-22).
+
+IAS 20 (full IFRS) recognises a grant systematically over the periods in which the related costs are expensed. It has a related-asset / related-income split, with the option of presenting grants related to assets gross (as deferred income) or net (deducted from the asset).
 
 Both standards distinguish:
 
@@ -46,7 +48,7 @@ The Chwezi NGO model uses dimensions (`grant` / `donor-restriction`) and a fund-
 | Code | Name |
 |---|---|
 | 4400 Other Operating Income — Government Grants (or Donor Income) | P&L (gross presentation). |
-| 2200 Deferred Income — Grants | Liability (accrual model). |
+| 2200 Deferred Income — Grants | Liability: Section 24 conditions not yet met, or IAS 20 deferred income. |
 | 2210 Repayable Government Assistance | Liability. |
 | Fund-balance accounts | Per restriction (in equity or in a restricted-fund equity section). |
 
@@ -54,7 +56,7 @@ The Chwezi NGO model uses dimensions (`grant` / `donor-restriction`) and a fund-
 
 - Grant register: donor, agreement, grant amount, period, conditions, currency, restrictions, eligibility rules.
 - Grant draw / receipt workflow.
-- Performance / accrual model selection per entity.
+- Framework per entity (Section 24 performance-condition model or IAS 20 cost matching); no accrual election under Section 24.
 - Conditions checklist per grant.
 - Eligible-cost categorisation against grant budget.
 - Utilisation report per donor per period.
