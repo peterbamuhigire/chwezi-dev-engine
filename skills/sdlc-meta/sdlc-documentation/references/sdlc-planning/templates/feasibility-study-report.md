@@ -61,7 +61,7 @@ dimension, and the recommendation. Write this LAST.]
 
 | Technology | Maturity | Community | Licensing | Risk Level |
 |-----------|----------|-----------|-----------|------------|
-| PHP 8.2+ | Mature (28+ years) | Very large | MIT/PHP License | Low |
+| PHP 8.3+ | Mature (28+ years) | Very large | MIT/PHP License | Low |
 | MySQL 8.x | Mature (25+ years) | Very large | GPL / Commercial | Low |
 | Kotlin 2.0+ | Mature (10+ years) | Large (Google-backed) | Apache 2.0 | Low |
 | Jetpack Compose | Stable (3+ years) | Growing (Google-backed) | Apache 2.0 | Low-Medium |

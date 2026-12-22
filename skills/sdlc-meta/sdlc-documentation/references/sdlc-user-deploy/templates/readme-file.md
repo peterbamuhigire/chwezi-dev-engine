@@ -281,7 +281,7 @@ Additional sections for the Android project:
 ### Requirements
 - Android Studio {version}+ (Ladybug or newer)
 - JDK 17
-- Android SDK: compileSdk 35, minSdk 29, targetSdk 35
+- Android SDK: compileSdk 36, minSdk 29, targetSdk 36
 
 ### Build Variants
 | Variant | API URL | Signing |

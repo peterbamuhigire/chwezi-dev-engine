@@ -141,7 +141,7 @@ An agent drafts referral letters from clinic notes for a district hospital.
 
 Access date 2026-09-24.
 
-- NIST AI RMF 1.0 (released 2023-01-26; revision announced, not published at access date) and NIST AI 600-1 Generative AI Profile (2024-07-26): nist.gov/itl/ai-risk-management-framework - verified. Revision content `NOT_ASSESSED`.
+- NIST AI RMF 1.0 (released 2023-01-26; last final version) and NIST AI 600-1 Generative AI Profile (2024-07-26): nist.gov/itl/ai-risk-management-framework - verified. Update 2026-12-22: SI RMF 2.0 initial public draft (NIST SP 2400-101 ipd) published 2026-12-09, comments to 2027-02-08; draft content `NOT_ASSESSED`.
 - OWASP Top 10 for Agentic Applications 2026 (published 2025-12-09): genai.owasp.org - publication verified.
 - Sample-agreement deferral is a practice pattern; any specific threshold must come from the project's own eval data (`NOT_ASSESSED` in general).
 

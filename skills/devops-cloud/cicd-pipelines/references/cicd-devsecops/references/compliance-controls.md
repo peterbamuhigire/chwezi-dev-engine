@@ -26,7 +26,7 @@ Map each control to a concrete technical artefact your pipeline already produces
 | A.8.30 | Outsourced development | Vendor review checklist; DPAs with each supplier |
 | A.8.32 | Change management | Every change moves through PR → staging → prod with approvers logged |
 
-## PCI-DSS v4.0 (selected requirements)
+## PCI DSS v4.0.1 (selected requirements)
 
 | Requirement | Subtopic | Pipeline Evidence |
 |-------------|----------|-------------------|

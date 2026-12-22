@@ -101,7 +101,7 @@ Integration with existing systems?]
 ### 2.4 Operating Environment
 | Component | Environment |
 |-----------|------------|
-| Backend | PHP 8.2+ on Apache (WAMP dev, Linux prod) |
+| Backend | PHP 8.3+ on Apache (WAMP dev, Linux prod) |
 | Database | MySQL 8.x with utf8mb4_general_ci |
 | Web UI | Modern browsers (Chrome, Firefox, Safari, Edge) |
 | Mobile | Android 10+ (API 29+), Kotlin + Jetpack Compose |

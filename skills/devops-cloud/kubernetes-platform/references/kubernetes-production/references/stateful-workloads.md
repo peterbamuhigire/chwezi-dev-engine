@@ -65,7 +65,7 @@ spec:
           labelSelector: { matchLabels: { app: postgres } }
       containers:
         - name: postgres
-          image: postgres:16.4
+          image: postgres:16.16   # pin the current minor; 16.16 on 2026-12-22
           ports: [{ containerPort: 5432, name: pg }]
           resources:
             requests: { cpu: "2", memory: 4Gi }

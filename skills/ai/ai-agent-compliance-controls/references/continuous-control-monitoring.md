@@ -60,7 +60,7 @@ a withdrawn edition is not evidence.
 | ISO/IEC 42001 | 2023 | CEN adoption EN ISO/IEC 42001:2026 is the same text |
 | EU AI Act | Reg. (EU) 2024/1689 as amended by Reg. (EU) 2026/1744 | High-risk dates 2 Dec 2027 / 2 Aug 2028 |
 | OWASP LLM Top 10 | 2026 (published 2026-08-03; IDs renumbered from 2025) | Cite IDs with the year; also map OWASP Top 10 for Agentic Applications (2026) |
-| NIST AI RMF | 1.0 + AI 600-1 profile | Revision announced; re-check before citing |
+| NIST AI RMF | 1.0 + AI 600-1 profile | 1.0 is the last final version. SI RMF 2.0 initial public draft (NIST SP 2400-101 ipd) published 2026-12-09, comments to 2027-02-08; do not cite the draft as final |
 
 ## 5. Subprocessor and LLM provider re-verification
 

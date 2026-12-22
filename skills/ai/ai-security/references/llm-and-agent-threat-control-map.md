@@ -153,6 +153,6 @@ Access date 2026-09-24.
 - OWASP Top 10 for Agentic Applications 2026, published 2025-12-09: genai.owasp.org resource page and release post (publication verified). ASI01-ASI10 names taken from the OWASP GenAI release post and search summaries of it; the full PDF text was not opened, so exact wording is `NOT_ASSESSED` beyond the names shown.
 - OWASP AI Agent Security Cheat Sheet (cheatsheetseries.owasp.org): approval binding to exact parameters, memory isolation, inter-agent trust boundaries (verified).
 - MITRE ATLAS: github.com/mitre-atlas/atlas-data releases, v2026.09 dated 2026-09-15 (16 tactics; agent techniques added through 2026). Technique counts change monthly; do not hard-code.
-- NIST AI RMF 1.0 (2023-01-26) and NIST AI 600-1 (2024-07-26): nist.gov AI RMF page; AI RMF revision announced but not published as of access date (`NOT_ASSESSED` for revision content).
+- NIST AI RMF 1.0 (2023-01-26) and NIST AI 600-1 (2024-07-26): nist.gov AI RMF page; 1.0 is the last final version. Update 2026-12-22: SI RMF 2.0 initial public draft (NIST SP 2400-101 ipd) published 2026-12-09, comments to 2027-02-08 (draft content `NOT_ASSESSED`).
 
 Sources: Borges, D. and Campbell, D. (2026, early release) *AI Security Engineering*; Fernandez, O. (2024) *Patterns of Application Development Using AI*; OWASP GenAI Security Project; MITRE ATLAS; NIST.

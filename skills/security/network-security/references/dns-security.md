@@ -36,14 +36,11 @@ Chain of trust: `root DS -> TLD DS -> your zone KSK -> your zone ZSK -> RRsets`.
 
 ```bash
 sudo apt install bind9 bind9utils dnsutils
-sudo mkdir -p /etc/bind/keys && cd /etc/bind/keys
-# KSK (flag 257) and ZSK (flag 256)
-sudo dnssec-keygen -a ECDSAP256SHA256 -f KSK -n ZONE example.com
-sudo dnssec-keygen -a ECDSAP256SHA256        -n ZONE example.com
-sudo chown -R bind:bind /etc/bind/keys
+# BIND creates, uses and rolls the keys itself, so it must be able to write here.
+sudo install -d -o bind -g bind -m 0750 /var/lib/bind/keys
 ```
 
-In `/etc/bind/named.conf.options` enable inline signing globally or per zone:
+In `/etc/bind/named.conf.options`, keep validation on for resolver use:
 
 ```text
 options {
@@ -55,20 +52,26 @@ In `/etc/bind/named.conf.local`:
 
 ```text
 zone "example.com" {
-    type master;
-    file "/var/lib/bind/db.example.com.signed";
-    key-directory "/etc/bind/keys";
-    inline-signing yes;
-    auto-dnssec maintain;
+    type primary;
+    file "/var/lib/bind/db.example.com";   // the unsigned zone; BIND writes the signed copy
+    key-directory "/var/lib/bind/keys";
+    dnssec-policy default;
+    inline-signing yes;                    // explicit for 9.18; the policy default from 9.20
     allow-transfer { none; };
 };
 ```
 
-`auto-dnssec maintain` tells BIND to re-sign the zone on changes and to keep
-signatures fresh without operator intervention. Inspect signatures with:
+`dnssec-policy` creates the keys, signs the zone, refreshes signatures and manages
+key rollovers. The built-in `default` policy uses one combined signing key (CSK);
+define a named policy when you need separate KSK and ZSK lifetimes. BIND 9.20
+removed the older `auto-dnssec maintain` statement, and `named` will not start while
+it is present ([ISC: changes in BIND 9.20](https://kb.isc.org/docs/bind-920-changes),
+read 2026-12-22). Check the file before a reload, then inspect the result:
 
 ```bash
-sudo rndc signing -list example.com
+sudo named-checkconf -z
+sudo rndc reload example.com
+sudo rndc dnssec -status example.com
 sudo dig @127.0.0.1 example.com DNSKEY +multiline
 ```
 
@@ -88,7 +91,9 @@ sudo keymgr example.com generate algorithm=ecdsap256sha256 ksk=yes
 
 ## Signing considerations
 
-- Export the DS record and submit it to your **domain registrar**, not the hosting
+- Do not hand-generate keys alongside `dnssec-policy`; let the policy own them. A zone that is
+  already signed needs a policy matching its existing algorithm and keys, or the change can break it.
+- Export the DS record (`dnssec-dsfromkey`, or the CDS record BIND publishes) and submit it to your **domain registrar**, not the hosting
   provider. Until the DS is published at the parent, DNSSEC is unvalidated.
 - Monitor signature expiry: a lapsed RRSIG blackholes the whole zone.
 - Roll ZSK routinely (quarterly is sane); KSK rolls are rarer and require a DS swap.

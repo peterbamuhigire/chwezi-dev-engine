@@ -49,15 +49,16 @@ Configuration files for non-trivial clusters:
 
 ```yaml
 # kubeadm-config.yaml
-apiVersion: kubeadm.k8s.io/v1beta3
+apiVersion: kubeadm.k8s.io/v1beta4
 kind: InitConfiguration
 nodeRegistration:
-  kubeletExtraArgs:
-    node-labels: "node-role/platform=true"
+  kubeletExtraArgs:            # a list of name/value pairs since v1beta4
+    - name: node-labels
+      value: "node-role/platform=true"
 ---
-apiVersion: kubeadm.k8s.io/v1beta3
+apiVersion: kubeadm.k8s.io/v1beta4
 kind: ClusterConfiguration
-kubernetesVersion: v1.30.0
+kubernetesVersion: v1.38.0     # pin a maintained release; match the installed kubeadm
 controlPlaneEndpoint: "k8s-api.example.com:6443"
 networking:
   podSubnet: 10.244.0.0/16
@@ -65,6 +66,8 @@ networking:
 ```
 
 Run `sudo kubeadm init --config=kubeadm-config.yaml --upload-certs`.
+
+Version notes (read 2026-12-22): the maintained branches are 1.38, 1.37 and 1.36, and 1.38.0 was released on 2026-12-16 ([Kubernetes releases](https://kubernetes.io/releases/)). `v1beta4` arrived in v1.31. kubeadm v1.36 still reads `v1beta3`, but v1.37 and v1.38 no longer register it, so convert old files with a v1.36 or earlier kubeadm first: `kubeadm config migrate --old-config old.yaml --new-config new.yaml`. This example was checked against the v1beta4 type documentation, not run on a cluster.
 
 ## CNI Selection
 

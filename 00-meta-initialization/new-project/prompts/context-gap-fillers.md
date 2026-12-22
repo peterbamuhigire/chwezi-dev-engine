@@ -16,7 +16,7 @@ When the validation kernel reports `[CONTEXT-GAP: <topic>]`, paste the matching 
 
 ## quality-standards
 
-> "Generate the Quality Standards file for an SRS that targets the following compliance frameworks: {list, e.g. Uganda DPPA 2019, PCI-DSS v4.0}. For each framework, list 3-5 measurable quality attributes the system must meet, with the framework clause referenced in brackets. No vague adjectives."
+> "Generate the Quality Standards file for an SRS that targets the following compliance frameworks: {list, e.g. Uganda DPPA 2019, PCI DSS v4.0.1}. For each framework, list 3-5 measurable quality attributes the system must meet, with the framework clause referenced in brackets. No vague adjectives."
 
 ## methodology
 

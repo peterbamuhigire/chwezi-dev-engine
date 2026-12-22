@@ -179,12 +179,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return <ClerkProvider>{children}</ClerkProvider>;
 }
 
-// middleware.ts
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-const isProtected = createRouteMatcher(["/app(.*)", "/api(.*)"]);
-export default clerkMiddleware((auth, req) => {
-  if (isProtected(req)) auth().protect();
-});
+// proxy.ts (middleware.ts on Next.js 15 and earlier). It makes the session available;
+// it does not protect anything on its own.
+import { clerkMiddleware } from "@clerk/nextjs/server";
+export default clerkMiddleware();
+
+// app/app/page.tsx: check in every page, Route Handler and Server Action that reads
+// or writes data. Clerk has deprecated route matching in the proxy for this purpose.
+import { auth } from "@clerk/nextjs/server";
+export default async function Page() {
+  const { userId, orgId } = await auth.protect();
+  return <Dashboard userId={userId} orgId={orgId} />;
+}
 ```
 
 Backend:

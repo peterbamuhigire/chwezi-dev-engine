@@ -104,8 +104,8 @@ Reject triggers:
 
 ```gradle
 android {
-    compileSdk 34
-    targetSdk 34
+    compileSdk 36
+    targetSdk 36   // Play minimum for new phone apps and updates since 2026-08-31
 
     defaultConfig {
         minSdk 23

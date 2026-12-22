@@ -121,7 +121,7 @@ Row-level isolation via `franchise_id` in every table and every query. No except
 
 | Component | Technology | Version |
 |-----------|-----------|---------|
-| Backend Language | PHP (strict typing) | 8.2+ |
+| Backend Language | PHP (strict typing) | 8.3+ |
 | Database | MySQL | 8.x |
 | Web UI Framework | Tabler + Bootstrap | 5.x |
 | JS Libraries | SweetAlert2, DataTables, Flatpickr | Latest stable |

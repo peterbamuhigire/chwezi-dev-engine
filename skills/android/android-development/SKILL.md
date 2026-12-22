@@ -252,12 +252,11 @@ class MainActivity : AppCompatActivity() {
 Before selecting an Android, Kotlin, Compose, Gradle, AGP, PHP, or database
 version, check the official release/support and security sources recorded in
 `docs/source-registers/skills-engine-currentness-2026-09.json`. The checked
-2026-11-23 snapshot re-read the official sources: Android 17/API 37, Compose BOM
-2026.09.00, and AGP 9.5.0 (Gradle 9.6.0 and JDK 17 minimum) remain the listed
-values. Kotlin 2.4.21 is from the 2026-10-29 snapshot; the official Kotlin
-release index was not re-read in this review. Re-check versions and compatibility
-at implementation time. A Play target requirement is
-not a statement about the latest Android runtime. For Kotlin 2.0 and later the
+2026-12-22 snapshot re-read the official sources: Kotlin 2.5.0 (2026-12-02),
+Compose BOM 2026.12.00, AGP 9.5.x (Gradle 9.6.0 and JDK 17 minimum, up to API 37),
+Play target API 36 for new phone apps and updates, and the December 2026 security
+bulletin (patch level 2026-12-05). AGP 9.6 is a preview. Re-check versions and
+compatibility at implementation time. A Play target requirement is not a statement about the latest Android runtime. For Kotlin 2.0 and later the
 Compose compiler plugin follows the Kotlin version; still validate the chosen
 toolchain with a real build.
 

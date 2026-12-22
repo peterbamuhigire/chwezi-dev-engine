@@ -363,9 +363,16 @@ React Compiler 1.0 (stable since 2025-10-07):
   react.dev installation page for the Vite recipe rather than an older
   `babel: { plugins: [...] }` snippet (exact recipe `NOT_ASSESSED` here).
 
-Security note: December 2025 advisories affected React Server Components
-packages. Any app using RSC (Next.js App Router, other RSC frameworks) must be
-on a patched release line; check the react.dev blog advisories before release.
+Security minimums for React Server Components (read 2026-12-22): use
+`react-server-dom-webpack`, `-turbopack` or `-parcel` 19.0.9, 19.1.10, 19.2.9
+or 19.3.1, or later on the same line. Earlier 19.x versions are affected by
+CVE-2026-126187 (Critical, unauthenticated remote code execution) and
+CVE-2026-130165 (High, denial of service), both published 2026-10-14. The
+19.3.1 release notes say only "Improve transport protocol", so read the
+[React security advisories](https://github.com/facebook/react/security/advisories),
+not the release notes or the react.dev versions page, to decide whether you are
+patched. Next.js apps also need the framework's own patched release; see
+`nextjs-app-router/references/tenant-data-security.md`.
 
 Evidence/currentness: react.dev/versions, react.dev/blog (19.2, 19.3,
 React Compiler v1.0 posts), vite.dev/blog/announcing-vite8; accessed

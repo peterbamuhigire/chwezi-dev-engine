@@ -21,7 +21,7 @@ Thin wrappers around the core decisions for the main frameworks in this reposito
 - Parallel routes + `@modal` slots keep non-critical UI off the critical path.
 - `dynamic(() => import(...), { ssr: false })` for heavy client-only widgets (map, editor, chart library).
 - Route segment config: `export const dynamic = 'force-static'` or `revalidate = N` where data allows.
-- Middleware only for lightweight concerns (rewrite, auth cookie check); heavy logic belongs in route handlers.
+- Proxy (`proxy.ts`; `middleware.ts` before Next.js 16) only for lightweight concerns such as rewrites and an optimistic sign-in redirect. It is not an authorisation boundary: verify access where data is read or written. Heavy logic belongs in route handlers.
 
 Pair with `nextjs-app-router` for the full routing, caching, and RSC pattern set.
 

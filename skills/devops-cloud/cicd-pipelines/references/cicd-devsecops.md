@@ -336,7 +336,7 @@ Evidence collection checklist — CI/CD must automatically capture:
 - pull-request records with reviewer identity, approval timestamp, and change description
 - vulnerability-scan artefacts (SAST, DAST, SCA, container) with severity and remediation status
 
-### PCI-DSS v4.0
+### PCI DSS v4.0.1
 
 Requirement snapshot for a SaaS that redirects card capture to Stripe (reduces scope to SAQ A):
 
@@ -347,7 +347,7 @@ Requirement snapshot for a SaaS that redirects card capture to Stripe (reduces s
 - Req 10 Log and monitor access — centralised audit log of admin and data access, retained 12 months minimum.
 - Req 11 Regular testing — quarterly external vulnerability scans by an ASV, annual third-party penetration test.
 
-For the canonical list of the 12 PCI-DSS v4.0 requirement categories, download the official "PCI DSS v4.0 At A Glance" PDF from the PCI Security Standards Council document library and paste the categories verbatim into your engagement's compliance dossier — do not paraphrase clause titles.
+For the canonical list of the 12 PCI DSS v4.0.1 requirement categories, download the current standard or its at-a-glance summary from the PCI Security Standards Council document library and paste the categories verbatim into your engagement's compliance dossier — do not paraphrase clause titles.
 
 Scope-reduction patterns:
 

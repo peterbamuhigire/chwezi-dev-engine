@@ -143,7 +143,7 @@ Reference: `android-development` skill for implementation details.
 | Config | Value |
 |--------|-------|
 | Min API Level | 26 (Android 8.0) |
-| Target API Level | 35 (Android 15) |
+| Target API Level | 36 (Android 16) |
 | Test Devices | Pixel 7 (emulator), Samsung Galaxy (physical) |
 | Build Variants | devDebug (unit tests), stagingDebug (integration) |
 | CI Runner | Ubuntu (GitHub Actions) with Android SDK |

@@ -478,7 +478,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.4'
           extensions: mbstring, pdo, pdo_mysql
           coverage: xdebug
 
@@ -505,7 +505,7 @@ jobs:
 Create `.gitlab-ci.yml`:
 
 ```yaml
-image: php:8.2
+image: php:8.4
 
 stages:
   - test

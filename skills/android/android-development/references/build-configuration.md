@@ -157,12 +157,12 @@ plugins {
 
 android {
     namespace = "com.company.appname"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.company.appname"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
@@ -390,7 +390,13 @@ tasks.withType<Test> {
 
 ## Version Catalog (gradle/libs.versions.toml)
 
-Use a version catalog for all projects:
+Use a version catalog for all projects. The versions below are one older, mutually
+compatible set that shows the file's shape; they are not current. Take current values
+from the "Version and security currency" section of the parent skill and move Kotlin,
+KSP, AGP and the Compose BOM together, then prove the set with a real build. AGP 9
+needs its own migration: it no longer uses the `kotlin.android` plugin
+([Compose compiler guide](https://kotlinlang.org/docs/compose-compiler-migration-guide.html),
+read 2026-12-22).
 
 ```toml
 [versions]
