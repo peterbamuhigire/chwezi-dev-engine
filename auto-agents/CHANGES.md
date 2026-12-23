@@ -12,6 +12,14 @@ Read this before you update another copy of the runner tools: the community copy
 
 The community copy (`chwezi-engine-agents`) was at 2.2.7 on 19 Nov 2026, so it lacks every entry below.
 
+## 2.7.2 (23 Dec 2026): a crash in the memory queue no longer blocks the run
+
+- **Why:** Garage, 23 December 2026. The PC lost power while an agent job waited for host memory. The driver journals an operation before that wait and writes the job's `spec.json` after it, so the saved operation had no job. Every `resume` and `recover` then blocked with `No such file or directory: ...spec.json`, and the journal had to be edited by hand. Any crash in `waiting_memory` since 2.6.0 could do this.
+- **What:** `job_receipt` in `execution.py` reads such an operation as `prepared`, so `resume` launches it under the same run and `recover` clears a run that is already blocked. A missing spec still blocks when the journal's `job_id` names the job or the job folder holds a file left by a worker, because the job may then have run.
+- **Tests:** four regressions in `tests/test_recovery.py`: resume of an agent and of a gate job, a later gate after a reboot, `recover` on a blocked run, and the three cases that must still block. A physical power cut during the queue remains `NOT_ASSESSED`.
+- **Files:** `execution.py`, `tests/test_recovery.py`, `CHANGES.md`, `manifest.json`.
+- **Porting notes:** No configuration change. Propagate with drivers stopped.
+
 ## 2.7.1 (12 Dec 2026): default Codex runs to GPT-6.3 Astra
 
 - **Why:** Peter selected Astra 6.3 for Codex. Unpinned projects previously inherited different host defaults.

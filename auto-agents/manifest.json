@@ -1,8 +1,8 @@
 {
-  "version": "2.7.1",
+  "version": "2.7.2",
   "hash_mode": "sha256-text-lf-v1",
   "files": {
-    "CHANGES.md": "fa9bb204bfc6fb7e6c086e3710156984e9cd4959c83d98f22f0b2420b3e77d2e",
+    "CHANGES.md": "9e8050cc868b1c2e2237d6da4fb42d3deebcbcada697705370babdb43675681d",
     "EVIDENCE.md": "b0e7f12f5c2bb2031717a79125b6516fd0891869118eb2b242afc396b61cfcb9",
     "PLAN-TEMPLATE.md": "351222f35113360e8fd623074499f5c6e4ebf633f78e5889de6796a378174f40",
     "README.md": "69a3b3829c05e2a4b310a663cd1ac7900f8a4ebf0ec435a69117bea53338b89d",
@@ -11,7 +11,7 @@
     "driver.py": "7acb4a0fdcfe5fc11a58731015d0b21dde8c4b323e5f570908d4dff4f71f3029",
     "durable.py": "4bae45e4f7f107dd11beb4b4d83e7e7ac4b6e93fad9449403cc8933345029b88",
     "evidence.py": "08f362a5170a95f903a49b5124e89b6dc36660541e35c155e5216dd2e0c07f82",
-    "execution.py": "eb28489931ad27af1cd54798a33d86c061344a3a53313aa6aa83b8f761b9286e",
+    "execution.py": "9941ec2a19a89c6ef630692f22c967e9be5bab47a356e45164bd8792d79b5183",
     "find_skill.py": "a90b9c439586744787d0f224e943af0d759a8a805a545e0db70b4d5d35ce6407",
     "governor.py": "c40f9942c4761b8d105cefbc453d5504211faa6c9f8060709fb6e64afe815c05",
     "plan_contract.py": "020726137c637a0fe7dfb39c56324663c040611866e0a23427680181be6f3b27",
@@ -31,7 +31,7 @@
     "tests/test_plan_contract.py": "95edfe52e7b137fd05fcc764bfe402c5e76ad94bdc5ed44e4fbdeeef921c88e6",
     "tests/test_provider_limit.py": "81f1098fd4fd660d01d6818f62b08f06b255f15ebe097a8e539c6db18be31713",
     "tests/test_receipt_reads.py": "acd59f94ce972817cddbdfaf1d84b289956af42fc1da5a2e10513952d184faf7",
-    "tests/test_recovery.py": "5e428292befee605c43214fbb9464602d3028f96af76e7599d37a90b93cbb86d",
+    "tests/test_recovery.py": "78868ce568b40d4839c958e34c9aed35b149264b06ef6ff886c111a17119d253",
     "tests/test_upgrade.py": "f2366dc85d5cf4fe13f35df7c259efb28eb9d695d33d85286622c564ea2faeaa",
     "tests/test_worktree_root.py": "bcd005860cc163cc7d42d4bc1b65ab5cf57f51662b7f793e7948a3940bfa074e",
     "upgrade.py": "7bcb31885b346437aa7adad37cc53933b103a131e6cdd6192666266aa8f752c7"

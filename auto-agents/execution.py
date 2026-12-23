@@ -83,6 +83,22 @@ AMENDMENT_WAITS = {
 }
 
 
+def job_receipt(base, state, op):
+    """Inspect a saved operation's job; one that died before its spec was written reads as `prepared`.
+
+    An operation is journalled before the host memory wait and its job is prepared after it, so a
+    crash in between leaves an operation without a spec (Garage, 23 Dec 2026). Nothing can have run:
+    job_id is saved before launch and a worker leaves files behind. If either exists, the missing
+    spec is lost evidence and still blocks.
+    """
+    folder = Path(base) / 'jobs' / op['id']
+    launched = state.get('job_id') == op['id'] or any(
+        (folder / name).exists() for name in ('job.mutex', 'result.json', 'output.log', 'supervisor.log', 'stdin.txt'))
+    if not launched and not (folder / 'spec.json').exists():
+        return {'state': 'prepared', 'supervisor_active': False, 'log': str(folder / 'output.log')}
+    return durable.inspect(folder)
+
+
 def config_digest(cfg):
     material = {k: v for k, v in cfg.items() if k not in LOCATION_KEYS | TUNING_KEYS}
     return hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
@@ -300,7 +316,7 @@ class Execution:
                     self.fail('Host boot changed or is unknown; earlier gate evidence needs safe replay and environment checks.')
                 operation = self.state.get('operation')
                 if operation:
-                    receipt = durable.inspect(self.base / 'jobs' / operation['id'])
+                    receipt = job_receipt(self.base, self.state, operation)
                     if operation['kind'] != 'verifying' or receipt['supervisor_active']:
                         self.preserve_journal = True
                         self.fail('Host restart reconciliation found an active or non-verification operation; inspect its effects first.')
@@ -678,7 +694,7 @@ class Execution:
             before = self.head()
             op = self.state.get('operation')
             if op:
-                receipt = durable.inspect(self.base / 'jobs' / op['id'])
+                receipt = job_receipt(self.base, self.state, op)
                 finished = not receipt['supervisor_active'] and receipt['state'] in ('passed', 'failed', 'interrupted', 'timed_out')
                 # Reconcile crashes between durable transition writes. Never
                 # infer completion merely from a changed index or HEAD.
@@ -1002,7 +1018,7 @@ class Execution:
             if not count:
                 return contextlib.nullcontext()
             pool, label = 'integration-slots', 'integration check'
-        if saved and durable.inspect(self.base / 'jobs' / saved['id'])['state'] != 'prepared':
+        if saved and job_receipt(self.base, self.state, saved)['state'] != 'prepared':
             # Reattaching to a gate that already started: it ran under a slot, and
             # waiting here could not stop it, only delay observing it.
             return contextlib.nullcontext()
@@ -1362,7 +1378,7 @@ class Execution:
         if op and op['kind'] == 'integrating':
             # An integration command or quick check was interrupted. Both are
             # repeatable; pending already asks for the full gate on this head.
-            if durable.inspect(self.base / 'jobs' / op['id'])['supervisor_active']:
+            if job_receipt(self.base, self.state, op)['supervisor_active']:
                 self.fail('An interrupted integration job is still running; resume after it ends.')
             self.clear_operation()
             self.event('integration_interrupted', job_id=op['id'])
@@ -1544,7 +1560,7 @@ def deliberate_recovery(api, cfg, base, cause=None, minutes=None, note=None):
         raise api.Stop('Restore the saved configuration before recovering; do not reinterpret an interrupted operation.')
     operation = state.get('operation')
     if operation:
-        receipt = durable.inspect(base / 'jobs' / operation['id'])
+        receipt = job_receipt(base, state, operation)
         if receipt['supervisor_active']:
             raise api.Stop('Saved job is still active; observe it or cancel and wait for its terminal receipt.')
         if operation['kind'] == 'publishing' and receipt['state'] not in ('failed', 'interrupted', 'timed_out'):
